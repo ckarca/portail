@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portail — QR &amp; Caméra</title>
+  <title>Portail Standard — QR &amp; PDF (Multi-navigateurs)</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -11,185 +11,432 @@
       --text: #18202c;
       --muted: #5a6778;
       --accent: #0f52ba;
+      --accent-hover: #0b3f8f;
+      --secondary: #3b4a5e;
       --border: #d9e1ec;
+      --surface: #eef3fa;
       --ok: #137333;
-      --err: #b00020;
+      --warn: #b06000;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 24px;
+      line-height: 1.45;
     }
-    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 24px rgba(24, 32, 44, 0.06);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input[type="text"] {
-      font: inherit;
-      padding: 10px 12px;
-      border-radius: 8px;
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
       border: 1px solid var(--border);
     }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .row:last-child { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"],
+    select {
+      flex: 1 1 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
     button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
       background: var(--accent);
       color: #fff;
-      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    button.secondary { background: #eef2f7; color: var(--text); border: 1px solid var(--border); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status { font-size: 0.92rem; color: var(--muted); margin-top: 8px; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-    video, canvas {
-      width: 100%;
-      max-height: 320px;
-      background: #0f172a;
+
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--secondary); }
+    button.secondary:hover { background: #2c3847; }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .slot-card {
+      border: 1px solid var(--border);
       border-radius: 8px;
-      display: block;
-    }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
       padding: 12px;
+      background: #fff;
+    }
+
+    .slot-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slot-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    canvas, video {
+      max-width: 100%;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: auto;
-      font-size: 0.85rem;
-      margin: 12px 0 0;
+      background: #fff;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .adm-locked {
+      opacity: 0.65;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section class="card">
-      <h1 style="margin:0 0 6px;font-size:1.25rem;">Portail QR &amp; Caméra (Multi-navigateurs)</h1>
-      <div id="envStatus" class="status">Initialisation…</div>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Portail Standard — QR &amp; PDF</h1>
+        <p class="sub">Compatible Chrome, Edge, Firefox, Safari et mobiles récents (HTTP/HTTPS recommandé).</p>
+      </div>
+      <span id="admBadge" class="badge">Mode : Standard</span>
+    </header>
+
+    <div id="status" class="status">Initialisation des modules...</div>
+
+    <!-- Section 1 : Identifiant / QR / Export -->
+    <section class="section">
+      <h2 class="section-title">1. Référence document &amp; génération QR</h2>
+      <div class="row">
+        <input id="docText" type="text" placeholder="Texte, référence ou URL à encoder (ex. DOSSIER-2026-001)" />
+        <input id="overlayLabel" type="text" placeholder="Mention superposée PDF (optionnel)" />
+        <button id="btnQr" type="button">Générer QR</button>
+      </div>
+      <div class="row">
+        <select id="slotSelect" aria-label="Sélection du slot PDF">
+          <option value="0">Slot PDF #1</option>
+          <option value="1">Slot PDF #2</option>
+          <option value="2">Slot PDF #3</option>
+        </select>
+        <button id="btnExportSlot" type="button" class="secondary">Exporter PDF du slot sélectionné</button>
+      </div>
     </section>
 
-    <section class="card">
-      <h2 style="margin:0 0 10px;font-size:1.05rem;">1. Génération QR</h2>
+    <!-- Section 2 : Espace ADM (verrouillage 3 slots PDF + remplacement QR) -->
+    <section class="section">
+      <h2 class="section-title">2. Espace ADM (3 slots PDF &amp; remplacement QR)</h2>
       <div class="row">
-        <input id="qrInput" type="text" placeholder="Texte, référence ou URL" style="flex:1;min-width:220px;" />
-        <button id="btnGenQr" type="button">Générer QR</button>
+        <input id="admCode" type="password" placeholder="Code d'accès ADM local (démo : ADM2026)" />
+        <button id="btnAdmUnlock" type="button">Déverrouiller ADM</button>
+        <button id="btnAdmLock" type="button" class="secondary">Verrouiller</button>
       </div>
-      <div class="media-grid">
-        <canvas id="qrCanvas" width="256" height="256" style="background:#fff;border:1px solid var(--border);"></canvas>
+
+      <div id="admSlotsContainer" class="slots adm-locked">
+        <div class="slot-card" data-slot="0">
+          <h3>Slot PDF #1 <span class="badge" id="slotStatus0">Vide</span></h3>
+          <div class="slot-meta" id="slotMeta0">Aucun fichier chargé</div>
+          <input type="file" accept="application/pdf" data-slot-input="0" />
+        </div>
+        <div class="slot-card" data-slot="1">
+          <h3>Slot PDF #2 <span class="badge" id="slotStatus1">Vide</span></h3>
+          <div class="slot-meta" id="slotMeta1">Aucun fichier chargé</div>
+          <input type="file" accept="application/pdf" data-slot-input="1" />
+        </div>
+        <div class="slot-card" data-slot="2">
+          <h3>Slot PDF #3 <span class="badge" id="slotStatus2">Vide</span></h3>
+          <div class="slot-meta" id="slotMeta2">Aucun fichier chargé</div>
+          <input type="file" accept="application/pdf" data-slot-input="2" />
+        </div>
       </div>
+      <p class="hint">
+        Note sécurité : le verrouillage ADM côté navigateur est une protection d'interface ; pour la production, gérez l'authentification et le registre côté serveur.
+      </p>
     </section>
 
-    <section class="card">
-      <h2 style="margin:0 0 10px;font-size:1.05rem;">2. Scanner caméra &amp; secours image</h2>
+    <!-- Section 3 : Caméra & Aperçus -->
+    <section class="section">
+      <h2 class="section-title">3. Scanner caméra &amp; aperçus</h2>
       <div class="row">
-        <button id="btnStartCam" type="button">Démarrer caméra</button>
-        <button id="btnStopCam" type="button" class="secondary" disabled>Arrêter caméra</button>
-        <label class="row" style="margin:0;">
-          <input id="fileQr" type="file" accept="image/*" />
-        </label>
+        <button id="btnCamStart" type="button">Démarrer caméra</button>
+        <button id="btnCamStop" type="button" class="secondary">Arrêter caméra</button>
       </div>
-      <div id="camStatus" class="status">Caméra inactive.</div>
-      <div class="media-grid">
-        <video id="video" playsinline muted></video>
-        <canvas id="frameCanvas"></canvas>
+      <div class="grid">
+        <div>
+          <strong>Aperçu QR (Canvas)</strong>
+          <canvas id="qrCanvas" width="240" height="240"></canvas>
+        </div>
+        <div>
+          <strong>Caméra / Détection (jsQR)</strong>
+          <video id="video" playsinline muted style="display:none;"></video>
+          <canvas id="scanCanvas" width="320" height="240"></canvas>
+        </div>
       </div>
-      <pre id="scanResult">Aucun QR détecté.</pre>
     </section>
-  </main>
+  </div>
 
   <script>
-    (() => {
-      const CDN_LIST = {
-        jsqr: [
-          "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js",
-          "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"
-        ],
-        qrcode: [
-          "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js",
-          "https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"
-        ]
-      };
+    (function () {
+      "use strict";
 
-      const el = {
-        envStatus: document.getElementById("envStatus"),
-        qrInput: document.getElementById("qrInput"),
-        btnGenQr: document.getElementById("btnGenQr"),
-        qrCanvas: document.getElementById("qrCanvas"),
-        btnStartCam: document.getElementById("btnStartCam"),
-        btnStopCam: document.getElementById("btnStopCam"),
-        fileQr: document.getElementById("fileQr"),
-        camStatus: document.getElementById("camStatus"),
-        video: document.getElementById("video"),
-        frameCanvas: document.getElementById("frameCanvas"),
-        scanResult: document.getElementById("scanResult")
-      };
-
+      const ADM_DEMO_CODE = "ADM2026";
+      const slots = [null, null, null]; // { name: string, bytes: Uint8Array }
+      let isAdmUnlocked = false;
       let stream = null;
       let rafId = null;
 
-      function setStatus(node, text, kind = "") {
-        node.textContent = text;
-        node.className = kind ? `status ${kind}` : "status";
+      const statusEl = document.getElementById("status");
+      const admBadge = document.getElementById("admBadge");
+      const admSlotsContainer = document.getElementById("admSlotsContainer");
+      const docTextEl = document.getElementById("docText");
+      const overlayLabelEl = document.getElementById("overlayLabel");
+      const slotSelectEl = document.getElementById("slotSelect");
+      const qrCanvas = document.getElementById("qrCanvas");
+      const scanCanvas = document.getElementById("scanCanvas");
+      const videoEl = document.getElementById("video");
+
+      function setStatus(message) {
+        statusEl.textContent = message;
       }
 
-      function loadScriptWithFallback(urls, globalCheck, timeoutMs = 8000) {
-        if (globalCheck()) return Promise.resolve(true);
+      // 1) Normalisation ASCII sûre pour polices PDF standard (Helvetica)
+      function toPdfSafeAscii(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^\x20-\x7E]/g, " ");
+      }
 
-        return new Promise((resolve) => {
-          let idx = 0;
-          const tryNext = () => {
-            if (idx >= urls.length) return resolve(false);
-            const url = urls[idx++];
-            const s = document.createElement("script");
-            let done = false;
-
-            const timer = setTimeout(() => {
-              if (done) return;
-              done = true;
-              s.remove();
-              tryNext();
-            }, timeoutMs);
-
-            s.src = url;
-            s.async = true;
-            s.onload = () => {
-              if (done) return;
-              done = true;
-              clearTimeout(timer);
-              resolve(Boolean(globalCheck()));
-            };
-            s.onerror = () => {
-              if (done) return;
-              done = true;
-              clearTimeout(timer);
-              s.remove();
-              tryNext();
-            };
-            document.head.appendChild(s);
-          };
-          tryNext();
+      // 2) Chargement script avec repli local (./js/) puis CDN
+      function loadScript(urls) {
+        return new Promise((resolve, reject) => {
+          let index = 0;
+          function attempt() {
+            if (index >= urls.length) {
+              reject(new Error("Échec chargement : " + urls.join(", ")));
+              return;
+            }
+            const src = urls[index++];
+            const script = document.createElement("script");
+            script.src = src;
+            script.async = true;
+            script.onload = () => resolve(src);
+            script.onerror = attempt;
+            document.head.appendChild(script);
+          }
+          attempt();
         });
       }
 
-      async function initLibs() {
-        const isSecure = window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost";
-        const [hasJsQR, hasQRCode] = await Promise.all([
-          loadScriptWithFallback(CDN_LIST.jsqr, () => typeof window.jsQR === "function"),
-          loadScriptWithFallback(CDN_LIST.qrcode, () => Boolean(window.QRCode && typeof window.QRCode.toCanvas === "function"))
-        ]);
+      // 3) Téléchargement standard via Blob + URL.createObjectURL
+      function downloadBytes(bytes, filename, mimeType) {
+        const blob = new Blob([bytes], { type: mimeType || "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
 
-        const parts = [
-          isSecure ? "HTTPS OK" : "HTTPS requis pour caméra",
-          `jsQR: ${hasJsQR ? "OK" : "indisponible"}`,
-          `QRCode: ${hasQRCode ? "OK" : "indisponible"}`
-        ];
-        setStatus(el.envStatus, parts.join(" · "), isSecure && hasJsQR ? "ok" : "err");
+      // 4) Génération QR (librairie si disponible, sinon repli image)
+      async function renderQr(value) {
+        const text = String(value || "").trim();
+        if (!text) {
+          setStatus("Veuillez saisir un texte, une référence ou une URL pour générer le QR.");
+          return null;
+        }
+
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          await window.QRCode.toCanvas(qrCanvas, text, { width: 240, margin: 1 });
+          setStatus("QR généré localement : " + text);
+          return qrCanvas;
+        }
+
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            const ctx = qrCanvas.getContext("2d");
+            ctx.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+            ctx.drawImage(img, 0, 0, qrCanvas.width, qrCanvas.height);
+            setStatus("QR généré via repli image : " + text);
+            resolve(qrCanvas);
+          };
+          img.onerror = () => {
+            setStatus("Impossible de générer le QR (hors ligne et sans librairie QRCode).");
+            resolve(null);
+          };
+          img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(text);
+        });
+      }
+
+      function canvasToPngBytes(canvas) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (!blob) return reject(new Error("Export PNG impossible."));
+            blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf))).catch(reject);
+          }, "image/png");
+        });
+      }
+
+      // 5) Construction des octets PDF mis à jour (texte + remplacement/ajout QR)
+      async function buildUpdatedPdfBytes(slotIndex) {
+        const slot = slots[slotIndex];
+        if (!slot || !slot.bytes) {
+          throw new Error("Aucun PDF chargé dans le slot #" + (slotIndex + 1) + ".");
+        }
+        if (!window.PDFLib) {
+          throw new Error("Librairie pdf-lib indisponible (ajoutez ./js/pdf-lib.min.js).");
+        }
+
+        const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+        const pdfDoc = await PDFDocument.load(slot.bytes);
+        const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const pages = pdfDoc.getPages();
+        const firstPage = pages[0];
+        const { width, height } = firstPage.getSize();
+
+        const rawOverlay = overlayLabelEl.value || docTextEl.value || "VERIFIE";
+        const safeText = toPdfSafeAscii(rawOverlay).slice(0, 120);
+
+        // Masque léger dans le coin supérieur droit pour remplacer un ancien QR si présent
+        const qrSize = 84;
+        const margin = 24;
+        firstPage.drawRectangle({
+          x: width - qrSize - margin - 4,
+          y: height - qrSize - margin - 4,
+          width: qrSize + 8,
+          height: qrSize + 8,
+          color: rgb(1, 1, 1)
+        });
+
+        const qrSource = await renderQr(docTextEl.value || safeText);
+        if (qrSource) {
+          const pngBytes = await canvasToPngBytes(qrSource);
+          const qrImage = await pdfDoc.embedPng(pngBytes);
+          firstPage.drawImage(qrImage, {
+            x: width - qrSize - margin,
+            y: height - qrSize - margin,
+            width: qrSize,
+            height: qrSize
+          });
+        }
+
+        firstPage.drawText(safeText, {
+          x: margin,
+          y: height - 36,
+          size: 11,
+          font,
+          color: rgb(0.06, 0.32, 0.73)
+        });
+
+        return pdfDoc.save();
+      }
+
+      // 6) Lecture QR homogène via jsQR
+      function readQrFromCanvas(canvas) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (typeof window.jsQR === "function") {
+          const result = window.jsQR(imgData.data, canvas.width, canvas.height);
+          if (result && result.data) return result.data;
+        }
+        return "";
       }
 
       function stopCamera() {
@@ -198,133 +445,129 @@
           rafId = null;
         }
         if (stream) {
-          stream.getTracks().forEach((t) => t.stop());
+          stream.getTracks().forEach((track) => track.stop());
           stream = null;
         }
-        el.video.srcObject = null;
-        el.btnStartCam.disabled = false;
-        el.btnStopCam.disabled = true;
-        setStatus(el.camStatus, "Caméra arrêtée.");
-      }
-
-      function decodeCanvas(canvas) {
-        if (typeof window.jsQR !== "function") return null;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        return window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
-      }
-
-      function scanLoop() {
-        if (!stream || el.video.readyState < 2) {
-          rafId = requestAnimationFrame(scanLoop);
-          return;
-        }
-        const w = el.video.videoWidth || 640;
-        const h = el.video.videoHeight || 480;
-        if (el.frameCanvas.width !== w || el.frameCanvas.height !== h) {
-          el.frameCanvas.width = w;
-          el.frameCanvas.height = h;
-        }
-        const ctx = el.frameCanvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(el.video, 0, 0, w, h);
-
-        const code = decodeCanvas(el.frameCanvas);
-        if (code && code.data) {
-          el.scanResult.textContent = code.data;
-          setStatus(el.camStatus, "QR détecté.", "ok");
-          stopCamera();
-          return;
-        }
-        rafId = requestAnimationFrame(scanLoop);
+        videoEl.style.display = "none";
       }
 
       async function startCamera() {
-        stopCamera();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          setStatus(el.camStatus, "getUserMedia non supporté ici. Utilise l'import d'image.", "err");
+          setStatus("Caméra non supportée sur ce contexte (HTTPS ou localhost requis).");
           return;
         }
-        setStatus(el.camStatus, "Demande d'accès caméra…");
-        el.btnStartCam.disabled = true;
-
-        const constraintsList = [
-          { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
-          { video: { facingMode: "environment" }, audio: false },
-          { video: true, audio: false }
-        ];
-
-        for (const constraints of constraintsList) {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia(constraints);
-            break;
-          } catch (err) {
-            stream = null;
-          }
-        }
-
-        if (!stream) {
-          el.btnStartCam.disabled = false;
-          setStatus(el.camStatus, "Accès caméra refusé ou indisponible. Utilise l'import d'image.", "err");
-          return;
-        }
-
-        el.video.srcObject = stream;
+        stopCamera();
         try {
-          await el.video.play();
-        } catch (err) {
-          stopCamera();
-          setStatus(el.camStatus, "Lecture vidéo bloquée par le navigateur.", "err");
-          return;
-        }
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          videoEl.srcObject = stream;
+          videoEl.style.display = "block";
+          await videoEl.play();
+          setStatus("Caméra active — présentez un QR code.");
 
-        el.btnStopCam.disabled = false;
-        setStatus(el.camStatus, "Caméra active — scan en cours…", "ok");
-        rafId = requestAnimationFrame(scanLoop);
+          const ctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+          const scanLoop = () => {
+            if (videoEl.readyState >= 2) {
+              scanCanvas.width = videoEl.videoWidth || 320;
+              scanCanvas.height = videoEl.videoHeight || 240;
+              ctx.drawImage(videoEl, 0, 0, scanCanvas.width, scanCanvas.height);
+              const detected = readQrFromCanvas(scanCanvas);
+              if (detected) {
+                docTextEl.value = detected;
+                renderQr(detected);
+                setStatus("QR détecté : " + detected);
+                stopCamera();
+                return;
+              }
+            }
+            rafId = requestAnimationFrame(scanLoop);
+          };
+          rafId = requestAnimationFrame(scanLoop);
+        } catch (err) {
+          setStatus("Accès caméra refusé ou indisponible : " + err.message);
+        }
       }
 
-      el.btnGenQr.addEventListener("click", async () => {
-        const value = el.qrInput.value.trim();
-        if (!value) {
-          setStatus(el.envStatus, "Saisis un texte ou une URL avant de générer.", "err");
-          return;
+      // Gestion ADM
+      function updateAdmUi() {
+        admBadge.textContent = isAdmUnlocked ? "Mode : ADM déverrouillé" : "Mode : Standard";
+        admSlotsContainer.classList.toggle("adm-locked", !isAdmUnlocked);
+      }
+
+      document.getElementById("btnAdmUnlock").addEventListener("click", () => {
+        const code = document.getElementById("admCode").value.trim();
+        if (code === ADM_DEMO_CODE) {
+          isAdmUnlocked = true;
+          updateAdmUi();
+          setStatus("Espace ADM déverrouillé. Vous pouvez charger les 3 slots PDF.");
+        } else {
+          setStatus("Code ADM invalide.");
         }
-        if (!window.QRCode || typeof window.QRCode.toCanvas !== "function") {
-          setStatus(el.envStatus, "Bibliothèque QRCode indisponible.", "err");
-          return;
-        }
-        await window.QRCode.toCanvas(el.qrCanvas, value, { width: 256, margin: 2 });
-        setStatus(el.envStatus, "QR généré.", "ok");
       });
 
-      el.fileQr.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            el.frameCanvas.width = img.width;
-            el.frameCanvas.height = img.height;
-            const ctx = el.frameCanvas.getContext("2d", { willReadFrequently: true });
-            ctx.drawImage(img, 0, 0);
-            const code = decodeCanvas(el.frameCanvas);
-            if (code && code.data) {
-              el.scanResult.textContent = code.data;
-              setStatus(el.camStatus, "QR lu depuis l'image.", "ok");
-            } else {
-              setStatus(el.camStatus, "Aucun QR détecté dans cette image.", "err");
-            }
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+      document.getElementById("btnAdmLock").addEventListener("click", () => {
+        isAdmUnlocked = false;
+        updateAdmUi();
+        setStatus("Espace ADM verrouillé.");
       });
 
-      el.btnStartCam.addEventListener("click", startCamera);
-      el.btnStopCam.addEventListener("click", stopCamera);
-      window.addEventListener("pagehide", stopCamera);
+      // Chargement des 3 slots PDF
+      document.querySelectorAll("[data-slot-input]").forEach((input) => {
+        input.addEventListener("change", async (e) => {
+          if (!isAdmUnlocked) {
+            setStatus("Déverrouillez l'espace ADM avant de modifier un slot PDF.");
+            e.target.value = "";
+            return;
+          }
+          const idx = Number(e.target.getAttribute("data-slot-input"));
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
 
-      initLibs();
+          const buffer = await file.arrayBuffer();
+          slots[idx] = { name: file.name, bytes: new Uint8Array(buffer) };
+          document.getElementById("slotStatus" + idx).textContent = "Prêt";
+          document.getElementById("slotMeta" + idx).textContent = file.name + " (" + Math.round(file.size / 1024) + " Ko)";
+          setStatus("Slot PDF #" + (idx + 1) + " chargé : " + file.name);
+        });
+      });
+
+      // Actions principales
+      document.getElementById("btnQr").addEventListener("click", () => renderQr(docTextEl.value));
+      document.getElementById("btnCamStart").addEventListener("click", startCamera);
+      document.getElementById("btnCamStop").addEventListener("click", () => {
+        stopCamera();
+        setStatus("Caméra arrêtée.");
+      });
+
+      document.getElementById("btnExportSlot").addEventListener("click", async () => {
+        const idx = Number(slotSelectEl.value);
+        try {
+          const outBytes = await buildUpdatedPdfBytes(idx);
+          downloadBytes(outBytes, "slot-" + (idx + 1) + "-verifie.pdf", "application/pdf");
+          setStatus("PDF du slot #" + (idx + 1) + " exporté avec succès.");
+        } catch (err) {
+          setStatus("Erreur export PDF : " + err.message);
+        }
+      });
+
+      // Chargement progressif des dépendances (local en priorité, CDN en secours)
+      Promise.allSettled([
+        loadScript(["./js/jsQR.min.js", "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"]),
+        loadScript(["./js/pdf-lib.min.js", "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"]),
+        loadScript(["./js/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"])
+      ]).then((results) => {
+        const okJsQr = results[0].status === "fulfilled";
+        const okPdfLib = results[1].status === "fulfilled";
+        const okQrCode = results[2].status === "fulfilled";
+        updateAdmUi();
+        setStatus(
+          "Prêt. jsQR: " + (okJsQr ? "OK" : "repli") +
+          " | pdf-lib: " + (okPdfLib ? "OK" : "indisponible") +
+          " | QRCode: " + (okQrCode ? "OK" : "repli image")
+        );
+      });
     })();
   </script>
 </body>
