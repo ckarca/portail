@@ -749,13 +749,13 @@
       <div class="editor-toolbar">
         <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
         <div class="grid-2">
-          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: mon-compte/portail" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: ckarca/portail" oninput="saveState()"></div>
           <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main" oninput="saveState()"></div>
           <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()"></div>
           <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
         </div>
         <div class="toolbar-row">
-          <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub()">Publier en ligne (GitHub)</button>
+          <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub(false)">Publier en ligne (GitHub)</button>
           <button type="button" class="tool-btn" onclick="loadRemoteRegistry(true)">Recharger depuis l'URL</button>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="ghAutoPublish" onchange="saveState()"> Auto-publier sur GitHub (si dépôt + token renseignés)
@@ -1030,7 +1030,7 @@
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
   const FALLBACK_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
-  const ADM_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'studio'];
+  const ADM_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'pdf3', 'studio'];
   const STORAGE_KEY = 'docusign_sonas_portal_v14';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
@@ -1042,6 +1042,8 @@
   let activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null;
   let autoPublishTimer = null;
+  let isPublishingGitHub = false;
+  let pendingGitHubPublish = false;
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' },
@@ -1074,12 +1076,22 @@
     return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
 
+  function setAutoSyncBadge(label, state = 'ok') {
+    const badge = document.getElementById('autoSyncBadge');
+    if (!badge) return;
+    badge.textContent = label;
+    badge.style.color = state === 'err' ? '#b91c1c' : state === 'busy' ? '#b45309' : 'var(--success)';
+    badge.style.background = state === 'err' ? '#fef2f2' : state === 'busy' ? '#fffbeb' : 'var(--success-bg)';
+  }
+
   function loadStoredRegistry() {
     try {
       const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...parsed };
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...parsed };
+        }
       }
     } catch (e) {}
   }
@@ -1125,6 +1137,7 @@
   function deleteRecord(chassis) {
     delete KNOWN_RECORDS[chassis];
     saveStoredRegistry();
+    scheduleGitHubAutoPublish();
   }
 
   function onChassisInput() {
@@ -1142,7 +1155,8 @@
     const token = (document.getElementById('ghToken')?.value || '').trim();
     if (!enabled || !repo || !token) return;
     clearTimeout(autoPublishTimer);
-    autoPublishTimer = setTimeout(() => { publishRegistryToGitHub(true); }, 1500);
+    setAutoSyncBadge('Synchro GitHub en attente...', 'busy');
+    autoPublishTimer = setTimeout(() => { publishRegistryToGitHub(true); }, 1800);
   }
 
   function saveCurrentFormToRegistry(immediate = false) {
@@ -1163,13 +1177,12 @@
       saveStoredRegistry();
       const stamp = new Date().toLocaleTimeString('fr-FR');
       setRegistryStatus(`✓ Dossier ${chassis} sauvegardé (${stamp}).`);
-      const badge = document.getElementById('autoSyncBadge');
-      if (badge) badge.textContent = `Synchro auto : ${stamp}`;
+      setAutoSyncBadge(`Synchro auto : ${stamp}`, 'ok');
       scheduleGitHubAutoPublish();
     };
     clearTimeout(autoSaveTimer);
     if (immediate) doSave();
-    else autoSaveTimer = setTimeout(doSave, 220);
+    else autoSaveTimer = setTimeout(doSave, 250);
   }
 
   function upsertRegistryFromInputs() {
@@ -1191,11 +1204,13 @@
   }
 
   function exportRegistryJson() {
-    const blob = new Blob([JSON.stringify(KNOWN_RECORDS, null, 2)], { type: 'application/json' });
+    const cleanJson = JSON.stringify(KNOWN_RECORDS, null, 2);
+    const blob = new Blob([cleanJson], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'registre.json';
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }
 
   function importRegistryJson(input) {
@@ -1204,10 +1219,15 @@
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...JSON.parse(ev.target.result) };
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Format JSON invalide');
+        }
+        KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...parsed };
         saveStoredRegistry();
         setRegistryStatus('✓ Registre JSON importé.');
-      } catch (e) { setRegistryStatus('✗ Fichier JSON invalide.'); }
+        scheduleGitHubAutoPublish();
+      } catch (e) { setRegistryStatus('✗ Fichier JSON invalide : ' + e.message); }
     };
     reader.readAsText(file);
     input.value = '';
@@ -1235,13 +1255,17 @@
       try {
         const resp = await fetch(url, { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const remoteData = await resp.json();
-        if (remoteData && typeof remoteData === 'object') {
-          KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...remoteData };
-          saveStoredRegistry();
-          loadedAny = true;
-          if (showMsg) setRegistryStatus('✓ Registre rechargé depuis ' + url);
+        const text = await resp.text();
+        if (!text || !text.trim()) throw new Error('Fichier JSON vide');
+        const remoteData = JSON.parse(text);
+        if (!remoteData || typeof remoteData !== 'object' || Array.isArray(remoteData)) {
+          throw new Error('Format JSON invalide');
         }
+        KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...remoteData };
+        saveStoredRegistry();
+        loadedAny = true;
+        if (showMsg) setRegistryStatus('✓ Registre rechargé depuis ' + url);
+        break;
       } catch (e) {
         lastErr = e.message;
       }
@@ -1260,30 +1284,75 @@
 
   async function publishRegistryToGitHub(silent = false) {
     if (!silent) saveCurrentFormToRegistry(true);
-    const repo = (document.getElementById('ghRepo').value || '').trim();
-    const branch = (document.getElementById('ghBranch').value || 'main').trim();
-    const filePath = (document.getElementById('ghPath').value || 'registre.json').trim();
-    const token = (document.getElementById('ghToken').value || '').trim();
+
+    if (isPublishingGitHub) {
+      pendingGitHubPublish = true;
+      return;
+    }
+
+    const repo = (document.getElementById('ghRepo')?.value || '').trim();
+    const branch = (document.getElementById('ghBranch')?.value || 'main').trim();
+    const filePath = (document.getElementById('ghPath')?.value || 'registre.json').trim();
+    const token = (document.getElementById('ghToken')?.value || '').trim();
     if (!repo || !token) {
       if (!silent) setRegistryStatus('✗ Renseignez le dépôt et le token GitHub.');
       return;
     }
+
+    isPublishingGitHub = true;
+    pendingGitHubPublish = false;
+    setAutoSyncBadge('Publication GitHub...', 'busy');
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
     if (!silent) setRegistryStatus('Publication en cours...');
+
     try {
-      let sha = '';
-      const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
-      if (getResp.ok) sha = (await getResp.json()).sha || '';
-      const contentB64 = utf8ToBase64(JSON.stringify(KNOWN_RECORDS, null, 2));
-      const putResp = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Mise à jour registre QR', content: contentB64, branch, ...(sha ? { sha } : {}) })
-      });
-      if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
-      setRegistryStatus('✓ Registre publié en ligne sur GitHub (' + filePath + ').');
+      const cleanJson = JSON.stringify(KNOWN_RECORDS, null, 2);
+      JSON.parse(cleanJson);
+      const contentB64 = utf8ToBase64(cleanJson);
+
+      let putResp = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        let sha = '';
+        const getResp = await fetch(
+          `${apiUrl}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`,
+          { headers, cache: 'no-store' }
+        );
+        if (getResp.ok) sha = (await getResp.json()).sha || '';
+
+        putResp = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'Mise à jour auto registre QR',
+            content: contentB64,
+            branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (putResp.status !== 409) break;
+      }
+
+      if (!putResp || !putResp.ok) {
+        const errText = putResp ? await putResp.text() : 'Réponse vide';
+        throw new Error(`HTTP ${putResp ? putResp.status : 'ERR'} : ${errText}`);
+      }
+      const stamp = new Date().toLocaleTimeString('fr-FR');
+      setRegistryStatus(`✓ Registre publié en ligne sur GitHub (${filePath}) à ${stamp}.`);
+      setAutoSyncBadge(`Publié : ${stamp}`, 'ok');
     } catch (e) {
       setRegistryStatus('✗ Échec publication GitHub : ' + e.message);
+      setAutoSyncBadge('Erreur GitHub', 'err');
+    } finally {
+      isPublishingGitHub = false;
+      if (pendingGitHubPublish) {
+        pendingGitHubPublish = false;
+        scheduleGitHubAutoPublish();
+      }
     }
   }
 
@@ -1364,6 +1433,7 @@
     document.getElementById('panel-' + tabName)?.classList.add('active');
     if (tabName === 'qr') composeQrUrl();
     if (tabName === 'registre') renderRegistryTable();
+    if (tabName === 'pdf3') renderActivePdfSlotPreview();
   }
 
   function getComposedQrUrl() {
@@ -1498,10 +1568,7 @@
       card.classList.add('invalid');
       banner.textContent = "⚠ Erreur : La signature n'est pas valide.";
       if (table) table.style.display = 'none';
-      if (badge) {
-        badge.style.display = 'none';
-        badge.textContent = '';
-      }
+      if (badge) { badge.style.display = 'none'; badge.textContent = ''; }
       if (resetBtn) resetBtn.textContent = '✓ Nouvelle vérification';
       return;
     }
@@ -1535,10 +1602,7 @@
     switchTab('accueil', true);
     try {
       const { record: known, mainPart, sigPart } = resolveRecordFromPayload(rawUrlOrQuery);
-      if (!mainPart) {
-        setVerificationStatus('invalid');
-        return;
-      }
+      if (!mainPart) { setVerificationStatus('invalid'); return; }
       if (known) {
         document.getElementById('resAutorite').textContent = known.autorite;
         document.getElementById('resAssure').textContent = known.assure;
@@ -1722,6 +1786,9 @@
     composeQrUrl();
     if (shouldAutoSave) saveCurrentFormToRegistry(false);
     saveState();
+    if (document.getElementById('panel-pdf3')?.classList.contains('active')) {
+      renderActivePdfSlotPreview();
+    }
   }
 
   function saveState() {
@@ -1782,10 +1849,7 @@
       ];
 
       const tryProvider = (idx) => {
-        if (idx >= providers.length) {
-          resolve(false);
-          return;
-        }
+        if (idx >= providers.length) { resolve(false); return; }
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
@@ -1798,15 +1862,11 @@
             lastQrDataUrl = canvas.toDataURL('image/png');
             resolve(true);
           } catch (e) {
-            // Canvas tainted: fetch as blob for direct download
             fetch(providers[idx])
               .then(r => r.blob())
               .then(blob => {
                 const reader = new FileReader();
-                reader.onload = () => {
-                  lastQrDataUrl = String(reader.result || '');
-                  resolve(Boolean(lastQrDataUrl));
-                };
+                reader.onload = () => { lastQrDataUrl = String(reader.result || ''); resolve(Boolean(lastQrDataUrl)); };
                 reader.onerror = () => resolve(false);
                 reader.readAsDataURL(blob);
               })
@@ -1827,37 +1887,23 @@
     canvas.width = size;
     canvas.height = size;
     const payload = getComposedQrUrl();
-
     clearTimeout(qrFallbackTimer);
 
-    const renderCanvas = (ecLevel) => {
-      return new Promise((resolve) => {
-        if (!window.QRCode || typeof window.QRCode.toCanvas !== 'function') {
-          resolve(false);
-          return;
-        }
-        try {
-          QRCode.toCanvas(canvas, payload, { width: size, margin: 2, errorCorrectionLevel: ecLevel }, (err) => {
-            if (!err) {
-              try { lastQrDataUrl = canvas.toDataURL('image/png'); } catch (e) {}
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-          });
-        } catch (e) {
-          resolve(false);
-        }
-      });
-    };
+    const renderCanvas = (ecLevel) => new Promise((resolve) => {
+      if (!window.QRCode || typeof window.QRCode.toCanvas !== 'function') { resolve(false); return; }
+      try {
+        QRCode.toCanvas(canvas, payload, { width: size, margin: 2, errorCorrectionLevel: ecLevel }, (err) => {
+          if (!err) { try { lastQrDataUrl = canvas.toDataURL('image/png'); } catch (e) {} resolve(true); }
+          else resolve(false);
+        });
+      } catch (e) { resolve(false); }
+    });
 
     return renderCanvas('L').then((ok) => {
       if (ok) return true;
       if (retries > 0) {
         return new Promise((resolve) => {
-          qrFallbackTimer = setTimeout(() => {
-            drawQr(retries - 1).then(resolve);
-          }, 160);
+          qrFallbackTimer = setTimeout(() => drawQr(retries - 1).then(resolve), 160);
         });
       }
       return drawQrViaImageFallback(canvas, payload, size);
@@ -1888,39 +1934,20 @@
     const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
     const filename = 'qr-verification-sonas.png';
     setCopyStatus('Préparation du QR PNG...');
-
     const rendered = await drawQr(3);
 
-    // 1) Try native canvas.toBlob (most reliable across browsers & mobile)
     if (canvas && rendered) {
       try {
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (blob && blob.size > 0) {
-          triggerBlobDownload(blob, filename);
-          setCopyStatus('✓ QR PNG téléchargé.');
-          return;
-        }
+        if (blob && blob.size > 0) { triggerBlobDownload(blob, filename); setCopyStatus('✓ QR PNG téléchargé.'); return; }
       } catch (e) {}
-
-      // 2) Try canvas.toDataURL
       try {
         const dataUrl = canvas.toDataURL('image/png');
-        if (dataUrl && dataUrl.startsWith('data:image/png')) {
-          triggerBlobDownload(dataUrl, filename);
-          setCopyStatus('✓ QR PNG téléchargé.');
-          return;
-        }
+        if (dataUrl && dataUrl.startsWith('data:image/png')) { triggerBlobDownload(dataUrl, filename); setCopyStatus('✓ QR PNG téléchargé.'); return; }
       } catch (e) {}
     }
+    if (lastQrDataUrl) { triggerBlobDownload(lastQrDataUrl, filename); setCopyStatus('✓ QR PNG téléchargé (secours).'); return; }
 
-    // 3) Cached dataURL fallback
-    if (lastQrDataUrl) {
-      triggerBlobDownload(lastQrDataUrl, filename);
-      setCopyStatus('✓ QR PNG téléchargé (secours).');
-      return;
-    }
-
-    // 4) Network fallback fetch -> Blob
     const encoded = encodeURIComponent(getComposedQrUrl());
     const endpoints = [
       `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encoded}`,
@@ -1931,16 +1958,10 @@
         const resp = await fetch(url);
         if (resp.ok) {
           const blob = await resp.blob();
-          if (blob && blob.size > 0) {
-            triggerBlobDownload(blob, filename);
-            setCopyStatus('✓ QR PNG téléchargé.');
-            return;
-          }
+          if (blob && blob.size > 0) { triggerBlobDownload(blob, filename); setCopyStatus('✓ QR PNG téléchargé.'); return; }
         }
       } catch (e) {}
     }
-
-    // 5) Last resort: open image directly so user can save
     window.open(endpoints[0], '_blank', 'noopener');
     setCopyStatus('Ouvert dans un nouvel onglet (appuyez longtemps pour enregistrer).', true);
   }
@@ -1956,16 +1977,8 @@
       const search = window.location?.search || '';
       if (!search) return '';
       const params = new URLSearchParams(search);
-      return (
-        params.get('q') ||
-        params.get('doc') ||
-        params.get('chassis') ||
-        params.get('vin') ||
-        ''
-      ).trim();
-    } catch (e) {
-      return '';
-    }
+      return (params.get('q') || params.get('doc') || params.get('chassis') || params.get('vin') || '').trim();
+    } catch (e) { return ''; }
   }
 
   function resolveRecordFromPayload(rawUrlOrQuery) {
@@ -1973,27 +1986,19 @@
     if (!decodedQ) return { record: null, mainPart: '', sigPart: '' };
     const [mainPart, sigPart = ''] = decodedQ.split('&');
     const parts = mainPart.split('~').map(p => p.trim()).filter(Boolean);
-
-    // Try exact match on chassis, then any segment, then case-insensitive match
     const candidates = [];
     if (parts[1]) candidates.push(parts[1]);
     candidates.push(mainPart.trim());
     for (const p of parts) candidates.push(p);
 
     for (const cand of candidates) {
-      if (KNOWN_RECORDS[cand]) {
-        return { record: KNOWN_RECORDS[cand], mainPart, sigPart };
-      }
+      if (KNOWN_RECORDS[cand]) return { record: KNOWN_RECORDS[cand], mainPart, sigPart };
     }
     const lowerMap = {};
-    for (const k of Object.keys(KNOWN_RECORDS)) {
-      lowerMap[k.toLowerCase()] = KNOWN_RECORDS[k];
-    }
+    for (const k of Object.keys(KNOWN_RECORDS)) lowerMap[k.toLowerCase()] = KNOWN_RECORDS[k];
     for (const cand of candidates) {
       const hit = lowerMap[cand.toLowerCase()];
-      if (hit) {
-        return { record: hit, mainPart, sigPart };
-      }
+      if (hit) return { record: hit, mainPart, sigPart };
     }
     return { record: null, mainPart, sigPart };
   }
@@ -2008,12 +2013,8 @@
     const hasQueryParam = Boolean(getDirectParamFromUrl()) ||
       Boolean(window.location?.search && (window.location.search.includes('q=') || window.location.search.includes('doc=') || window.location.search.includes('chassis=') || window.location.search.includes('vin=')));
 
-    // Always try loading shared registre.json before verifying a link so any device/browser sees published records
     await loadRemoteRegistry(false);
-
-    if (hasQueryParam) {
-      applyAutoQrVerification(window.location.href);
-    }
+    if (hasQueryParam) applyAutoQrVerification(window.location.href);
   }
 
   const PDF_SLOTS = [0, 1, 2].map(idx => ({
@@ -2094,10 +2095,7 @@
     slot.page = 1;
     let pages = 1;
     if (window.PDFLib?.PDFDocument) {
-      try {
-        const doc = await window.PDFLib.PDFDocument.load(slot.bytes);
-        pages = doc.getPageCount();
-      } catch (e) {}
+      try { const doc = await window.PDFLib.PDFDocument.load(slot.bytes); pages = doc.getPageCount(); } catch (e) {}
     }
     slot.pageCount = pages;
     const meta = document.getElementById(`pdfSlotMeta${idx}`);
@@ -2112,9 +2110,7 @@
     await drawQr(3);
     const canvas = document.getElementById('qrCanvas');
     let dataUrl = '';
-    if (canvas) {
-      try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
-    }
+    if (canvas) { try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {} }
     if (!dataUrl && lastQrDataUrl) dataUrl = lastQrDataUrl;
     if (!dataUrl) {
       const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
@@ -2135,15 +2131,8 @@
     const page = doc.getPage(pageIdx);
 
     if (slot.coverOldQr) {
-      page.drawRectangle({
-        x: slot.qrX - 4,
-        y: slot.qrY - 4,
-        width: slot.qrSize + 8,
-        height: slot.qrSize + 8,
-        color: rgb(1, 1, 1)
-      });
+      page.drawRectangle({ x: slot.qrX - 4, y: slot.qrY - 4, width: slot.qrSize + 8, height: slot.qrSize + 8, color: rgb(1, 1, 1) });
     }
-
     const qrBytes = await getQrPngBytes();
     const qrImg = await doc.embedPng(qrBytes);
     page.drawImage(qrImg, { x: slot.qrX, y: slot.qrY, width: slot.qrSize, height: slot.qrSize });
@@ -2151,11 +2140,8 @@
     if (document.getElementById('pdfSyncTextOverlay')?.checked) {
       const font = await doc.embedFont(StandardFonts.HelveticaBold);
       const text = getOverlayIdentityText().replace(/[^\x20-\x7E]/g, ' ');
-      if (text) {
-        page.drawText(text, { x: slot.textX, y: slot.textY, size: slot.textSize, font, color: rgb(0.05, 0.12, 0.35) });
-      }
+      if (text) page.drawText(text, { x: slot.textX, y: slot.textY, size: slot.textSize, font, color: rgb(0.05, 0.12, 0.35) });
     }
-
     return await doc.save();
   }
 
@@ -2165,30 +2151,23 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!slot?.bytes) {
-      canvas.width = 520;
-      canvas.height = 180;
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#475569';
-      ctx.font = '14px Inter, sans-serif';
+      canvas.width = 520; canvas.height = 180;
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#475569'; ctx.font = '14px Inter, sans-serif';
       ctx.fillText('Chargez un PDF dans l’un des 3 emplacements ci-dessus.', 24, 95);
       return;
     }
-
     const updatedBytes = await buildUpdatedPdfBytes(slot);
     if (!updatedBytes || !window.pdfjsLib) return;
-
     const pdfjs = window.pdfjsLib;
     if (pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
       pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
     }
-    const task = pdfjs.getDocument({ data: updatedBytes });
-    const pdf = await task.promise;
+    const pdf = await pdfjs.getDocument({ data: updatedBytes }).promise;
     const pageNum = Math.min(Math.max(1, slot.page || 1), pdf.numPages);
     const page = await pdf.getPage(pageNum);
     const viewport = page.getViewport({ scale: 1.15 });
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    canvas.width = viewport.width; canvas.height = viewport.height;
     await page.render({ canvasContext: ctx, viewport }).promise;
     canvas.dataset.pdfWidth = String(page.view[2] || viewport.width / 1.15);
     canvas.dataset.pdfHeight = String(page.view[3] || viewport.height / 1.15);
@@ -2218,8 +2197,7 @@
       return;
     }
     const ctx = canvas.getContext('2d');
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = window.jsQR(imgData.data, canvas.width, canvas.height);
+    const code = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
     if (!code?.location) {
       setPdfStatus('Aucun QR détecté automatiquement : ajustez X / Y / Taille ou cliquez sur l’aperçu.', true);
       return;
@@ -2239,37 +2217,21 @@
 
   async function exportPdfSlot(idx) {
     const slot = PDF_SLOTS[idx];
-    if (!slot?.bytes) {
-      setPdfStatus(`PDF ${idx + 1} vide : choisissez d’abord un fichier.`, true);
-      return;
-    }
+    if (!slot?.bytes) { setPdfStatus(`PDF ${idx + 1} vide : choisissez d’abord un fichier.`, true); return; }
     setPdfStatus(`Génération de ${slot.name}...`);
     const bytes = await buildUpdatedPdfBytes(slot);
-    if (!bytes) {
-      setPdfStatus('Erreur lors de la génération PDF.', true);
-      return;
-    }
+    if (!bytes) { setPdfStatus('Erreur lors de la génération PDF.', true); return; }
     triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), slot.name);
     setPdfStatus(`✓ ${slot.name} téléchargé.`);
   }
 
   async function exportAllPdfSlots() {
     for (let i = 0; i < PDF_SLOTS.length; i++) {
-      if (PDF_SLOTS[i].bytes) {
-        await exportPdfSlot(i);
-      }
+      if (PDF_SLOTS[i].bytes) await exportPdfSlot(i);
     }
   }
 
-  const _origSyncAll = syncAll;
-  syncAll = function(shouldAutoSave = true) {
-    _origSyncAll(shouldAutoSave);
-    if (document.getElementById('panel-pdf3')?.classList.contains('active')) {
-      renderActivePdfSlotPreview();
-    }
-  };
-
-    initPortal();
+  initPortal();
 </script>
 </body>
 </html>
