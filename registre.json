@@ -50,3 +50,14 @@
     "dateEcheance": "04/04/2026"
   }
 }
+,
+  "EE-HDDJJ-UEUDLL-123": {
+    "autorite": "Certificat de responsabilité civile automobile",
+    "assure": "ALAIN NYEMBO KABWE",
+    "immat": "123456",
+    "chassis": "EE-HDDJJ-UEUDLL-123",
+    "remorque": "Non",
+    "places": "4",
+    "dateEffet": "19/12/2026",
+    "dateEcheance": "19/12/2027"
+  }
