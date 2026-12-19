@@ -765,7 +765,7 @@
             </div>
             <div class="field-group">
               <label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label>
-              <input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()">
+              <input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()" onchange="autoSyncEcheanceFromEffet()">
             </div>
             <div class="field-group">
               <label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label>
@@ -1226,6 +1226,62 @@
 
   let KNOWN_RECORDS = { ...DEFAULT_RECORDS };
 
+  function formatFrDate(dateObj) {
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(dateObj.getFullYear());
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function addOneYearFrDate(frDateStr) {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((frDateStr || '').trim());
+    if (!match) {
+      const now = new Date();
+      return formatFrDate(new Date(now.getFullYear() + 1, now.getMonth(), now.getDate()));
+    }
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const nextYear = Number(match[3]) + 1;
+    const candidate = new Date(nextYear, month - 1, day);
+    if (candidate.getMonth() !== month - 1) {
+      return formatFrDate(new Date(nextYear, month, 0));
+    }
+    return formatFrDate(candidate);
+  }
+
+  function applyTodayAndPlusOneYearDates(forceOverwrite = true) {
+    const todayStr = formatFrDate(new Date());
+    const nextYearStr = addOneYearFrDate(todayStr);
+
+    ['qrClientEffet', 'inDateEffet', 'regDateEffet'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && (forceOverwrite || !el.value.trim())) el.value = todayStr;
+    });
+
+    ['qrClientEcheance', 'inDateEcheance', 'regDateEcheance'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && (forceOverwrite || !el.value.trim())) el.value = nextYearStr;
+    });
+
+    const periodeEl = document.getElementById('inPeriode');
+    if (periodeEl && (forceOverwrite || !periodeEl.value.trim())) {
+      periodeEl.value = `du ${todayStr} au ${nextYearStr}`;
+    }
+    if (document.getElementById('resDateEffet')) document.getElementById('resDateEffet').textContent = todayStr;
+    if (document.getElementById('resDateEcheance')) document.getElementById('resDateEcheance').textContent = nextYearStr;
+  }
+
+  function autoSyncEcheanceFromEffet() {
+    const effetEl = document.getElementById('qrClientEffet');
+    if (!effetEl) return;
+    const nextYearStr = addOneYearFrDate(effetEl.value);
+    ['qrClientEcheance', 'inDateEcheance', 'regDateEcheance'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = nextYearStr;
+    });
+    syncQrClientToMainForm();
+  }
+
   function getCurrentPageQrBase() {
     if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
       return window.location.origin + window.location.pathname + '?q=';
@@ -1341,9 +1397,11 @@
     document.getElementById('qrClientAdresse').value = '';
     document.getElementById('qrClientPlaces').value = '4';
     document.getElementById('qrClientRemorque').value = 'Non';
+    applyTodayAndPlusOneYearDates(true);
     updateRegistrySnippetBox();
+    syncQrClientToMainForm();
     document.getElementById('qrClientChassis').focus();
-    setQrValidateStatus('Nouveau client prêt : saisissez les informations puis cliquez sur VALIDER.');
+    setQrValidateStatus('Nouveau client prêt : dates du jour et +1 an appliquées.');
   }
 
   function syncQrClientToMainForm() {
@@ -2424,6 +2482,7 @@
   async function initPortal() {
     loadStoredRegistry();
     loadState();
+    applyTodayAndPlusOneYearDates(true);
     renderRegistryTable();
     refreshClientSelector(activeChassisKey);
     updateRegistrySnippetBox();
