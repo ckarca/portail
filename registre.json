@@ -3,9 +3,9 @@
     "nature": "Certificat de responsabilité civile automobile",
     "source": "CTC GLOBAL SARL",
     "assure": "NGONGO WA MPONGO",
-    "chassis": "WFOHXXHCHHFFXXXXX",
+    "chassis": "WFOHXCHHHFFXXXXX",
     "immat": "7412AB/01",
-    "places": "5",
+    "lieux": "5",
     "dateEffet": "04/01/2026",
     "dateEcheance": "04/04/2026"
   },
@@ -13,19 +13,19 @@
     "nature": "Certificat de responsabilité civile automobile",
     "source": "CTC GLOBAL SARL",
     "assure": "KABWE KALUMBA",
-    "chassis": "MB1J34567",
+    "chassis": "WB1J34567",
     "immat": "8890CD/01",
-    "places": "5",
+    "lieux": "5",
     "dateEffet": "04/01/2026",
     "dateEcheance": "04/04/2026"
   },
   "2601400005025AZ05CFGYOMMM": {
     "nature": "Certificat de responsabilité civile automobile",
     "source": "CTC GLOBAL SARL",
-    "assure": "MUKENDI JEAN",
+    "assure": "WUKENDI JEAN",
     "chassis": "JTDKB20U993",
     "immat": "1122EF/01",
-    "places": "7",
+    "lieux": "7",
     "dateEffet": "04/01/2026",
     "dateEcheance": "04/04/2026"
   },
@@ -35,7 +35,7 @@
     "assure": "TSHILUMBA PAUL",
     "chassis": "1HGCM82633A",
     "immat": "3344GH/01",
-    "places": "5",
+    "lieux": "5",
     "dateEffet": "04/01/2026",
     "dateEcheance": "04/04/2026"
   },
@@ -45,7 +45,8 @@
     "assure": "KALALA MARIE",
     "chassis": "5YJSA1E14HF",
     "immat": "5566IJ/01",
-    "places": "5",
+    "lieux": "5",
     "dateEffet": "04/01/2026",
     "dateEcheance": "04/04/2026"
   }
+}
