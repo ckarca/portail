@@ -155,6 +155,15 @@
     border-bottom: 1px solid #e5e7eb;
   }
 
+  .adm-status-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--success);
+    background: var(--success-bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
   .adm-subnav {
     display: flex;
     flex-wrap: wrap;
@@ -546,7 +555,10 @@
 <main class="container">
   <div class="adm-shell no-print" id="admShell">
     <div class="adm-shell-header">
-      <strong>Espace ADM déverrouillé</strong>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong>Espace ADM déverrouillé</strong>
+        <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
+      </div>
       <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
     </div>
     <div class="adm-subnav">
@@ -635,7 +647,7 @@
         </div>
         <div class="field-group">
           <label for="qrIdsInput">Identifiants du document (séparés par ~)</label>
-          <input type="text" class="form-control" id="qrIdsInput" value="00150884614795268369AB/14~TRH112-5007815~08~41E47C" oninput="composeQrUrl()">
+          <input type="text" class="form-control" id="qrIdsInput" value="2601400003580965023AZ05~WF0AXXWPMAFP82866~04~0800" oninput="composeQrUrl()">
         </div>
         <div class="field-group">
           <label for="qrSigInput">Jeton / Signature après &amp;</label>
@@ -698,7 +710,7 @@
   <section id="panel-registre" class="panel">
     <div class="hero-verify-card">
       <h1>Registre & Stockage En Ligne</h1>
-      <p class="lead">Conservez tous les dossiers traités pour qu'ils soient reconnus lors du scan par vos clients.</p>
+      <p class="lead">Chaque modification est enregistrée automatiquement dans le registre local et prête pour la publication en ligne.</p>
 
       <div class="grid-2">
         <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
@@ -710,7 +722,7 @@
       </div>
 
       <div class="toolbar-row" style="margin-bottom:14px;">
-        <button type="button" class="tool-btn active" onclick="saveCurrentFormToRegistry()">+ Enregistrer dossier actif</button>
+        <button type="button" class="tool-btn active" onclick="saveCurrentFormToRegistry(true)">+ Enregistrer dossier actif</button>
         <button type="button" class="tool-btn" onclick="upsertRegistryFromInputs()">Enregistrer saisie ci-dessus</button>
         <button type="button" class="tool-btn" onclick="exportRegistryJson()">Exporter registre.json</button>
         <button type="button" class="tool-btn" onclick="document.getElementById('importRegistryInput').click()">Importer JSON</button>
@@ -720,9 +732,9 @@
       <div class="editor-toolbar">
         <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
         <div class="grid-2">
-          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: mon-compte/portail"></div>
-          <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main"></div>
-          <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json"></div>
+          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: mon-compte/portail" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()"></div>
           <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
         </div>
         <div class="toolbar-row">
@@ -879,7 +891,7 @@
         <div class="field-group"><label for="inAssure">Nom de l'assuré</label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inAdresse">Adresse</label><input type="text" class="form-control" id="inAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inImmat">Immatriculation</label><input type="text" class="form-control" id="inImmat" value="5023AZ05" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inChassis">Châssis</label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="syncAll()"></div>
+        <div class="field-group"><label for="inChassis">Châssis</label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="onChassisInput()"></div>
         <div class="field-group"><label for="inMarque">Marque</label><input type="text" class="form-control" id="inMarque" value="FORD" oninput="syncAll()"></div>
         <div class="field-group"><label for="inModele">Modèle</label><input type="text" class="form-control" id="inModele" value="AUTRE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inPolice">Police</label><input type="text" class="form-control" id="inPolice" value="12007-00-10990328402-0800" oninput="syncAll()"></div>
@@ -928,7 +940,7 @@
   const ADMIN_PIN = '1234';
   const DEFAULT_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
   const ADM_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v12';
+  const STORAGE_KEY = 'docusign_sonas_portal_v13';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
@@ -936,6 +948,8 @@
   let freeTextEditEnabled = false;
   let cameraStream = null;
   let cameraScanTimer = null;
+  let activeChassisKey = 'WF0AXXWPMAFP82866';
+  let autoSaveTimer = null;
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' },
@@ -948,6 +962,10 @@
   };
 
   let KNOWN_RECORDS = { ...DEFAULT_RECORDS };
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
 
   function loadStoredRegistry() {
     try {
@@ -969,14 +987,15 @@
     if (!tbody) return;
     tbody.innerHTML = Object.keys(KNOWN_RECORDS).map(k => {
       const r = KNOWN_RECORDS[k];
+      const safeKey = encodeURIComponent(k);
       return `<tr>
-        <td>${r.chassis || k}</td>
-        <td>${r.assure || ''}</td>
-        <td>${r.immat || ''}</td>
-        <td>${r.dateEcheance || ''}</td>
+        <td>${escapeHtml(r.chassis || k)}</td>
+        <td>${escapeHtml(r.assure || '')}</td>
+        <td>${escapeHtml(r.immat || '')}</td>
+        <td>${escapeHtml(r.dateEcheance || '')}</td>
         <td>
-          <button type="button" class="mini-btn" onclick="loadRecordIntoForm('${k}')">Charger</button>
-          <button type="button" class="mini-btn del" onclick="deleteRecord('${k}')">×</button>
+          <button type="button" class="mini-btn" onclick="loadRecordIntoForm(decodeURIComponent('${safeKey}'))">Charger</button>
+          <button type="button" class="mini-btn del" onclick="deleteRecord(decodeURIComponent('${safeKey}'))">×</button>
         </td>
       </tr>`;
     }).join('');
@@ -985,32 +1004,55 @@
   function loadRecordIntoForm(chassis) {
     const r = KNOWN_RECORDS[chassis];
     if (!r) return;
+    activeChassisKey = chassis;
     document.getElementById('inAssure').value = r.assure || '';
     document.getElementById('inImmat').value = r.immat || '';
     document.getElementById('inChassis').value = r.chassis || chassis;
     document.getElementById('inDateEffet').value = r.dateEffet || '';
     document.getElementById('inDateEcheance').value = r.dateEcheance || '';
     document.getElementById('inPeriode').value = `du ${r.dateEffet || ''} au ${r.dateEcheance || ''}`;
-    syncAll();
+    syncAll(false);
     switchTab('formulaire');
   }
 
-  function deleteRecord(chassis) { delete KNOWN_RECORDS[chassis]; saveStoredRegistry(); }
-
-  function saveCurrentFormToRegistry() {
-    const chassis = (document.getElementById('inChassis').value || '').trim();
-    if (!chassis) return;
-    KNOWN_RECORDS[chassis] = {
-      autorite: 'Certificat de responsabilité civile automobile',
-      assure: (document.getElementById('inAssure').value || '').trim(),
-      immat: (document.getElementById('inImmat').value || '').trim(),
-      chassis, remorque: 'Non',
-      places: (document.getElementById('resPlaces').textContent || '4').trim(),
-      dateEffet: (document.getElementById('inDateEffet').value || '').trim(),
-      dateEcheance: (document.getElementById('inDateEcheance').value || '').trim()
-    };
+  function deleteRecord(chassis) {
+    delete KNOWN_RECORDS[chassis];
     saveStoredRegistry();
-    setRegistryStatus('✓ Dossier ' + chassis + ' enregistré dans le registre local.');
+  }
+
+  function onChassisInput() {
+    const nextChassis = (document.getElementById('inChassis').value || '').trim();
+    if (activeChassisKey && nextChassis && activeChassisKey !== nextChassis && !DEFAULT_RECORDS[activeChassisKey]) {
+      delete KNOWN_RECORDS[activeChassisKey];
+    }
+    if (nextChassis) activeChassisKey = nextChassis;
+    syncAll(true);
+  }
+
+  function saveCurrentFormToRegistry(immediate = false) {
+    const doSave = () => {
+      const chassis = (document.getElementById('inChassis')?.value || '').trim();
+      if (!chassis) return;
+      activeChassisKey = chassis;
+      KNOWN_RECORDS[chassis] = {
+        autorite: 'Certificat de responsabilité civile automobile',
+        assure: (document.getElementById('inAssure')?.value || '').trim(),
+        immat: (document.getElementById('inImmat')?.value || '').trim(),
+        chassis,
+        remorque: (document.getElementById('resRemorque')?.textContent || 'Non').trim(),
+        places: (document.getElementById('resPlaces')?.textContent || '4').trim(),
+        dateEffet: (document.getElementById('inDateEffet')?.value || '').trim(),
+        dateEcheance: (document.getElementById('inDateEcheance')?.value || '').trim()
+      };
+      saveStoredRegistry();
+      const stamp = new Date().toLocaleTimeString('fr-FR');
+      setRegistryStatus(`✓ Dossier ${chassis} sauvegardé (${stamp}).`);
+      const badge = document.getElementById('autoSyncBadge');
+      if (badge) badge.textContent = `Synchro auto : ${stamp}`;
+    };
+    clearTimeout(autoSaveTimer);
+    if (immediate) doSave();
+    else autoSaveTimer = setTimeout(doSave, 220);
   }
 
   function upsertRegistryFromInputs() {
@@ -1020,7 +1062,8 @@
       autorite: 'Certificat de responsabilité civile automobile',
       assure: (document.getElementById('regAssure').value || '').trim(),
       immat: (document.getElementById('regImmat').value || '').trim(),
-      chassis, remorque: 'Non',
+      chassis,
+      remorque: 'Non',
       places: (document.getElementById('regPlaces').value || '4').trim(),
       dateEffet: (document.getElementById('regDateEffet').value || '').trim(),
       dateEcheance: (document.getElementById('regDateEcheance').value || '').trim()
@@ -1068,7 +1111,15 @@
     } catch (e) { if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible (' + e.message + ').'); }
   }
 
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
   async function publishRegistryToGitHub() {
+    saveCurrentFormToRegistry(true);
     const repo = (document.getElementById('ghRepo').value || '').trim();
     const branch = (document.getElementById('ghBranch').value || 'main').trim();
     const filePath = (document.getElementById('ghPath').value || 'registre.json').trim();
@@ -1080,7 +1131,7 @@
       let sha = '';
       const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
       if (getResp.ok) sha = (await getResp.json()).sha || '';
-      const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(KNOWN_RECORDS, null, 2))));
+      const contentB64 = utf8ToBase64(JSON.stringify(KNOWN_RECORDS, null, 2));
       const putResp = await fetch(apiUrl, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
@@ -1193,7 +1244,6 @@
     const policeTail = (document.getElementById('inPolice').value || '').split('-').pop() || '0800';
     const idsEl = document.getElementById('qrIdsInput');
     if (idsEl) idsEl.value = `${cert}${immat}~${chassis}~${places}~${policeTail}`;
-    composeQrUrl();
   }
 
   function copyQrUrl() {
@@ -1451,29 +1501,37 @@
     applySheetStyle(); applySheetColors();
   }
 
-  function resetAllPortalData() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} window.location.reload(); }
-  function syncFromDates() { document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`; syncAll(); }
+  function resetAllPortalData() {
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(REGISTRY_STORAGE_KEY); } catch (e) {}
+    window.location.reload();
+  }
+
+  function syncFromDates() { document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`; syncAll(true); }
   function syncFromPeriode() {
     const dates = document.getElementById('inPeriode').value.match(/\d{2}\/\d{2}\/\d{4}/g);
     if (dates?.[0]) document.getElementById('inDateEffet').value = dates[0];
     if (dates?.[1]) document.getElementById('inDateEcheance').value = dates[1];
-    syncAll();
+    syncAll(true);
   }
 
-  function syncAll() {
+  function syncAll(shouldAutoSave = true) {
     const map = [
       ['inAssure', '.bind-assure', 'resAssure'], ['inAdresse', '.bind-adresse', null], ['inImmat', '.bind-immat', 'resImmat'],
       ['inChassis', '.bind-chassis', 'resChassis'], ['inMarque', '.bind-marque', null], ['inModele', '.bind-modele', null],
       ['inPolice', '.bind-police', null], ['inCertificat', '.bind-certificat', null], ['inPeriode', '.bind-periode', null], ['inTtc', '.bind-ttc', null]
     ];
     map.forEach(([inId, sel, resId]) => {
-      const val = document.getElementById(inId).value;
-      document.querySelectorAll(sel).forEach(el => el.textContent = val);
-      if (resId) document.getElementById(resId).textContent = val;
+      const el = document.getElementById(inId);
+      if (!el) return;
+      const val = el.value;
+      document.querySelectorAll(sel).forEach(node => { node.textContent = val; });
+      if (resId && document.getElementById(resId)) document.getElementById(resId).textContent = val;
     });
     document.getElementById('resDateEffet').textContent = document.getElementById('inDateEffet').value;
     document.getElementById('resDateEcheance').textContent = document.getElementById('inDateEcheance').value;
-    if (document.getElementById('qrIdsInput')) buildIdsFromDocument();
+    buildIdsFromDocument();
+    composeQrUrl();
+    if (shouldAutoSave) saveCurrentFormToRegistry(false);
     saveState();
   }
 
@@ -1497,19 +1555,27 @@
         if (document.getElementById('ghBranch')) document.getElementById('ghBranch').value = data.gh.branch || 'main';
         if (document.getElementById('ghPath')) document.getElementById('ghPath').value = data.gh.path || 'registre.json';
       }
+      activeChassisKey = (document.getElementById('inChassis')?.value || activeChassisKey).trim();
     } catch (e) {}
   }
 
-  function drawQr() {
+  function drawQr(retries = 12) {
     const canvas = document.getElementById('qrCanvas');
-    const size = parseInt(document.getElementById('qrSizeSelect').value, 10) || 220;
+    if (!canvas) return;
+    const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
     canvas.width = size; canvas.height = size;
-    if (window.QRCode?.toCanvas) window.QRCode.toCanvas(canvas, getComposedQrUrl(), { width: size, margin: 2, errorCorrectionLevel: 'M' }, () => {});
+    if (!window.QRCode || typeof window.QRCode.toCanvas !== 'function') {
+      if (retries > 0) setTimeout(() => drawQr(retries - 1), 150);
+      return;
+    }
+    QRCode.toCanvas(canvas, getComposedQrUrl(), { width: size, margin: 2, errorCorrectionLevel: 'M' }, (err) => {
+      if (err && retries > 0) setTimeout(() => drawQr(retries - 1), 150);
+    });
   }
 
   function downloadQrPng() {
     drawQr();
-    setTimeout(() => { const a = document.createElement('a'); a.download = 'qr-verification-sonas.png'; a.href = document.getElementById('qrCanvas').toDataURL('image/png'); a.click(); }, 120);
+    setTimeout(() => { const a = document.createElement('a'); a.download = 'qr-verification-sonas.png'; a.href = document.getElementById('qrCanvas').toDataURL('image/png'); a.click(); }, 150);
   }
 
   function unlockStudio() {
@@ -1522,7 +1588,7 @@
   loadState();
   renderRegistryTable();
   applyAccessMode();
-  composeQrUrl();
+  syncAll(false);
   loadRemoteRegistry(false);
 
   if (window.location?.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
