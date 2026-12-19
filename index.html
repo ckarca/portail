@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DocuSign. — Portail de Vérification QR & Générateur SONAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --primary: #0088e8;
@@ -22,7 +25,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
@@ -41,21 +44,88 @@
   }
 
   .brand-logo {
+    display: inline-flex;
+    align-items: baseline;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .brand-logo .logo-docu {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 24px;
     font-weight: 800;
     color: #0b2d6b;
-    letter-spacing: -0.5px;
-    cursor: pointer;
-    user-select: none;
+    letter-spacing: -0.6px;
+  }
+
+  .brand-logo .logo-sign {
+    font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: 32px;
+    font-weight: 400;
+    color: #1f2937;
+    margin-left: 1px;
+    transform: translateY(3px);
+  }
+
+  .brand-logo .logo-reg {
+    font-size: 9px;
+    color: #6b7280;
+    margin-left: 2px;
+    vertical-align: super;
+  }
+
+  .menu-wrapper {
+    position: relative;
   }
 
   .menu-btn {
-    background: transparent;
-    border: none;
-    padding: 6px 10px;
-    font-size: 22px;
+    background: #ffffff;
+    border: 2px solid #d97706;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
     color: #111827;
+  }
+
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 190px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    z-index: 200;
+  }
+
+  .dropdown-menu.open {
+    display: block;
+  }
+
+  .dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    border: none;
+    background: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+
+  .dropdown-item:hover,
+  .dropdown-item.active {
+    background: #0088e8;
+    color: #ffffff;
   }
 
   .nav-tabs {
@@ -245,9 +315,7 @@
     cursor: pointer;
   }
 
-  .btn-primary:hover {
-    background: #0070c2;
-  }
+  .btn-primary:hover { background: #0070c2; }
 
   .auth-result-card {
     display: none;
@@ -300,9 +368,7 @@
     width: 44%;
   }
 
-  .data-table td:last-child {
-    color: #4b5563;
-  }
+  .data-table td:last-child { color: #4b5563; }
 
   .btn-success-solid {
     display: block;
@@ -330,9 +396,7 @@
     margin-bottom: 14px;
   }
 
-  .contact-field {
-    margin-bottom: 12px;
-  }
+  .contact-field { margin-bottom: 12px; }
 
   .contact-submit-row {
     display: flex;
@@ -447,9 +511,7 @@
     margin-bottom: 10px;
   }
 
-  .toolbar-row:last-child {
-    margin-bottom: 0;
-  }
+  .toolbar-row:last-child { margin-bottom: 0; }
 
   .tool-btn {
     padding: 7px 11px;
@@ -562,18 +624,9 @@
     box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.15);
   }
 
-  .official-sheet.style-compact {
-    padding: 12px;
-    font-size: 11.5px;
-  }
-
-  .official-sheet.style-classic-serif {
-    font-family: Georgia, "Times New Roman", serif;
-  }
-
-  .official-sheet.style-bordered-frame {
-    border: 3px double #0b2d6b;
-  }
+  .official-sheet.style-compact { padding: 12px; font-size: 11.5px; }
+  .official-sheet.style-classic-serif { font-family: Georgia, "Times New Roman", serif; }
+  .official-sheet.style-bordered-frame { border: 3px double #0b2d6b; }
 
   .doc-inner-attachments {
     display: flex;
@@ -740,6 +793,18 @@
     text-align: center;
   }
 
+  .footer-bar {
+    display: block;
+    width: 100%;
+    clear: both;
+    background: #111827;
+    color: #e5e7eb;
+    text-align: center;
+    padding: 14px 20px;
+    font-size: 12px;
+    margin-top: 30px;
+  }
+
   @media print {
     .topbar, .nav-tabs, .doc-subtabs, .editor-toolbar, .item-controls, .doc-outer-label, .no-print, .footer-bar { display: none !important; }
     body { background: #fff; }
@@ -752,15 +817,27 @@
 <body>
 
 <header class="topbar">
-  <div class="brand-logo" onclick="switchTab('accueil')">DocuSign<span>.</span></div>
-  <button class="menu-btn" onclick="switchTab('documents')" title="Documents SONAS">☰</button>
+  <div class="brand-logo" onclick="switchTab('accueil')">
+    <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
+  </div>
+  <div class="menu-wrapper" id="menuWrapper">
+    <button class="menu-btn" type="button" onclick="toggleTopMenu(event)" title="Menu">☰</button>
+    <div class="dropdown-menu" id="topDropdownMenu">
+      <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
+      <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
+    </div>
+  </div>
 </header>
 
 <nav class="nav-tabs no-print">
   <button class="nav-tab active" data-tab="accueil" onclick="switchTab('accueil')">Accueil & Vérification</button>
+  <button class="nav-tab" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
+  <button class="nav-tab" data-tab="documents" onclick="switchTab('documents')">Documents SONAS (3)</button>
+  <button class="nav-tab" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie & Cases</button>
+  <button class="nav-tab" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
+</nav>
 
 <main class="container">
-  <!-- ONGLET 1 : PAGE D'ACCUEIL & VÉRIFICATION -->
   <section id="panel-accueil" class="panel active">
     <div class="hero-verify-card">
       <h1>Vérification signature<br>numérique</h1>
@@ -803,7 +880,7 @@
         <button type="button" class="btn-success-solid" onclick="resetVerificationForm()">✓ Nouvelle vérification</button>
       </div>
 
-      <div class="contact-box">
+      <div class="contact-box" id="contactSection">
         <h3>Envoie-nous un message!</h3>
         <div class="contact-field">
           <input type="email" class="form-control" id="msgEmail" placeholder="Votre adresse e-mail*...">
@@ -822,7 +899,6 @@
     </div>
   </section>
 
-  <!-- ONGLET 2 : GÉNÉRATEUR QR POINTANT VERS CE PORTAIL -->
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR en Temps Réel</h1>
@@ -881,7 +957,6 @@
     </div>
   </section>
 
-  <!-- ONGLET 3 : LES 3 DOCUMENTS OFFICIELS SONAS + ÉDITEUR GLISSER/DÉPOSER & STYLE -->
   <section id="panel-documents" class="panel">
     <div class="doc-subtabs no-print">
       <button class="doc-subtab active" onclick="showDoc('certificat', this)">1. Certificat d'Assurance</button>
@@ -936,7 +1011,6 @@
       <div class="doc-outer-slot" id="outer-top-police" style="display:none"></div>
       <div class="doc-outer-slot" id="outer-top-quittance" style="display:none"></div>
 
-      <!-- DOC 1 : CERTIFICAT -->
       <div id="doc-certificat" class="official-sheet" ondragover="onDragOverZone(event, 'inside')" ondragleave="onDragLeaveZone(event, 'inside')" ondrop="onDropZone(event, 'inside')">
         <div class="sonas-header">
           <div class="sonas-badge">Sonas</div>
@@ -990,7 +1064,6 @@
         </div>
       </div>
 
-      <!-- DOC 2 : POLICE -->
       <div id="doc-police" class="official-sheet" style="display:none" ondragover="onDragOverZone(event, 'inside')" ondragleave="onDragLeaveZone(event, 'inside')" ondrop="onDropZone(event, 'inside')">
         <div class="sonas-header">
           <div class="sonas-badge">Sonas</div>
@@ -1037,7 +1110,6 @@
         </div>
       </div>
 
-      <!-- DOC 3 : QUITTANCE -->
       <div id="doc-quittance" class="official-sheet" style="display:none" ondragover="onDragOverZone(event, 'inside')" ondragleave="onDragLeaveZone(event, 'inside')" ondrop="onDropZone(event, 'inside')">
         <div class="sonas-header">
           <div class="sonas-badge">Sonas</div>
@@ -1080,7 +1152,6 @@
     </div>
   </section>
 
-  <!-- ONGLET 4 : FORMULAIRE & CASES À COCHER SYNCHRONISÉES -->
   <section id="panel-formulaire" class="panel">
     <div class="hero-verify-card">
       <h1>Saisie & Cases à Cocher Synchronisées</h1>
@@ -1153,7 +1224,6 @@
     </div>
   </section>
 
-  <!-- ONGLET 5 : STUDIO PROPRIÉTAIRE -->
   <section id="panel-studio" class="panel">
     <div class="hero-verify-card">
       <h1>Studio Propriétaire</h1>
@@ -1189,7 +1259,42 @@
     quittance: "Quittance Automobile"
   };
 
-  function (https://ck.arca.cd/portail/) {
+  function toggleTopMenu(event) {
+    event.stopPropagation();
+    const menu = document.getElementById('topDropdownMenu');
+    menu.classList.toggle('open');
+  }
+
+  function closeTopMenu() {
+    const menu = document.getElementById('topDropdownMenu');
+    if (menu) menu.classList.remove('open');
+  }
+
+  function goMenuAccueil() {
+    switchTab('accueil');
+    document.getElementById('menuItemAccueil').classList.add('active');
+    document.getElementById('menuItemContact').classList.remove('active');
+    closeTopMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goMenuContact() {
+    switchTab('accueil');
+    document.getElementById('menuItemAccueil').classList.remove('active');
+    document.getElementById('menuItemContact').classList.add('active');
+    closeTopMenu();
+    const contactEl = document.getElementById('contactSection');
+    if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', function(e) {
+    const wrapper = document.getElementById('menuWrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+      closeTopMenu();
+    }
+  });
+
+  function getDefaultPortalBase() {
     if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
       const cleanUrl = window.location.href.split('#')[0].split('?')[0];
       return cleanUrl + '?q=';
@@ -1289,9 +1394,7 @@
         document.getElementById('inImmat').value = tailImmat;
       }
       syncAll();
-    } catch (err) {
-      // Ignorer les paramètres malformés
-    }
+    } catch (err) {}
   }
 
   function switchTab(tabName) {
@@ -1644,12 +1747,8 @@
   function syncFromPeriode() {
     const periode = document.getElementById('inPeriode').value;
     const dates = periode.match(/\d{2}\/\d{2}\/\d{4}/g);
-    if (dates && dates.length >= 1) {
-      document.getElementById('inDateEffet').value = dates[0];
-    }
-    if (dates && dates.length >= 2) {
-      document.getElementById('inDateEcheance').value = dates[1];
-    }
+    if (dates && dates.length >= 1) document.getElementById('inDateEffet').value = dates[0];
+    if (dates && dates.length >= 2) document.getElementById('inDateEcheance').value = dates[1];
     syncAll();
   }
 
@@ -1739,9 +1838,7 @@
         }
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) {
-      // Ignorer si le stockage est indisponible
-    }
+    } catch (e) {}
   }
 
   function loadState() {
@@ -1753,9 +1850,7 @@
       if (data.fields) {
         Object.keys(data.fields).forEach(id => {
           const el = document.getElementById(id);
-          if (el && typeof data.fields[id] === 'string') {
-            el.value = data.fields[id];
-          }
+          if (el && typeof data.fields[id] === 'string') el.value = data.fields[id];
         });
       }
 
@@ -1775,9 +1870,7 @@
         if (data.qr.sig !== undefined) document.getElementById('qrSigInput').value = data.qr.sig;
         if (data.qr.size) document.getElementById('qrSizeSelect').value = data.qr.size;
       }
-    } catch (e) {
-      // Ignorer les données corrompues
-    }
+    } catch (e) {}
   }
 
   function drawQr() {
@@ -1861,13 +1954,4 @@
   composeQrUrl();
 </script>
 </body>
-  footer-bar {
-    background: #111827;
-    witdth:100%;
-    color: #e5e7eb;
-    text-align: center;
-    padding: 14px;
-    font-size: 12px;
-    margin-top: 30px;
-  }
 </html>
