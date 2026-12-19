@@ -49,11 +49,9 @@
   }
 
   .brand-logo {
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: baseline;
     flex-shrink: 0;
-    visibility: visible !important;
-    opacity: 1 !important;
     cursor: pointer;
     user-select: none;
     line-height: 1;
@@ -83,10 +81,7 @@
     vertical-align: super;
   }
 
-  .menu-wrapper {
-    position: relative;
-    flex-shrink: 0;
-  }
+  .menu-wrapper { position: relative; flex-shrink: 0; }
 
   .menu-btn {
     background: #ffffff;
@@ -163,6 +158,7 @@
     border-bottom-color: var(--primary);
   }
 
+  body.public-mode .nav-tabs,
   body.public-mode .nav-tab[data-tab="qr"],
   body.public-mode .nav-tab[data-tab="documents"],
   body.public-mode .nav-tab[data-tab="formulaire"],
@@ -185,7 +181,7 @@
     border-radius: 8px;
     padding: 24px 20px;
     margin-bottom: 18px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
   .hero-verify-card h1 {
@@ -211,7 +207,7 @@
     background: #ffffff;
     max-width: 640px;
     margin: 0 auto;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   }
 
   .verify-box h2 {
@@ -338,7 +334,7 @@
     cursor: pointer;
   }
 
-  .btn-primary:hover { background: #0070c2; }
+  .btn-primary:hover { background: var(--primary-dark); }
 
   .auth-result-card {
     display: none;
@@ -406,12 +402,7 @@
     vertical-align: top;
   }
 
-  .data-table td:first-child {
-    font-weight: 700;
-    color: #374151;
-    width: 44%;
-  }
-
+  .data-table td:first-child { font-weight: 700; color: #374151; width: 44%; }
   .data-table td:last-child { color: #4b5563; }
 
   .btn-success-solid {
@@ -438,59 +429,15 @@
     cursor: pointer;
   }
 
-  .contact-box {
-    max-width: 640px;
-    margin: 28px auto 0;
-    padding-top: 8px;
-  }
-
-  .contact-box h3 {
-    font-size: 20px;
-    font-weight: 600;
-    color: #374151;
-    margin-bottom: 14px;
-  }
-
+  .contact-box { max-width: 640px; margin: 28px auto 0; padding-top: 8px; }
+  .contact-box h3 { font-size: 20px; font-weight: 600; color: #374151; margin-bottom: 14px; }
   .contact-field { margin-bottom: 12px; }
+  .contact-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .btn-send-msg { background: #0088e8; color: #fff; border: none; border-radius: 5px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .msg-feedback { margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; display: none; }
 
-  .contact-submit-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-  }
-
-  .btn-send-msg {
-    background: #0088e8;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    padding: 10px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .msg-feedback {
-    margin-top: 10px;
-    font-size: 13px;
-    color: var(--success);
-    font-weight: 600;
-    display: none;
-  }
-
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-
-  .field-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 5px;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 
   .checkbox-grid {
     display: flex;
@@ -503,239 +450,49 @@
     border-radius: 6px;
   }
 
-  .checkbox-grid label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
+  .checkbox-grid label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
 
-  .qr-stage {
-    text-align: center;
-    padding: 20px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
+  .qr-stage { text-align: center; padding: 20px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+  .qr-quiet-box { display: inline-block; padding: 18px; background: #ffffff; border: 1px dashed #cbd5e1; margin: 12px 0; }
+  .url-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #0f172a; word-break: break-all; text-align: left; margin: 12px auto 16px; max-width: 720px; }
+  .copy-status { font-size: 12.5px; color: var(--success); font-weight: 600; margin-bottom: 10px; min-height: 18px; }
 
-  .qr-quiet-box {
-    display: inline-block;
-    padding: 18px;
-    background: #ffffff;
-    border: 1px dashed #cbd5e1;
-    margin: 12px 0;
-  }
-
-  .url-preview-box {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 10px 12px;
-    font-family: monospace;
-    font-size: 12px;
-    color: #0f172a;
-    word-break: break-all;
-    text-align: left;
-    margin: 12px auto 16px;
-    max-width: 720px;
-  }
-
-  .copy-status {
-    font-size: 12.5px;
-    color: var(--success);
-    font-weight: 600;
-    margin-bottom: 10px;
-    min-height: 18px;
-  }
-
-  .editor-toolbar {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 14px;
-    margin-bottom: 14px;
-  }
-
-  .toolbar-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
+  .editor-toolbar { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .toolbar-row:last-child { margin-bottom: 0; }
 
-  .tool-btn {
-    padding: 7px 11px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    border-radius: 5px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #1f2937;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-  }
+  .tool-btn { padding: 7px 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 5px; font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-block; }
+  .tool-btn:hover, .tool-btn.active { background: #0088e8; color: #ffffff; border-color: #0088e8; }
+  .tool-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .tool-select, .tool-color { height: 32px; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
 
-  .tool-btn:hover, .tool-btn.active {
-    background: #0088e8;
-    color: #ffffff;
-    border-color: #0088e8;
-  }
+  .doc-outer-canvas { padding: 16px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #eef2f6; }
+  .doc-outer-label { font-size: 11px; color: #475569; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .doc-outer-slot { min-height: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .doc-outer-slot.bottom-slot { margin-top: 12px; margin-bottom: 0; }
 
-  .tool-btn.danger {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fecaca;
-  }
+  .doc-subtabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .doc-subtab { padding: 8px 14px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .doc-subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .tool-select, .tool-color {
-    height: 32px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    background: #ffffff;
-    font-size: 12.5px;
-    padding: 0 6px;
-  }
-
-  .doc-outer-canvas {
-    padding: 16px;
-    border: 2px dashed #cbd5e1;
-    border-radius: 8px;
-    background: #eef2f6;
-  }
-
-  .doc-outer-label {
-    font-size: 11px;
-    color: #475569;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .doc-outer-slot {
-    min-height: 28px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .doc-outer-slot.bottom-slot {
-    margin-top: 12px;
-    margin-bottom: 0;
-  }
-
-  .doc-subtabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-
-  .doc-subtab {
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    background: #fff;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  .doc-subtab.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-
-  .official-sheet {
-    background: #ffffff;
-    border: 1px solid #94a3b8;
-    border-radius: 4px;
-    padding: 20px;
-    color: #0f172a;
-    font-size: 12.5px;
-    position: relative;
-    break-inside: avoid;
-  }
-
+  .official-sheet { background: #ffffff; border: 1px solid #94a3b8; border-radius: 4px; padding: 20px; color: #0f172a; font-size: 12.5px; position: relative; break-inside: avoid; }
   .official-sheet.style-compact { padding: 12px; font-size: 11.5px; }
   .official-sheet.style-classic-serif { font-family: Georgia, "Times New Roman", serif; }
   .official-sheet.style-bordered-frame { border: 3px double #0b2d6b; }
 
-  .doc-inner-attachments {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 10px 0;
-    align-items: center;
-  }
-
-  .custom-text-blocks {
-    margin: 10px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .custom-text-block {
-    padding: 8px 10px;
-    border: 1px dashed #94a3b8;
-    border-radius: 4px;
-    background: rgba(248, 250, 252, 0.8);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
+  .doc-inner-attachments { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; align-items: center; }
+  .custom-text-blocks { margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+  .custom-text-block { padding: 8px 10px; border: 1px dashed #94a3b8; border-radius: 4px; background: rgba(248, 250, 252, 0.8); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .custom-text-content { flex: 1; outline: none; min-width: 120px; }
 
-  .placed-media-item {
-    position: relative;
-    display: inline-block;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    background: #ffffff;
-    padding: 4px;
-    break-inside: avoid;
-  }
-
+  .placed-media-item { position: relative; display: inline-block; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; padding: 4px; break-inside: avoid; }
   .placed-media-item img { display: block; max-width: 100%; height: auto; border-radius: 2px; }
   .item-controls { display: flex; gap: 4px; margin-top: 4px; justify-content: flex-end; }
   .mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; font-size: 10.5px; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-weight: 600; }
   .mini-btn.del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-  .sonas-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    border-bottom: 3px solid #1d4ed8;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-
-  .sonas-badge {
-    background: #0284c7;
-    color: #facc15;
-    font-weight: 900;
-    font-size: 22px;
-    padding: 8px 14px;
-    border-radius: 6px;
-    display: inline-block;
-  }
-
+  .sonas-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sonas-badge { background: #0284c7; color: #facc15; font-weight: 900; font-size: 22px; padding: 8px 14px; border-radius: 6px; display: inline-block; }
   .sonas-meta { font-size: 11px; color: #334155; flex: 1; }
   .doc-title-bar { background: #0284c7; color: #ffffff; font-weight: 700; text-align: center; padding: 7px 10px; margin: 10px 0; }
   .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin: 10px 0; }
@@ -745,6 +502,32 @@
   .check-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
   .watermark-stamp { margin-top: 16px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
   .cachet-circle { border: 2px solid #1e3a8a; color: #1e3a8a; border-radius: 999px; padding: 10px 16px; font-size: 11px; font-weight: 700; text-align: center; }
+
+  .adm-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 400;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .adm-modal-backdrop.open { display: flex; }
+
+  .adm-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: #1f2937; }
+  .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
   .footer-bar {
     display: block;
@@ -759,7 +542,7 @@
   }
 
   @media print {
-    .topbar, .nav-tabs, .doc-subtabs, .editor-toolbar, .item-controls, .doc-outer-label, .no-print, .footer-bar { display: none !important; }
+    .topbar, .nav-tabs, .doc-subtabs, .editor-toolbar, .item-controls, .doc-outer-label, .no-print, .footer-bar, .adm-modal-backdrop { display: none !important; }
     body { background: #fff; }
     .container { margin: 0; padding: 0; max-width: 100%; }
     .doc-outer-canvas { border: none; padding: 0; background: #fff; }
@@ -778,6 +561,7 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
+      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
     </div>
   </div>
 </header>
@@ -790,12 +574,23 @@
   <button class="nav-tab" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
 </nav>
 
+<div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
+  <div class="adm-modal-card">
+    <h3>Accès ADM</h3>
+    <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
+    <div class="adm-modal-actions">
+      <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
+      <button type="button" class="btn-primary" style="width:auto;" onclick="submitAdmPassword()">Valider</button>
+    </div>
+  </div>
+</div>
+
 <main class="container">
   <section id="panel-accueil" class="panel active">
     <div class="hero-verify-card">
       <h1>Vérification signature<br>numérique</h1>
       <p class="lead">
-        Bienvenue sur le site web de vérification de la signature du document numérique PDF. Vous pouvez effectuer la vérification de signature numérique par un lecteur PDF générique, sur notre site web ou par une application mobile téléchargé depuis votre smartphone.
+        Bienvenue sur le site web de vérification de la signature du document numérique PDF. Vous pouvez effectuer la vérification de signature numérique par un lecteur PDF générique, sur notre site web ou par une application mobile téléchargée depuis votre smartphone.
       </p>
 
       <div class="verify-box">
@@ -803,7 +598,7 @@
         <div class="file-picker-row">
           <div class="file-picker-label" id="pickedFileName">Choisir le fichier</div>
           <button type="button" class="file-picker-btn" onclick="document.getElementById('docFileInput').click()">Choisir</button>
-          <input type="file" id="docFileInput" style="display:none" onchange="onFilePicked(this)">
+          <input type="file" id="docFileInput" accept=".pdf,application/pdf" style="display:none" onchange="onFilePicked(this)">
         </div>
         <div class="file-hash-info" id="pickedFileHash"></div>
 
@@ -858,7 +653,7 @@
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR en Temps Réel</h1>
-      <p class="lead">Génère un lien public vers ce portail (sans ?admin=1) afin qu'un scan déclenche directement la vérification automatique.</p>
+      <p class="lead">Génère un lien public vers ce portail afin qu'un scan déclenche directement la vérification automatique.</p>
 
       <div class="grid-2">
         <div class="field-group">
@@ -1068,10 +863,10 @@
       </div>
       <div id="studioErrorMsg" class="alert-box alert-error" style="max-width:360px;margin:12px auto 0;">Code PIN incorrect (1234).</div>
       <div id="studioUnlockedBox" style="display:none;margin-top:18px;text-align:center;">
-        <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé (mode opérateur actif).</p>
+        <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
-          <button type="button" class="btn-secondary-outline" onclick="lockAdminMode()">Verrouiller (mode visiteur)</button>
+          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
         </div>
       </div>
     </div>
@@ -1083,10 +878,11 @@
 </footer>
 
 <script>
+  const ADM_PASSWORD = atob('MDYwOTE5OTY='); // 06091996
+  const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
-  const ADMIN_STORAGE_KEY = 'docusign_admin_unlocked_v1';
   const HIDDEN_TABS = ['qr', 'documents', 'formulaire', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v8';
+  const STORAGE_KEY = 'docusign_sonas_portal_v9';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
   let currentDocKey = 'certificat';
@@ -1105,25 +901,15 @@
     }
   };
 
-  function isAdminRequested() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('admin') === '1' || window.location.hash === '#admin';
-  }
-
-  function isAdminUnlocked() {
-    try {
-      return localStorage.getItem(ADMIN_STORAGE_KEY) === 'true';
-    } catch (e) {
-      return false;
-    }
+  function isAdmUnlocked() {
+    try { return sessionStorage.getItem(ADM_SESSION_KEY) === 'true'; } catch (e) { return false; }
   }
 
   function applyAccessMode() {
-    const unlocked = isAdminUnlocked();
+    const unlocked = isAdmUnlocked();
     document.body.classList.toggle('public-mode', !unlocked);
-    const unlockedBox = document.getElementById('studioUnlockedBox');
-    if (unlockedBox) unlockedBox.style.display = unlocked ? 'block' : 'none';
-
+    const admBtn = document.getElementById('menuItemAdm');
+    if (admBtn) admBtn.classList.toggle('active', unlocked);
     if (!unlocked) {
       const activePanel = document.querySelector('.panel.active');
       if (activePanel && HIDDEN_TABS.some(t => activePanel.id === 'panel-' + t)) {
@@ -1132,38 +918,40 @@
     }
   }
 
-  function switchTab(tabName, bypassGuard = false) {
-    if (!bypassGuard && !isAdminUnlocked() && HIDDEN_TABS.includes(tabName)) {
-      if (isAdminRequested() && tabName === 'studio') {
-        bypassGuard = true;
-      } else {
-        return;
-      }
+  function openAdmPrompt() {
+    closeTopMenu();
+    if (isAdmUnlocked()) {
+      switchTab('qr');
+      return;
     }
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    const panel = document.getElementById('panel-' + tabName);
-    if (panel) panel.classList.add('active');
-    const tab = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
-    if (tab) tab.classList.add('active');
-    if (tabName === 'qr') composeQrUrl();
+    const input = document.getElementById('admPasswordInput');
+    input.value = '';
+    document.getElementById('admModalBackdrop').classList.add('open');
+    setTimeout(() => input.focus(), 40);
   }
 
-  function unlockStudio() {
-    const pin = document.getElementById('pinInput').value.trim();
-    const ok = pin === ADMIN_PIN;
-    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
-    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
-    if (ok) {
-      try { localStorage.setItem(ADMIN_STORAGE_KEY, 'true'); } catch (e) {}
+  function closeAdmPrompt() {
+    document.getElementById('admPasswordInput').value = '';
+    document.getElementById('admModalBackdrop').classList.remove('open');
+  }
+
+  function submitAdmPassword() {
+    const input = document.getElementById('admPasswordInput');
+    const typed = input.value;
+    if (typed === ADM_PASSWORD) {
+      try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {}
+      closeAdmPrompt();
       applyAccessMode();
+      switchTab('qr');
+    } else {
+      input.value = '';
     }
   }
 
-  function lockAdminMode() {
-    try { localStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
-    document.getElementById('pinInput').value = '';
+  function lockAdmMode() {
+    try { sessionStorage.removeItem(ADM_SESSION_KEY); } catch (e) {}
     document.getElementById('studioUnlockedBox').style.display = 'none';
+    document.getElementById('pinInput').value = '';
     applyAccessMode();
     switchTab('accueil', true);
   }
@@ -1200,10 +988,20 @@
     if (wrapper && !wrapper.contains(e.target)) closeTopMenu();
   });
 
+  function switchTab(tabName, bypassGuard = false) {
+    if (!bypassGuard && !isAdmUnlocked() && HIDDEN_TABS.includes(tabName)) return;
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tabName);
+    if (panel) panel.classList.add('active');
+    const tab = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
+    if (tab) tab.classList.add('active');
+    if (tabName === 'qr') composeQrUrl();
+  }
+
   function getDefaultPortalBase() {
     if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
       const url = new URL(window.location.href);
-      url.searchParams.delete('admin');
       url.searchParams.delete('q');
       url.searchParams.delete('doc');
       url.hash = '';
@@ -1281,6 +1079,8 @@
     if (badgeText) {
       badge.style.display = 'block';
       badge.textContent = badgeText;
+    } else {
+      badge.style.display = 'none';
     }
   }
 
@@ -1300,10 +1100,8 @@
       const [mainPart, sigPart = ''] = qParam.split('&');
       const parts = mainPart.split('~');
       const chassis = (parts[1] || mainPart).trim();
-      const places = parts[2] ? String(parseInt(parts[2], 10) || parts[2]) : null;
-      const tailImmat = (parts[0] && parts[0].length > 6) ? parts[0].slice(-6) : null;
-
       const known = KNOWN_RECORDS[chassis];
+
       if (known) {
         document.getElementById('resAutorite').textContent = known.autorite;
         document.getElementById('resAssure').textContent = known.assure;
@@ -1322,9 +1120,6 @@
           'QR détecté : ' + mainPart
         );
       } else {
-        if (chassis) document.getElementById('resChassis').textContent = chassis;
-        if (places) document.getElementById('resPlaces').textContent = places;
-        if (tailImmat) document.getElementById('resImmat').textContent = tailImmat;
         const hasSig = sigPart.trim().length >= 16;
         setVerificationStatus(
           hasSig ? 'expired' : 'invalid',
@@ -1347,19 +1142,14 @@
     const file = input.files && input.files[0];
     const hashEl = document.getElementById('pickedFileHash');
     document.getElementById('pickedFileName').textContent = file ? file.name : 'Choisir le fichier';
-    if (!file) {
-      hashEl.textContent = '';
-      return;
-    }
+    if (!file) { hashEl.textContent = ''; return; }
     hashEl.textContent = 'Calcul de l’empreinte SHA-256...';
     try {
       const buf = await file.arrayBuffer();
       const digest = await crypto.subtle.digest('SHA-256', buf);
       const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
       hashEl.textContent = 'SHA-256 : ' + hex;
-    } catch (e) {
-      hashEl.textContent = '';
-    }
+    } catch (e) { hashEl.textContent = ''; }
   }
 
   function runVerification() {
@@ -1375,11 +1165,7 @@
     syncAll();
     const expDate = parseFrDate(document.getElementById('resDateEcheance').textContent);
     const isExpired = expDate ? expDate.getTime() < Date.now() : false;
-    setVerificationStatus(
-      isExpired ? 'expired' : 'valid',
-      isExpired ? '⚠ Le document est expiré' : '✓ Le document est authentique',
-      ''
-    );
+    setVerificationStatus(isExpired ? 'expired' : 'valid', isExpired ? '⚠ Le document est expiré' : '✓ Le document est authentique', '');
     document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -1588,23 +1374,9 @@
     const text = getComposedQrUrl();
     canvas.width = size;
     canvas.height = size;
-
     if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
-      window.QRCode.toCanvas(canvas, text, {
-        width: size,
-        margin: 2,
-        errorCorrectionLevel: 'M',
-        color: { dark: '#000000', light: '#ffffff' }
-      }, () => {});
-      return;
+      window.QRCode.toCanvas(canvas, text, { width: size, margin: 2, errorCorrectionLevel: 'M' }, () => {});
     }
-
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '12px monospace';
-    ctx.fillText('QR indisponible hors ligne', 16, size / 2);
   }
 
   function downloadQrPng() {
@@ -1617,15 +1389,17 @@
     }, 120);
   }
 
+  function unlockStudio() {
+    const ok = document.getElementById('pinInput').value.trim() === ADMIN_PIN;
+    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
+    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
+  }
+
   document.getElementById('qrBaseUrl').value = getDefaultPortalBase();
   loadState();
   syncAll();
   applyAccessMode();
   composeQrUrl();
-
-  if (isAdminRequested() && !isAdminUnlocked()) {
-    switchTab('studio', true);
-  }
 
   if (window.location && window.location.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
     applyAutoQrVerification(window.location.href);
