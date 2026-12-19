@@ -85,17 +85,15 @@
   .menu-wrapper { position: relative; flex-shrink: 0; }
 
   .menu-btn {
-    background: transparent;
-    border: none;
+    background: #ffffff;
+    border: 2px solid #d97706;
     border-radius: 6px;
-    padding: 6px 10px;
-    font-size: 22px;
+    padding: 5px 11px;
+    font-size: 20px;
     line-height: 1;
     cursor: pointer;
     color: #111827;
   }
-
-  .menu-btn:hover { background: #f3f4f6; }
 
   .dropdown-menu {
     display: none;
@@ -164,7 +162,6 @@
   body.public-mode .nav-tabs,
   body.public-mode .nav-tab[data-tab="qr"],
   body.public-mode .nav-tab[data-tab="scanner"],
-  body.public-mode .nav-tab[data-tab="registre"],
   body.public-mode .nav-tab[data-tab="documents"],
   body.public-mode .nav-tab[data-tab="formulaire"],
   body.public-mode .nav-tab[data-tab="studio"] {
@@ -400,20 +397,15 @@
     margin-bottom: 16px;
   }
 
-  .data-table td, .data-table th {
-    padding: 9px 8px;
+  .data-table td {
+    padding: 10px 8px;
     border-bottom: 1px solid #d5e8da;
-    font-size: 13.5px;
+    font-size: 14px;
     vertical-align: top;
-    text-align: left;
   }
 
   .data-table td:first-child { font-weight: 700; color: #374151; width: 44%; }
   .data-table td:last-child { color: #4b5563; }
-
-  .registry-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
-  .registry-table th, .registry-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
-  .registry-table th { background: #f8fafc; font-weight: 700; }
 
   .btn-success-solid {
     display: inline-block;
@@ -586,7 +578,6 @@
   <button class="nav-tab active" data-tab="accueil" onclick="switchTab('accueil')">Accueil & Vérification</button>
   <button class="nav-tab" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
   <button class="nav-tab" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
-  <button class="nav-tab" data-tab="registre" onclick="switchTab('registre')">Registre / Stockage</button>
   <button class="nav-tab" data-tab="documents" onclick="switchTab('documents')">Documents SONAS (3)</button>
   <button class="nav-tab" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie & Cases</button>
   <button class="nav-tab" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
@@ -736,60 +727,6 @@
             <button type="button" class="btn-primary" style="width:auto;" onclick="openInVerificationPortal(document.getElementById('manualQrInput').value)">Vérifier sur le portail</button>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-registre" class="panel">
-    <div class="hero-verify-card">
-      <h1>Registre & Stockage En Ligne</h1>
-      <p class="lead">Conservez tous les dossiers traités pour qu'ils soient reconnus lors du scan par vos clients.</p>
-
-      <div class="grid-2">
-        <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
-        <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
-        <div class="field-group"><label for="regChassis">Numéro de châssis (clé)</label><input type="text" class="form-control" id="regChassis"></div>
-        <div class="field-group"><label for="regPlaces">Nombre de places</label><input type="text" class="form-control" id="regPlaces" value="4"></div>
-        <div class="field-group"><label for="regDateEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEffet" value="06/10/2026"></div>
-        <div class="field-group"><label for="regDateEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEcheance" value="03/04/2027"></div>
-      </div>
-
-      <div class="toolbar-row" style="margin-bottom:14px;">
-        <button type="button" class="tool-btn active" onclick="saveCurrentFormToRegistry()">+ Enregistrer dossier actif</button>
-        <button type="button" class="tool-btn" onclick="upsertRegistryFromInputs()">Enregistrer saisie ci-dessus</button>
-        <button type="button" class="tool-btn" onclick="exportRegistryJson()">Exporter registre.json</button>
-        <button type="button" class="tool-btn" onclick="document.getElementById('importRegistryInput').click()">Importer JSON</button>
-        <input type="file" id="importRegistryInput" accept=".json,application/json" style="display:none" onchange="importRegistryJson(this)">
-      </div>
-
-      <div class="editor-toolbar">
-        <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
-        <div class="grid-2">
-          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: mon-compte/portail"></div>
-          <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main"></div>
-          <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json"></div>
-          <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
-        </div>
-        <div class="toolbar-row">
-          <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub()">Publier en ligne (GitHub)</button>
-          <button type="button" class="tool-btn" onclick="loadRemoteRegistry(true)">Recharger depuis l'URL</button>
-        </div>
-        <div class="copy-status" id="registrySyncStatus"></div>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table class="registry-table">
-          <thead>
-            <tr>
-              <th>Châssis</th>
-              <th>Assuré</th>
-              <th>Immat</th>
-              <th>Échéance</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="registryTableBody"></tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -972,9 +909,8 @@
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
   const DEFAULT_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
-  const HIDDEN_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v11';
-  const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
+  const HIDDEN_TABS = ['qr', 'scanner', 'documents', 'formulaire', 'studio'];
+  const STORAGE_KEY = 'docusign_sonas_portal_v10';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
   let currentDocKey = 'certificat';
@@ -982,182 +918,78 @@
   let cameraStream = null;
   let cameraScanTimer = null;
 
-  const DEFAULT_RECORDS = {
-    'WF0AXXWPMAFP82866': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' },
-    'TRH112-5007815': { autorite: 'Certificat de responsabilité civile automobile', assure: 'DOSSIER CAPTURE', immat: '8369AB/14', chassis: 'TRH112-5007815', remorque: 'Non', places: '8', dateEffet: '15/01/2024', dateEcheance: '13/07/2024' },
-    'GBH20-8045160': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KAYOMBO MAURICE CEDRICK', immat: '7699AB04', chassis: 'GBH20-8045160', remorque: 'Non', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027' },
-    'MAT758102P3L00122': { autorite: 'Certificat de responsabilité civile automobile', assure: 'CIC GLOBAL SARL', immat: '6327AT05', chassis: 'MAT758102P3L00122', remorque: 'Non', places: '3', dateEffet: '14/05/2024', dateEcheance: '13/11/2024' },
-    'WJMS3TSS50C295809': { autorite: 'Certificat de responsabilité civile automobile', assure: 'CIC GLOBAL SARL', immat: '0992AV05', chassis: 'WJMS3TSS50C295809', remorque: 'Non', places: '3', dateEffet: '14/05/2024', dateEcheance: '13/11/2024' },
-    'WJMS3TSS60C33386': { autorite: 'Certificat de responsabilité civile automobile', assure: 'CIC GLOBAL SARL', immat: '5302AB14', chassis: 'WJMS3TSS60C33386', remorque: 'Non', places: '3', dateEffet: '14/05/2024', dateEcheance: '13/11/2024' },
-    'LZZ5EXSA9DN846724': { autorite: 'Certificat de responsabilité civile automobile', assure: 'HUSSEIN NASSAR', immat: '0848AM05', chassis: 'LZZ5EXSA9DN846724', remorque: 'Non', places: '3', dateEffet: '15/05/2024', dateEcheance: '14/11/2024' }
+  const KNOWN_RECORDS = {
+    'WF0AXXWPMAFP82866': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'KASONGO NTAMBWE',
+      immat: '5023AZ05',
+      chassis: 'WF0AXXWPMAFP82866',
+      remorque: 'Non',
+      places: '4',
+      dateEffet: '06/10/2026',
+      dateEcheance: '03/04/2027'
+    },
+    'TRH112-5007815': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'DOSSIER CAPTURE',
+      immat: '8369AB/14',
+      chassis: 'TRH112-5007815',
+      remorque: 'Non',
+      places: '8',
+      dateEffet: '15/01/2024',
+      dateEcheance: '13/07/2024'
+    },
+    'GBH20-8045160': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'KAYOMBO MAURICE CEDRICK',
+      immat: '7699AB04',
+      chassis: 'GBH20-8045160',
+      remorque: 'Non',
+      places: '7',
+      dateEffet: '02/04/2026',
+      dateEcheance: '01/04/2027'
+    },
+    'MAT758102P3L00122': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'CIC GLOBAL SARL',
+      immat: '6327AT05',
+      chassis: 'MAT758102P3L00122',
+      remorque: 'Non',
+      places: '3',
+      dateEffet: '14/05/2024',
+      dateEcheance: '13/11/2024'
+    },
+    'WJMS3TSS50C295809': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'CIC GLOBAL SARL',
+      immat: '0992AV05',
+      chassis: 'WJMS3TSS50C295809',
+      remorque: 'Non',
+      places: '3',
+      dateEffet: '14/05/2024',
+      dateEcheance: '13/11/2024'
+    },
+    'WJMS3TSS60C33386': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'CIC GLOBAL SARL',
+      immat: '5302AB14',
+      chassis: 'WJMS3TSS60C33386',
+      remorque: 'Non',
+      places: '3',
+      dateEffet: '14/05/2024',
+      dateEcheance: '13/11/2024'
+    },
+    'LZZ5EXSA9DN846724': {
+      autorite: 'Certificat de responsabilité civile automobile',
+      assure: 'HUSSEIN NASSAR',
+      immat: '0848AM05',
+      chassis: 'LZZ5EXSA9DN846724',
+      remorque: 'Non',
+      places: '3',
+      dateEffet: '15/05/2024',
+      dateEcheance: '14/11/2024'
+    }
   };
-
-  let KNOWN_RECORDS = { ...DEFAULT_RECORDS };
-
-  function loadStoredRegistry() {
-    try {
-      const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...parsed };
-      }
-    } catch (e) {}
-  }
-
-  function saveStoredRegistry() {
-    try { localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(KNOWN_RECORDS)); } catch (e) {}
-    renderRegistryTable();
-  }
-
-  function renderRegistryTable() {
-    const tbody = document.getElementById('registryTableBody');
-    if (!tbody) return;
-    const keys = Object.keys(KNOWN_RECORDS);
-    tbody.innerHTML = keys.map(k => {
-      const r = KNOWN_RECORDS[k];
-      return `<tr>
-        <td>${r.chassis || k}</td>
-        <td>${r.assure || ''}</td>
-        <td>${r.immat || ''}</td>
-        <td>${r.dateEcheance || ''}</td>
-        <td>
-          <button type="button" class="mini-btn" onclick="loadRecordIntoForm('${k}')">Charger</button>
-          <button type="button" class="mini-btn del" onclick="deleteRecord('${k}')">×</button>
-        </td>
-      </tr>`;
-    }).join('');
-  }
-
-  function loadRecordIntoForm(chassis) {
-    const r = KNOWN_RECORDS[chassis];
-    if (!r) return;
-    document.getElementById('inAssure').value = r.assure || '';
-    document.getElementById('inImmat').value = r.immat || '';
-    document.getElementById('inChassis').value = r.chassis || chassis;
-    document.getElementById('inDateEffet').value = r.dateEffet || '';
-    document.getElementById('inDateEcheance').value = r.dateEcheance || '';
-    document.getElementById('inPeriode').value = `du ${r.dateEffet || ''} au ${r.dateEcheance || ''}`;
-    syncAll();
-    switchTab('formulaire');
-  }
-
-  function deleteRecord(chassis) {
-    delete KNOWN_RECORDS[chassis];
-    saveStoredRegistry();
-  }
-
-  function saveCurrentFormToRegistry() {
-    const chassis = (document.getElementById('inChassis').value || '').trim();
-    if (!chassis) return;
-    KNOWN_RECORDS[chassis] = {
-      autorite: 'Certificat de responsabilité civile automobile',
-      assure: (document.getElementById('inAssure').value || '').trim(),
-      immat: (document.getElementById('inImmat').value || '').trim(),
-      chassis,
-      remorque: 'Non',
-      places: (document.getElementById('resPlaces').textContent || '4').trim(),
-      dateEffet: (document.getElementById('inDateEffet').value || '').trim(),
-      dateEcheance: (document.getElementById('inDateEcheance').value || '').trim()
-    };
-    saveStoredRegistry();
-    setRegistryStatus('✓ Dossier ' + chassis + ' enregistré dans le registre local.');
-  }
-
-  function upsertRegistryFromInputs() {
-    const chassis = (document.getElementById('regChassis').value || '').trim();
-    if (!chassis) return;
-    KNOWN_RECORDS[chassis] = {
-      autorite: 'Certificat de responsabilité civile automobile',
-      assure: (document.getElementById('regAssure').value || '').trim(),
-      immat: (document.getElementById('regImmat').value || '').trim(),
-      chassis,
-      remorque: 'Non',
-      places: (document.getElementById('regPlaces').value || '4').trim(),
-      dateEffet: (document.getElementById('regDateEffet').value || '').trim(),
-      dateEcheance: (document.getElementById('regDateEcheance').value || '').trim()
-    };
-    saveStoredRegistry();
-    setRegistryStatus('✓ Dossier ' + chassis + ' ajouté.');
-  }
-
-  function exportRegistryJson() {
-    const blob = new Blob([JSON.stringify(KNOWN_RECORDS, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'registre.json';
-    a.click();
-  }
-
-  function importRegistryJson(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...parsed };
-        saveStoredRegistry();
-        setRegistryStatus('✓ Registre JSON importé.');
-      } catch (e) { setRegistryStatus('✗ Fichier JSON invalide.'); }
-    };
-    reader.readAsText(file);
-    input.value = '';
-  }
-
-  function setRegistryStatus(msg) {
-    const el = document.getElementById('registrySyncStatus');
-    if (el) el.textContent = msg;
-  }
-
-  async function loadRemoteRegistry(showMsg = false) {
-    const ghRepo = (document.getElementById('ghRepo')?.value || '').trim();
-    const ghBranch = (document.getElementById('ghBranch')?.value || 'main').trim();
-    const ghPath = (document.getElementById('ghPath')?.value || 'registre.json').trim();
-    const url = ghRepo ? `https://raw.githubusercontent.com/${ghRepo}/${ghBranch}/${ghPath}` : 'registre.json';
-    try {
-      const resp = await fetch(url, { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const remote = await resp.json();
-      KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...remote };
-      saveStoredRegistry();
-      if (showMsg) setRegistryStatus('✓ Registre rechargé depuis ' + url);
-    } catch (e) {
-      if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible (' + e.message + ').');
-    }
-  }
-
-  async function publishRegistryToGitHub() {
-    const repo = (document.getElementById('ghRepo').value || '').trim();
-    const branch = (document.getElementById('ghBranch').value || 'main').trim();
-    const filePath = (document.getElementById('ghPath').value || 'registre.json').trim();
-    const token = (document.getElementById('ghToken').value || '').trim();
-    if (!repo || !token) {
-      setRegistryStatus('✗ Renseignez le dépôt (propriétaire/nom) et le token GitHub.');
-      return;
-    }
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
-    setRegistryStatus('Publication en cours...');
-    try {
-      let sha = '';
-      const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-      });
-      if (getResp.ok) {
-        const meta = await getResp.json();
-        sha = meta.sha || '';
-      }
-      const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(KNOWN_RECORDS, null, 2))));
-      const putResp = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Mise à jour registre QR', content: contentB64, branch, ...(sha ? { sha } : {}) })
-      });
-      if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
-      setRegistryStatus('✓ Registre publié en ligne sur GitHub (' + filePath + ').');
-    } catch (e) {
-      setRegistryStatus('✗ Échec publication GitHub : ' + e.message);
-    }
-  }
 
   function isAdmUnlocked() {
     try { return sessionStorage.getItem(ADM_SESSION_KEY) === 'true'; } catch (e) { return false; }
@@ -1179,7 +1011,10 @@
 
   function openAdmPrompt() {
     closeTopMenu();
-    if (isAdmUnlocked()) { switchTab('scanner'); return; }
+    if (isAdmUnlocked()) {
+      switchTab('scanner');
+      return;
+    }
     const input = document.getElementById('admPasswordInput');
     input.value = '';
     document.getElementById('admModalBackdrop').classList.add('open');
@@ -1193,7 +1028,8 @@
 
   function submitAdmPassword() {
     const input = document.getElementById('admPasswordInput');
-    if (input.value === ADM_PASSWORD) {
+    const typed = input.value;
+    if (typed === ADM_PASSWORD) {
       try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {}
       closeAdmPrompt();
       applyAccessMode();
@@ -1212,21 +1048,48 @@
     switchTab('accueil', true);
   }
 
-  function toggleTopMenu(event) { event.stopPropagation(); document.getElementById('topDropdownMenu').classList.toggle('open'); }
-  function closeTopMenu() { const m = document.getElementById('topDropdownMenu'); if (m) m.classList.remove('open'); }
-  function goMenuAccueil() { switchTab('accueil', true); closeTopMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function goMenuContact() { switchTab('accueil', true); closeTopMenu(); document.getElementById('contactSection')?.scrollIntoView({ behavior: 'smooth' }); }
-  document.addEventListener('click', (e) => { const w = document.getElementById('menuWrapper'); if (w && !w.contains(e.target)) closeTopMenu(); });
+  function toggleTopMenu(event) {
+    event.stopPropagation();
+    document.getElementById('topDropdownMenu').classList.toggle('open');
+  }
+
+  function closeTopMenu() {
+    const menu = document.getElementById('topDropdownMenu');
+    if (menu) menu.classList.remove('open');
+  }
+
+  function goMenuAccueil() {
+    switchTab('accueil', true);
+    document.getElementById('menuItemAccueil').classList.add('active');
+    document.getElementById('menuItemContact').classList.remove('active');
+    closeTopMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goMenuContact() {
+    switchTab('accueil', true);
+    document.getElementById('menuItemAccueil').classList.remove('active');
+    document.getElementById('menuItemContact').classList.add('active');
+    closeTopMenu();
+    const el = document.getElementById('contactSection');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('menuWrapper');
+    if (wrapper && !wrapper.contains(e.target)) closeTopMenu();
+  });
 
   function switchTab(tabName, bypassGuard = false) {
     if (!bypassGuard && !isAdmUnlocked() && HIDDEN_TABS.includes(tabName)) return;
     if (tabName !== 'scanner') stopQrCamera();
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('panel-' + tabName)?.classList.add('active');
-    document.querySelector('.nav-tab[data-tab="' + tabName + '"]')?.classList.add('active');
+    const panel = document.getElementById('panel-' + tabName);
+    if (panel) panel.classList.add('active');
+    const tab = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
+    if (tab) tab.classList.add('active');
     if (tabName === 'qr') composeQrUrl();
-    if (tabName === 'registre') renderRegistryTable();
   }
 
   function getComposedQrUrl() {
@@ -1258,7 +1121,13 @@
   function copyQrUrl() {
     const fullUrl = getComposedQrUrl();
     const statusEl = document.getElementById('copyStatus');
-    navigator.clipboard?.writeText(fullUrl).then(() => { statusEl.textContent = '✓ Lien copié.'; }).catch(() => { statusEl.textContent = '✓ Lien prêt.'; });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(fullUrl).then(() => {
+        statusEl.textContent = '✓ Lien copié dans le presse-papiers.';
+      }).catch(() => {
+        statusEl.textContent = '✓ Lien prêt dans l’aperçu.';
+      });
+    }
     setTimeout(() => { statusEl.textContent = ''; }, 3000);
   }
 
@@ -1270,8 +1139,14 @@
   }
 
   function stopQrCamera() {
-    if (cameraScanTimer) { clearInterval(cameraScanTimer); cameraScanTimer = null; }
-    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    if (cameraScanTimer) {
+      clearInterval(cameraScanTimer);
+      cameraScanTimer = null;
+    }
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null;
+    }
     const video = document.getElementById('qrVideo');
     if (video) video.srcObject = null;
   }
@@ -1279,38 +1154,51 @@
   async function startQrCamera() {
     const statusEl = document.getElementById('scannerStatus');
     const video = document.getElementById('qrVideo');
-    if (!navigator.mediaDevices?.getUserMedia) { statusEl.textContent = 'Caméra non supportée.'; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      statusEl.textContent = 'Caméra non supportée sur ce navigateur. Utilisez « Importer photo du QR ».';
+      return;
+    }
     stopQrCamera();
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       video.srcObject = cameraStream;
       await video.play();
-      statusEl.textContent = 'Caméra active — présentez le QR code...';
+      statusEl.textContent = 'Caméra active — présentez le QR code du document...';
+
       const detector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
       const canvas = document.getElementById('qrScanCanvas');
       const ctx = canvas.getContext('2d');
+
       cameraScanTimer = setInterval(async () => {
         if (!video.videoWidth || !video.videoHeight) return;
         let decodedValue = '';
         if (detector) {
-          try { const b = await detector.detect(video); if (b?.[0]?.rawValue) decodedValue = b[0].rawValue; } catch (e) {}
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes && barcodes[0] && barcodes[0].rawValue) decodedValue = barcodes[0].rawValue;
+          } catch (e) {}
         }
         if (!decodedValue && window.jsQR) {
-          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const qr = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-          if (qr?.data) decodedValue = qr.data;
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const qr = window.jsQR(imgData.data, imgData.width, imgData.height);
+          if (qr && qr.data) decodedValue = qr.data;
         }
         if (decodedValue) {
           document.getElementById('manualQrInput').value = decodedValue;
+          statusEl.textContent = '✓ QR détecté : ouverture de la vérification...';
           openInVerificationPortal(decodedValue);
         }
       }, 350);
-    } catch (err) { statusEl.textContent = 'Accès caméra refusé ou indisponible.'; }
+    } catch (err) {
+      statusEl.textContent = 'Accès caméra refusé ou indisponible. Utilisez « Importer photo du QR ».';
+    }
   }
 
   function scanQrFromImageFile(input) {
-    const file = input.files?.[0];
+    const file = input.files && input.files[0];
     if (!file) return;
     const statusEl = document.getElementById('scannerStatus');
     const reader = new FileReader();
@@ -1319,20 +1207,29 @@
       img.onload = async () => {
         let decodedValue = '';
         if ('BarcodeDetector' in window) {
-          try { const d = new BarcodeDetector({ formats: ['qr_code'] }); const b = await d.detect(img); if (b?.[0]?.rawValue) decodedValue = b[0].rawValue; } catch (e) {}
+          try {
+            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            const barcodes = await detector.detect(img);
+            if (barcodes && barcodes[0] && barcodes[0].rawValue) decodedValue = barcodes[0].rawValue;
+          } catch (e) {}
         }
         if (!decodedValue && window.jsQR) {
           const canvas = document.getElementById('qrScanCanvas');
           const ctx = canvas.getContext('2d');
-          canvas.width = img.naturalWidth || img.width; canvas.height = img.naturalHeight || img.height;
+          canvas.width = img.naturalWidth || img.width;
+          canvas.height = img.naturalHeight || img.height;
           ctx.drawImage(img, 0, 0);
-          const qr = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-          if (qr?.data) decodedValue = qr.data;
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const qr = window.jsQR(imgData.data, imgData.width, imgData.height);
+          if (qr && qr.data) decodedValue = qr.data;
         }
         if (decodedValue) {
           document.getElementById('manualQrInput').value = decodedValue;
+          statusEl.textContent = '✓ QR lu depuis la photo.';
           openInVerificationPortal(decodedValue);
-        } else { statusEl.textContent = '✗ Aucun QR code lisible sur cette image.'; }
+        } else {
+          statusEl.textContent = '✗ Aucun QR code lisible sur cette image.';
+        }
       };
       img.src = ev.target.result;
     };
@@ -1342,7 +1239,8 @@
 
   function parseFrDate(dateStr) {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((dateStr || '').trim());
-    return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59) : null;
+    if (!m) return null;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59);
   }
 
   function setVerificationStatus(state, message, badgeText) {
@@ -1354,19 +1252,32 @@
     if (state === 'expired') card.classList.add('expired');
     if (state === 'invalid') card.classList.add('invalid');
     banner.textContent = message;
-    badge.style.display = badgeText ? 'block' : 'none';
-    badge.textContent = badgeText || '';
+    if (badgeText) {
+      badge.style.display = 'block';
+      badge.textContent = badgeText;
+    } else {
+      badge.style.display = 'none';
+    }
   }
 
   function applyAutoQrVerification(rawUrlOrQuery) {
     switchTab('accueil', true);
     try {
-      let qParam = rawUrlOrQuery.includes('?') ? new URLSearchParams(rawUrlOrQuery.split('?')[1].split('#')[0]).get('q') || new URLSearchParams(rawUrlOrQuery.split('?')[1].split('#')[0]).get('doc') || '' : rawUrlOrQuery;
+      let qParam = '';
+      if (rawUrlOrQuery.includes('?')) {
+        const queryPart = rawUrlOrQuery.split('?')[1].split('#')[0];
+        const params = new URLSearchParams(queryPart);
+        qParam = params.get('q') || params.get('doc') || queryPart;
+      } else {
+        qParam = rawUrlOrQuery;
+      }
       if (!qParam) return;
+
       const [mainPart, sigPart = ''] = qParam.split('&');
       const parts = mainPart.split('~');
       const chassis = (parts[1] || mainPart).trim();
       const known = KNOWN_RECORDS[chassis];
+
       if (known) {
         document.getElementById('resAutorite').textContent = known.autorite;
         document.getElementById('resAssure').textContent = known.assure;
@@ -1376,26 +1287,45 @@
         document.getElementById('resPlaces').textContent = known.places;
         document.getElementById('resDateEffet').textContent = known.dateEffet;
         document.getElementById('resDateEcheance').textContent = known.dateEcheance;
+
         const expDate = parseFrDate(known.dateEcheance);
         const isExpired = expDate ? expDate.getTime() < Date.now() : false;
-        setVerificationStatus(isExpired ? 'expired' : 'valid', isExpired ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)', 'QR détecté : ' + mainPart);
+        setVerificationStatus(
+          isExpired ? 'expired' : 'valid',
+          isExpired ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)',
+          'QR détecté : ' + mainPart
+        );
       } else {
         const sigOk = sigPart.split(':').filter(Boolean).length === 3 || sigPart.trim().length >= 16;
-        setVerificationStatus(sigOk ? 'expired' : 'invalid', sigOk ? '⚠ Identifiants QR lus — hors registre' : '✗ Signature QR manquante ou invalide', 'QR détecté : ' + mainPart);
+        setVerificationStatus(
+          sigOk ? 'expired' : 'invalid',
+          sigOk ? '⚠ Identifiants QR lus — hors registre local' : '✗ Signature QR manquante ou invalide',
+          'QR détecté : ' + mainPart
+        );
       }
       document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
-    } catch (err) { setVerificationStatus('invalid', '✗ Lien QR illisible.', ''); }
+    } catch (err) {
+      setVerificationStatus('invalid', '✗ Lien QR illisible.', '');
+    }
   }
 
-  function refreshCaptcha() { captchaIdx = (captchaIdx + 1) % captchaPool.length; document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx]; }
+  function refreshCaptcha() {
+    captchaIdx = (captchaIdx + 1) % captchaPool.length;
+    document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx];
+  }
 
   async function onFilePicked(input) {
-    const file = input.files?.[0];
+    const file = input.files && input.files[0];
     const hashEl = document.getElementById('pickedFileHash');
     document.getElementById('pickedFileName').textContent = file ? file.name : 'Choisir le fichier';
     if (!file) { hashEl.textContent = ''; return; }
-    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-    hashEl.textContent = 'SHA-256 : ' + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    hashEl.textContent = 'Calcul de l’empreinte SHA-256...';
+    try {
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      hashEl.textContent = 'SHA-256 : ' + hex;
+    } catch (e) { hashEl.textContent = ''; }
   }
 
   function runVerification() {
@@ -1430,16 +1360,23 @@
     const body = document.getElementById('msgBody').value.trim();
     const fb = document.getElementById('msgFeedback');
     fb.style.display = 'block';
-    if (!email || !body) { fb.style.color = '#b91c1c'; fb.textContent = '✗ Veuillez renseigner votre adresse e-mail et votre message.'; return; }
-    fb.style.color = '#229944'; fb.textContent = '✓ Message enregistré localement pour vérification.';
+    if (!email || !body) {
+      fb.style.color = '#b91c1c';
+      fb.textContent = '✗ Veuillez renseigner votre adresse e-mail et votre message.';
+      return;
+    }
+    fb.style.color = '#229944';
+    fb.textContent = '✓ Message enregistré localement pour vérification.';
   }
 
   function showDoc(docKey, btn) {
     currentDocKey = docKey;
     ['certificat', 'police', 'quittance'].forEach(k => {
       document.getElementById('doc-' + k).style.display = (k === docKey) ? 'block' : 'none';
-      document.getElementById('outer-top-' + k).style.display = (k === docKey) ? 'flex' : 'none';
-      document.getElementById('outer-bottom-' + k).style.display = (k === docKey) ? 'flex' : 'none';
+      const topSlot = document.getElementById('outer-top-' + k);
+      const botSlot = document.getElementById('outer-bottom-' + k);
+      if (topSlot) topSlot.style.display = (k === docKey) ? 'flex' : 'none';
+      if (botSlot) botSlot.style.display = (k === docKey) ? 'flex' : 'none';
     });
     document.querySelectorAll('.doc-subtab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
@@ -1456,41 +1393,67 @@
     const card = document.createElement('div');
     card.className = 'placed-media-item';
     const img = document.createElement('img');
-    img.src = dataUrl; img.style.width = (widthPx || 96) + 'px';
+    img.src = dataUrl;
+    img.style.width = (widthPx || 96) + 'px';
     card.appendChild(img);
-    const ctrls = document.createElement('div'); ctrls.className = 'item-controls';
-    const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'mini-btn del'; delBtn.textContent = '×';
+    const ctrls = document.createElement('div');
+    ctrls.className = 'item-controls';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'mini-btn del';
+    delBtn.textContent = '×';
     delBtn.onclick = () => card.remove();
-    ctrls.appendChild(delBtn); card.appendChild(ctrls);
+    ctrls.appendChild(delBtn);
+    card.appendChild(ctrls);
     return card;
   }
 
   function handleMediaUpload(input) {
-    const file = input.files?.[0]; if (!file) return;
+    const file = input.files && input.files[0];
+    if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => getZoneContainer(document.getElementById('targetZoneSelect').value)?.appendChild(createMediaCard(ev.target.result, 104));
-    reader.readAsDataURL(file); input.value = '';
+    reader.onload = (ev) => {
+      const container = getZoneContainer(document.getElementById('targetZoneSelect').value);
+      if (container) container.appendChild(createMediaCard(ev.target.result, 104));
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
   }
 
   function insertQrIntoActiveDoc() {
     composeQrUrl();
-    getZoneContainer(document.getElementById('targetZoneSelect').value)?.appendChild(createMediaCard(document.getElementById('qrCanvas').toDataURL('image/png'), 96));
+    const dataUrl = document.getElementById('qrCanvas').toDataURL('image/png');
+    const container = getZoneContainer(document.getElementById('targetZoneSelect').value);
+    if (container) container.appendChild(createMediaCard(dataUrl, 96));
   }
 
   function addTextBlockToActiveDoc() {
-    const box = document.createElement('div'); box.className = 'custom-text-block';
-    const txt = document.createElement('div'); txt.className = 'custom-text-content'; txt.contentEditable = 'true'; txt.textContent = 'Note additionnelle';
-    box.appendChild(txt); document.getElementById('custom-text-' + currentDocKey)?.appendChild(box);
+    const list = document.getElementById('custom-text-' + currentDocKey);
+    if (!list) return;
+    const box = document.createElement('div');
+    box.className = 'custom-text-block';
+    const txt = document.createElement('div');
+    txt.className = 'custom-text-content';
+    txt.contentEditable = 'true';
+    txt.textContent = 'Note additionnelle';
+    box.appendChild(txt);
+    list.appendChild(box);
   }
 
   function toggleFreeTextEdit() {
     freeTextEditEnabled = !freeTextEditEnabled;
-    document.getElementById('toggleEditModeBtn').textContent = 'Mode texte libre : ' + (freeTextEditEnabled ? 'ON' : 'OFF');
-    document.getElementById('doc-' + currentDocKey).querySelectorAll('.info-cell span, .doc-title-bar').forEach(el => { el.contentEditable = freeTextEditEnabled ? 'true' : 'false'; });
+    const btn = document.getElementById('toggleEditModeBtn');
+    btn.textContent = 'Mode texte libre : ' + (freeTextEditEnabled ? 'ON' : 'OFF');
+    document.getElementById('doc-' + currentDocKey).querySelectorAll('.info-cell span, .doc-title-bar').forEach(el => {
+      el.contentEditable = freeTextEditEnabled ? 'true' : 'false';
+    });
   }
 
   function clearCustomElementsOnActiveDoc() {
-    ['outer-top-', 'outer-bottom-', 'inner-top-', 'inner-bottom-', 'custom-text-'].forEach(p => { const el = document.getElementById(p + currentDocKey); if (el) el.innerHTML = ''; });
+    ['outer-top-', 'outer-bottom-', 'inner-top-', 'inner-bottom-', 'custom-text-'].forEach(prefix => {
+      const el = document.getElementById(prefix + currentDocKey);
+      if (el) el.innerHTML = '';
+    });
   }
 
   function applySheetStyle() {
@@ -1510,23 +1473,41 @@
     document.getElementById('sheetStyleSelect').value = 'default';
     document.getElementById('sheetBgColor').value = '#ffffff';
     document.getElementById('sheetTextColor').value = '#0f172a';
-    applySheetStyle(); applySheetColors();
+    applySheetStyle();
+    applySheetColors();
   }
 
-  function resetAllPortalData() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} window.location.reload(); }
-  function syncFromDates() { document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`; syncAll(); }
+  function resetAllPortalData() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    window.location.reload();
+  }
+
+  function syncFromDates() {
+    const d1 = document.getElementById('inDateEffet').value.trim();
+    const d2 = document.getElementById('inDateEcheance').value.trim();
+    document.getElementById('inPeriode').value = `du ${d1} au ${d2}`;
+    syncAll();
+  }
+
   function syncFromPeriode() {
     const dates = document.getElementById('inPeriode').value.match(/\d{2}\/\d{2}\/\d{4}/g);
-    if (dates?.[0]) document.getElementById('inDateEffet').value = dates[0];
-    if (dates?.[1]) document.getElementById('inDateEcheance').value = dates[1];
+    if (dates && dates[0]) document.getElementById('inDateEffet').value = dates[0];
+    if (dates && dates[1]) document.getElementById('inDateEcheance').value = dates[1];
     syncAll();
   }
 
   function syncAll() {
     const map = [
-      ['inAssure', '.bind-assure', 'resAssure'], ['inAdresse', '.bind-adresse', null], ['inImmat', '.bind-immat', 'resImmat'],
-      ['inChassis', '.bind-chassis', 'resChassis'], ['inMarque', '.bind-marque', null], ['inModele', '.bind-modele', null],
-      ['inPolice', '.bind-police', null], ['inCertificat', '.bind-certificat', null], ['inPeriode', '.bind-periode', null], ['inTtc', '.bind-ttc', null]
+      ['inAssure', '.bind-assure', 'resAssure'],
+      ['inAdresse', '.bind-adresse', null],
+      ['inImmat', '.bind-immat', 'resImmat'],
+      ['inChassis', '.bind-chassis', 'resChassis'],
+      ['inMarque', '.bind-marque', null],
+      ['inModele', '.bind-modele', null],
+      ['inPolice', '.bind-police', null],
+      ['inCertificat', '.bind-certificat', null],
+      ['inPeriode', '.bind-periode', null],
+      ['inTtc', '.bind-ttc', null]
     ];
     map.forEach(([inId, sel, resId]) => {
       const val = document.getElementById(inId).value;
@@ -1542,9 +1523,10 @@
   function saveState() {
     try {
       const fields = {};
-      ['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].forEach(id => { fields[id] = document.getElementById(id).value; });
-      const gh = { repo: document.getElementById('ghRepo')?.value || '', branch: document.getElementById('ghBranch')?.value || 'main', path: document.getElementById('ghPath')?.value || 'registre.json' };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, gh }));
+      ['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].forEach(id => {
+        fields[id] = document.getElementById(id).value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields }));
     } catch (e) {}
   }
 
@@ -1553,11 +1535,11 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.fields) Object.entries(data.fields).forEach(([id, val]) => { const el = document.getElementById(id); if (el && typeof val === 'string') el.value = val; });
-      if (data.gh) {
-        if (document.getElementById('ghRepo')) document.getElementById('ghRepo').value = data.gh.repo || '';
-        if (document.getElementById('ghBranch')) document.getElementById('ghBranch').value = data.gh.branch || 'main';
-        if (document.getElementById('ghPath')) document.getElementById('ghPath').value = data.gh.path || 'registre.json';
+      if (data.fields) {
+        Object.entries(data.fields).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && typeof val === 'string') el.value = val;
+        });
       }
     } catch (e) {}
   }
@@ -1565,13 +1547,22 @@
   function drawQr() {
     const canvas = document.getElementById('qrCanvas');
     const size = parseInt(document.getElementById('qrSizeSelect').value, 10) || 220;
-    canvas.width = size; canvas.height = size;
-    if (window.QRCode?.toCanvas) window.QRCode.toCanvas(canvas, getComposedQrUrl(), { width: size, margin: 2, errorCorrectionLevel: 'M' }, () => {});
+    const text = getComposedQrUrl();
+    canvas.width = size;
+    canvas.height = size;
+    if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+      window.QRCode.toCanvas(canvas, text, { width: size, margin: 2, errorCorrectionLevel: 'M' }, () => {});
+    }
   }
 
   function downloadQrPng() {
     drawQr();
-    setTimeout(() => { const a = document.createElement('a'); a.download = 'qr-verification-sonas.png'; a.href = document.getElementById('qrCanvas').toDataURL('image/png'); a.click(); }, 120);
+    setTimeout(() => {
+      const a = document.createElement('a');
+      a.download = 'qr-verification-sonas.png';
+      a.href = document.getElementById('qrCanvas').toDataURL('image/png');
+      a.click();
+    }, 120);
   }
 
   function unlockStudio() {
@@ -1580,14 +1571,12 @@
     document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
   }
 
-  loadStoredRegistry();
+  document.getElementById('qrBaseUrl').value = DEFAULT_QR_BASE_URL;
   loadState();
-  renderRegistryTable();
   applyAccessMode();
   composeQrUrl();
-  loadRemoteRegistry(false);
 
-  if (window.location?.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
+  if (window.location && window.location.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
     applyAutoQrVerification(window.location.href);
   }
 </script>
