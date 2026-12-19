@@ -383,6 +383,7 @@
 
   .auth-result-card.expired .auth-banner { color: var(--warn); border-bottom-color: #fde68a; }
   .auth-result-card.invalid .auth-banner { color: var(--error); border-bottom-color: #fecaca; }
+  .auth-result-card.invalid .btn-success-solid { background: #dc2626; }
 
   .decoded-qr-badge {
     background: #ffffff;
@@ -397,7 +398,7 @@
   }
 
   .data-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  .data-table td { padding: 10px 8px; border-bottom: 1px solid #d5e8da; font-size: 14px; vertical-align: top; }
+  .data-table td { padding: 10px 8px; border-bottom: 1px solid #d5e8da; font-size: 14px; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
   .data-table td:first-child { font-weight: 700; color: #374151; width: 44%; }
   .data-table td:last-child { color: #4b5563; }
 
@@ -1382,17 +1383,37 @@
     return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59) : null;
   }
 
-  function setVerificationStatus(state, message, badgeText) {
+  function setVerificationStatus(state, message, badgeText = '') {
     const card = document.getElementById('verificationResult');
     const banner = document.getElementById('authBannerText');
     const badge = document.getElementById('decodedQrInfo');
+    const table = card.querySelector('.data-table');
+    const resetBtn = card.querySelector('.btn-success-solid');
+
     card.style.display = 'block';
     card.classList.remove('expired', 'invalid');
+
+    if (state === 'invalid') {
+      card.classList.add('invalid');
+      banner.textContent = "⚠ Erreur : La signature n'est pas valide.";
+      if (table) table.style.display = 'none';
+      if (badge) {
+        badge.style.display = 'none';
+        badge.textContent = '';
+      }
+      if (resetBtn) resetBtn.textContent = '✓ Nouvelle vérification';
+      return;
+    }
+
     if (state === 'expired') card.classList.add('expired');
-    if (state === 'invalid') card.classList.add('invalid');
     banner.textContent = message;
-    badge.style.display = badgeText ? 'block' : 'none';
-    badge.textContent = badgeText || '';
+    if (table) table.style.display = '';
+    if (badge) {
+      const showAdminBadge = Boolean(badgeText) && isAdmUnlocked();
+      badge.style.display = showAdminBadge ? 'block' : 'none';
+      badge.textContent = showAdminBadge ? badgeText : '';
+    }
+    if (resetBtn) resetBtn.textContent = '✓ Nouvelle vérification';
   }
 
   function extractQueryPayload(rawUrlOrQuery) {
@@ -1413,7 +1434,10 @@
     switchTab('accueil', true);
     try {
       const decodedQ = extractQueryPayload(rawUrlOrQuery);
-      if (!decodedQ) return;
+      if (!decodedQ) {
+        setVerificationStatus('invalid');
+        return;
+      }
       const [mainPart, sigPart = ''] = decodedQ.split('&');
       const parts = mainPart.split('~');
       const chassis = (parts[1] || mainPart).trim();
@@ -1435,14 +1459,10 @@
           'QR détecté : ' + mainPart + (sigPart ? ' | signature présente' : '')
         );
       } else {
-        setVerificationStatus(
-          'invalid',
-          '✗ Dossier non trouvé dans le registre (vérifiez registre.json ou la publication)',
-          'QR détecté : ' + mainPart
-        );
+        setVerificationStatus('invalid');
       }
       document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
-    } catch (err) { setVerificationStatus('invalid', '✗ Lien QR illisible.', ''); }
+    } catch (err) { setVerificationStatus('invalid'); }
   }
 
   function refreshCaptcha() { captchaIdx = (captchaIdx + 1) % captchaPool.length; document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx]; }
@@ -1478,7 +1498,11 @@
     document.getElementById('docFileInput').value = '';
     document.getElementById('captchaInput').value = '';
     document.getElementById('verifyErrorBox').style.display = 'none';
-    document.getElementById('verificationResult').style.display = 'none';
+    const card = document.getElementById('verificationResult');
+    card.style.display = 'none';
+    card.classList.remove('expired', 'invalid');
+    const table = card.querySelector('.data-table');
+    if (table) table.style.display = '';
     document.getElementById('decodedQrInfo').style.display = 'none';
     refreshCaptcha();
   }
