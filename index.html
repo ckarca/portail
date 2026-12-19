@@ -942,7 +942,7 @@
 </footer>
 
 <script>
-  const ADM_PASSWORD = atob('MDYwOTE5OTY='); // 06091996
+  const ADM_PASSWORD = atob('MDYwOTE5OTY=');
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
   const FALLBACK_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
@@ -958,6 +958,7 @@
   let activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null;
   let autoPublishTimer = null;
+  let qrFallbackTimer = null;
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' },
@@ -1666,23 +1667,82 @@
     }
   }
 
-  function drawQr(retries = 12) {
+  function drawQrViaImageFallback(canvas, text, size) {
+    const encoded = encodeURIComponent(text);
+    const providers = [
+      `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encoded}`,
+      `https://quickchart.io/qr?size=${size}&margin=2&ecLevel=L&text=${encoded}`
+    ];
+
+    const tryProvider = (idx) => {
+      if (idx >= providers.length) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+      };
+      img.onerror = () => tryProvider(idx + 1);
+      img.src = providers[idx];
+    };
+    tryProvider(0);
+  }
+
+  function drawQr(retries = 6) {
     const canvas = document.getElementById('qrCanvas');
     if (!canvas) return;
     const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
-    canvas.width = size; canvas.height = size;
-    if (!window.QRCode || typeof window.QRCode.toCanvas !== 'function') {
-      if (retries > 0) setTimeout(() => drawQr(retries - 1), 150);
-      return;
-    }
-    QRCode.toCanvas(canvas, getComposedQrUrl(), { width: size, margin: 2, errorCorrectionLevel: 'M' }, (err) => {
-      if (err && retries > 0) setTimeout(() => drawQr(retries - 1), 150);
+    canvas.width = size;
+    canvas.height = size;
+    const payload = getComposedQrUrl();
+
+    clearTimeout(qrFallbackTimer);
+
+    const renderCanvas = (ecLevel) => {
+      return new Promise((resolve) => {
+        if (!window.QRCode || typeof window.QRCode.toCanvas !== 'function') {
+          resolve(false);
+          return;
+        }
+        try {
+          QRCode.toCanvas(canvas, payload, { width: size, margin: 2, errorCorrectionLevel: ecLevel }, (err) => {
+            resolve(!err);
+          });
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    };
+
+    renderCanvas('L').then((ok) => {
+      if (ok) return;
+      if (retries > 0) {
+        qrFallbackTimer = setTimeout(() => drawQr(retries - 1), 160);
+      } else {
+        drawQrViaImageFallback(canvas, payload, size);
+      }
     });
   }
 
   function downloadQrPng() {
     drawQr();
-    setTimeout(() => { const a = document.createElement('a'); a.download = 'qr-verification-sonas.png'; a.href = document.getElementById('qrCanvas').toDataURL('image/png'); a.click(); }, 150);
+    setTimeout(() => {
+      const canvas = document.getElementById('qrCanvas');
+      if (!canvas) return;
+      try {
+        const a = document.createElement('a');
+        a.download = 'qr-verification-sonas.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      } catch (e) {
+        const encoded = encodeURIComponent(getComposedQrUrl());
+        const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
+        window.open(`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encoded}`, '_blank');
+      }
+    }, 350);
   }
 
   function unlockStudio() {
