@@ -445,13 +445,50 @@
   .url-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #0f172a; word-break: break-all; text-align: left; margin: 12px auto 16px; max-width: 720px; }
   .copy-status { font-size: 12.5px; color: var(--success); font-weight: 600; margin-bottom: 10px; min-height: 18px; }
 
-  .qr-client-box {
+  .qr-client-split {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.35fr) minmax(260px, 1fr);
+    gap: 16px;
     margin-top: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .qr-client-split { grid-template-columns: 1fr; }
+  }
+
+  .qr-client-box {
     padding: 16px;
     background: #f8fafc;
     border: 1px solid var(--border);
     border-radius: 8px;
     text-align: left;
+  }
+
+  .qr-json-side-box {
+    padding: 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .qr-json-side-box strong { color: #f8fafc; font-size: 13.5px; }
+  .qr-json-side-box .hint { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px; line-height: 1.45; }
+
+  .json-snippet-textarea {
+    width: 100%;
+    min-height: 255px;
+    background: #020617;
+    color: #86efac;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    resize: vertical;
   }
 
   .qr-client-header {
@@ -698,52 +735,71 @@
       <h1>Générateur de Code QR Automatique</h1>
       <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer et publier directement en ligne (serveur / base de données / GitHub).</p>
 
-      <div class="qr-client-box">
-        <div class="qr-client-header">
-          <strong>Fiche Client (Création ou Modification à tout moment)</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select class="form-control" id="qrClientSelect" style="width:auto;min-width:220px;" onchange="loadClientIntoQrEditor(this.value)">
-              <option value="">-- Modifier un client existant --</option>
-            </select>
-            <button type="button" class="tool-btn" onclick="startNewClientInQrEditor()">+ Nouveau client</button>
+      <div class="qr-client-split">
+        <div class="qr-client-box">
+          <div class="qr-client-header">
+            <strong>Fiche Client (Création ou Modification)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select class="form-control" id="qrClientSelect" style="width:auto;min-width:190px;" onchange="loadClientIntoQrEditor(this.value)">
+                <option value="">-- Modifier un client existant --</option>
+              </select>
+              <button type="button" class="tool-btn" onclick="startNewClientInQrEditor()">+ Nouveau</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="qrClientAssure">Nom de l'assuré / Client</label>
+              <input type="text" class="form-control" id="qrClientAssure" value="KASONGO NTAMBWE" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientChassis">Numéro de châssis (clé unique)</label>
+              <input type="text" class="form-control" id="qrClientChassis" value="WF0AXXWPMAFP82866" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientImmat">Numéro d'immatriculation</label>
+              <input type="text" class="form-control" id="qrClientImmat" value="5023AZ05" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientAdresse">Adresse</label>
+              <input type="text" class="form-control" id="qrClientAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label>
+              <input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label>
+              <input type="text" class="form-control" id="qrClientEcheance" value="03/04/2027" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientPlaces">Nombre de places</label>
+              <input type="text" class="form-control" id="qrClientPlaces" value="4" oninput="syncQrClientToMainForm()">
+            </div>
+            <div class="field-group">
+              <label for="qrClientRemorque">Véhicule avec remorque</label>
+              <select class="form-control" id="qrClientRemorque" onchange="syncQrClientToMainForm()">
+                <option value="Non" selected>Non</option>
+                <option value="Oui">Oui</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="grid-2">
-          <div class="field-group">
-            <label for="qrClientAssure">Nom de l'assuré / Client</label>
-            <input type="text" class="form-control" id="qrClientAssure" value="KASONGO NTAMBWE" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientChassis">Numéro de châssis (clé unique)</label>
-            <input type="text" class="form-control" id="qrClientChassis" value="WF0AXXWPMAFP82866" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientImmat">Numéro d'immatriculation</label>
-            <input type="text" class="form-control" id="qrClientImmat" value="5023AZ05" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientAdresse">Adresse</label>
-            <input type="text" class="form-control" id="qrClientAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label>
-            <input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label>
-            <input type="text" class="form-control" id="qrClientEcheance" value="03/04/2027" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientPlaces">Nombre de places</label>
-            <input type="text" class="form-control" id="qrClientPlaces" value="4" oninput="syncQrClientToMainForm()">
-          </div>
-          <div class="field-group">
-            <label for="qrClientRemorque">Véhicule avec remorque</label>
-            <select class="form-control" id="qrClientRemorque" onchange="syncQrClientToMainForm()">
-              <option value="Non" selected>Non</option>
-              <option value="Oui">Oui</option>
+
+        <div class="qr-json-side-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>Bloc pour bas de registre.json</strong>
+            <select id="jsonSnippetMode" class="tool-select" style="height:28px;font-size:11.5px;" onchange="updateRegistrySnippetBox()">
+              <option value="append" selected>Fragment (, "CHASSIS": {...})</option>
+              <option value="entry">Entrée seule ("CHASSIS": {...})</option>
             </select>
           </div>
+          <p class="hint">Collez ce fragment juste avant la dernière accolade <code>}</code> de votre <code>registre.json</code>.</p>
+          <textarea id="registreSnippetOutput" class="json-snippet-textarea" readonly></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="tool-btn active" onclick="copyRegistrySnippet()">Copier le bloc</button>
+            <button type="button" class="tool-btn" onclick="exportRegistryJson()">Télécharger registre.json</button>
+          </div>
+          <div class="copy-status" id="snippetCopyStatus" style="margin-top:8px;margin-bottom:0;color:#86efac;"></div>
         </div>
       </div>
 
@@ -1204,6 +1260,52 @@
     el.textContent = msg;
   }
 
+  function buildDraftRecordFromQrInputs() {
+    const chassis = (document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || 'NOUVEAU_CHASSIS').trim() || 'NOUVEAU_CHASSIS';
+    return {
+      chassis,
+      record: {
+        autorite: 'Certificat de responsabilité civile automobile',
+        assure: (document.getElementById('qrClientAssure')?.value || document.getElementById('inAssure')?.value || '').trim(),
+        immat: (document.getElementById('qrClientImmat')?.value || document.getElementById('inImmat')?.value || '').trim(),
+        chassis,
+        remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
+        places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
+        dateEffet: (document.getElementById('qrClientEffet')?.value || document.getElementById('inDateEffet')?.value || '').trim(),
+        dateEcheance: (document.getElementById('qrClientEcheance')?.value || document.getElementById('inDateEcheance')?.value || '').trim()
+      }
+    };
+  }
+
+  function updateRegistrySnippetBox() {
+    const textarea = document.getElementById('registreSnippetOutput');
+    if (!textarea) return;
+    const { chassis, record } = buildDraftRecordFromQrInputs();
+    const entryJson = JSON.stringify(record, null, 2)
+      .split('\n')
+      .map((line, idx) => (idx === 0 ? line : '  ' + line))
+      .join('\n');
+    const formattedEntry = `  ${JSON.stringify(chassis)}: ${entryJson}`;
+    const mode = document.getElementById('jsonSnippetMode')?.value || 'append';
+    textarea.value = mode === 'entry' ? formattedEntry : `,\n${formattedEntry}`;
+  }
+
+  function copyRegistrySnippet() {
+    const textarea = document.getElementById('registreSnippetOutput');
+    const statusEl = document.getElementById('snippetCopyStatus');
+    if (!textarea) return;
+    const text = textarea.value;
+    const done = () => {
+      if (statusEl) statusEl.textContent = '✓ Bloc copié — collez-le avant la dernière } de registre.json.';
+      setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3500);
+    };
+    navigator.clipboard?.writeText(text).then(done).catch(() => {
+      textarea.select();
+      document.execCommand('copy');
+      done();
+    });
+  }
+
   function refreshClientSelector(selectedChassis = '') {
     const select = document.getElementById('qrClientSelect');
     if (!select) return;
@@ -1239,6 +1341,7 @@
     document.getElementById('qrClientAdresse').value = '';
     document.getElementById('qrClientPlaces').value = '4';
     document.getElementById('qrClientRemorque').value = 'Non';
+    updateRegistrySnippetBox();
     document.getElementById('qrClientChassis').focus();
     setQrValidateStatus('Nouveau client prêt : saisissez les informations puis cliquez sur VALIDER.');
   }
@@ -1263,6 +1366,7 @@
     if (document.getElementById('resPlaces')) document.getElementById('resPlaces').textContent = places || '4';
     if (document.getElementById('resRemorque')) document.getElementById('resRemorque').textContent = remorque || 'Non';
 
+    updateRegistrySnippetBox();
     syncAll(false);
   }
 
@@ -1338,6 +1442,7 @@
     KNOWN_RECORDS[chassis] = record;
     saveStoredRegistry();
     refreshClientSelector(chassis);
+    updateRegistrySnippetBox();
     buildIdsFromDocument();
     composeQrUrl();
     const qrUrl = getComposedQrUrl();
@@ -1429,6 +1534,7 @@
     if (document.getElementById('qrClientPlaces')) document.getElementById('qrClientPlaces').value = r.places || '4';
     if (document.getElementById('qrClientRemorque')) document.getElementById('qrClientRemorque').value = r.remorque || 'Non';
     refreshClientSelector(chassis);
+    updateRegistrySnippetBox();
     syncAll(false);
     switchTab('formulaire');
   }
@@ -1731,7 +1837,7 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.adm-subbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
     document.getElementById('panel-' + tabName)?.classList.add('active');
-    if (tabName === 'qr') { refreshClientSelector(activeChassisKey); composeQrUrl(); }
+    if (tabName === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
     if (tabName === 'registre') renderRegistryTable();
     if (tabName === 'pdf3') renderActivePdfSlotPreview();
   }
@@ -2320,6 +2426,7 @@
     loadState();
     renderRegistryTable();
     refreshClientSelector(activeChassisKey);
+    updateRegistrySnippetBox();
     applyAccessMode();
     syncAll(false);
 
