@@ -7,12 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 <style>
   :root {
     --primary: #0088e8;
     --primary-dark: #0070c2;
     --success: #229944;
     --success-bg: #eef8f1;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
     --error: #b91c1c;
     --error-bg: #fef2f2;
     --border: #d0d7de;
@@ -225,7 +228,7 @@
     border-radius: 5px;
     overflow: hidden;
     background: #f3f4f6;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
 
   .file-picker-label {
@@ -246,6 +249,13 @@
     font-weight: 600;
     cursor: pointer;
     font-size: 14px;
+  }
+
+  .file-hash-info {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    word-break: break-all;
   }
 
   .captcha-row {
@@ -338,6 +348,12 @@
     padding: 20px 16px;
     max-width: 640px;
     margin: 20px auto 0;
+    break-inside: avoid;
+  }
+
+  .auth-result-card.expired {
+    background: var(--warn-bg);
+    border-color: var(--warn);
   }
 
   .auth-result-card.invalid {
@@ -353,6 +369,11 @@
     padding-bottom: 14px;
     border-bottom: 1px solid #c8e6cf;
     margin-bottom: 10px;
+  }
+
+  .auth-result-card.expired .auth-banner {
+    color: var(--warn);
+    border-bottom-color: #fde68a;
   }
 
   .auth-result-card.invalid .auth-banner {
@@ -394,13 +415,24 @@
   .data-table td:last-child { color: #4b5563; }
 
   .btn-success-solid {
-    display: block;
-    margin: 14px auto 0;
+    display: inline-block;
     background: var(--success);
     color: #fff;
     border: none;
     border-radius: 5px;
     padding: 10px 18px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn-secondary-outline {
+    display: inline-block;
+    background: #fff;
+    color: #374151;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 10px 16px;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -633,6 +665,7 @@
     color: #0f172a;
     font-size: 12.5px;
     position: relative;
+    break-inside: avoid;
   }
 
   .official-sheet.style-compact { padding: 12px; font-size: 11.5px; }
@@ -674,7 +707,7 @@
     border-radius: 4px;
     background: #ffffff;
     padding: 4px;
-    cursor: grab;
+    break-inside: avoid;
   }
 
   .placed-media-item img { display: block; max-width: 100%; height: auto; border-radius: 2px; }
@@ -737,7 +770,7 @@
 <body class="public-mode">
 
 <header class="topbar">
-  <div class="brand-logo" onclick="switchTab('accueil')">
+  <div class="brand-logo" onclick="switchTab('accueil', true)">
     <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
   </div>
   <div class="menu-wrapper" id="menuWrapper">
@@ -772,6 +805,7 @@
           <button type="button" class="file-picker-btn" onclick="document.getElementById('docFileInput').click()">Choisir</button>
           <input type="file" id="docFileInput" style="display:none" onchange="onFilePicked(this)">
         </div>
+        <div class="file-hash-info" id="pickedFileHash"></div>
 
         <div class="captcha-row">
           <button type="button" class="captcha-refresh" onclick="refreshCaptcha()" title="Nouveau code">↻</button>
@@ -779,12 +813,12 @@
           <input type="text" class="captcha-input" id="captchaInput" placeholder="Tapez ces caractères" onkeydown="if(event.key==='Enter') runVerification()">
         </div>
 
-        <div class="alert-box alert-error" id="verifyErrorBox"></div>
+        <div class="alert-box alert-error" id="verifyErrorBox" aria-live="polite"></div>
 
         <button type="button" class="btn-primary" onclick="runVerification()">✓ Vérifier</button>
       </div>
 
-      <div class="auth-result-card" id="verificationResult">
+      <div class="auth-result-card" id="verificationResult" aria-live="polite">
         <div class="auth-banner" id="authBannerText">✓ Le document est authentique</div>
         <div class="decoded-qr-badge" id="decodedQrInfo"></div>
         <table class="data-table">
@@ -797,7 +831,9 @@
           <tr><td>Date effet</td><td id="resDateEffet">06/10/2026</td></tr>
           <tr><td>Date échéance</td><td id="resDateEcheance">03/04/2027</td></tr>
         </table>
-        <button type="button" class="btn-success-solid" onclick="resetVerificationForm()">✓ Nouvelle vérification</button>
+        <div style="text-align:center;">
+          <button type="button" class="btn-success-solid" onclick="resetVerificationForm()">✓ Nouvelle vérification</button>
+        </div>
       </div>
 
       <div class="contact-box" id="contactSection">
@@ -822,13 +858,13 @@
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR en Temps Réel</h1>
-      <p class="lead">Génère un lien vers ce portail avec les identifiants dans l'URL pour déclencher la vérification automatique à l'ouverture.</p>
+      <p class="lead">Génère un lien public vers ce portail (sans ?admin=1) afin qu'un scan déclenche directement la vérification automatique.</p>
 
       <div class="grid-2">
         <div class="field-group">
           <label for="qrModeSelect">Destination du lien QR</label>
           <select class="form-control" id="qrModeSelect" onchange="onQrModeChange()">
-            <option value="current_portal" selected>Ce portail actuel (URL automatique)</option>
+            <option value="current_portal" selected>Ce portail actuel (URL publique)</option>
             <option value="custom_portal">Mon URL de portail hébergé</option>
           </select>
         </div>
@@ -916,7 +952,7 @@
     <div class="doc-outer-canvas" id="outerDropCanvas">
       <div class="doc-outer-label">
         <span><strong>Zone extérieure</strong></span>
-        <span id="activeDocIndicator" style="font-weight:700;color:#0b2d6b;">Document actif : Certificat d'Assurance</span>
+        <span id="activeDocIndicator" style="font-weight:700;color:#0b2d6b;">Document actif : certificat</span>
       </div>
       <div class="doc-outer-slot" id="outer-top-certificat"></div>
       <div class="doc-outer-slot" id="outer-top-police" style="display:none"></div>
@@ -1032,8 +1068,11 @@
       </div>
       <div id="studioErrorMsg" class="alert-box alert-error" style="max-width:360px;margin:12px auto 0;">Code PIN incorrect (1234).</div>
       <div id="studioUnlockedBox" style="display:none;margin-top:18px;text-align:center;">
-        <p style="color:var(--success);font-weight:700;margin-bottom:10px;">✓ Studio déverrouillé.</p>
-        <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
+        <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé (mode opérateur actif).</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
+          <button type="button" class="btn-secondary-outline" onclick="lockAdminMode()">Verrouiller (mode visiteur)</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1044,16 +1083,15 @@
 </footer>
 
 <script>
-  const PUBLIC_MODE = true;
+  const ADMIN_PIN = '1234';
+  const ADMIN_STORAGE_KEY = 'docusign_admin_unlocked_v1';
   const HIDDEN_TABS = ['qr', 'documents', 'formulaire', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v7';
+  const STORAGE_KEY = 'docusign_sonas_portal_v8';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
   let currentDocKey = 'certificat';
   let freeTextEditEnabled = false;
-  let draggedItemEl = null;
 
-  // Registre public minimal de démonstration pour vérification automatique par QR
   const KNOWN_RECORDS = {
     'WF0AXXWPMAFP82866': {
       autorite: 'Certificat de responsabilité civile automobile',
@@ -1067,14 +1105,67 @@
     }
   };
 
-  function applyPublicMode() {
-    document.body.classList.toggle('public-mode', PUBLIC_MODE);
-    if (PUBLIC_MODE) {
-      const active = document.querySelector('.panel.active');
-      if (active && HIDDEN_TABS.some(t => active.id === 'panel-' + t)) {
+  function isAdminRequested() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === '1' || window.location.hash === '#admin';
+  }
+
+  function isAdminUnlocked() {
+    try {
+      return localStorage.getItem(ADMIN_STORAGE_KEY) === 'true';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyAccessMode() {
+    const unlocked = isAdminUnlocked();
+    document.body.classList.toggle('public-mode', !unlocked);
+    const unlockedBox = document.getElementById('studioUnlockedBox');
+    if (unlockedBox) unlockedBox.style.display = unlocked ? 'block' : 'none';
+
+    if (!unlocked) {
+      const activePanel = document.querySelector('.panel.active');
+      if (activePanel && HIDDEN_TABS.some(t => activePanel.id === 'panel-' + t)) {
         switchTab('accueil', true);
       }
     }
+  }
+
+  function switchTab(tabName, bypassGuard = false) {
+    if (!bypassGuard && !isAdminUnlocked() && HIDDEN_TABS.includes(tabName)) {
+      if (isAdminRequested() && tabName === 'studio') {
+        bypassGuard = true;
+      } else {
+        return;
+      }
+    }
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tabName);
+    if (panel) panel.classList.add('active');
+    const tab = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
+    if (tab) tab.classList.add('active');
+    if (tabName === 'qr') composeQrUrl();
+  }
+
+  function unlockStudio() {
+    const pin = document.getElementById('pinInput').value.trim();
+    const ok = pin === ADMIN_PIN;
+    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
+    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
+    if (ok) {
+      try { localStorage.setItem(ADMIN_STORAGE_KEY, 'true'); } catch (e) {}
+      applyAccessMode();
+    }
+  }
+
+  function lockAdminMode() {
+    try { localStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
+    document.getElementById('pinInput').value = '';
+    document.getElementById('studioUnlockedBox').style.display = 'none';
+    applyAccessMode();
+    switchTab('accueil', true);
   }
 
   function toggleTopMenu(event) {
@@ -1109,20 +1200,14 @@
     if (wrapper && !wrapper.contains(e.target)) closeTopMenu();
   });
 
-  function switchTab(tabName, bypassPublicGuard = false) {
-    if (PUBLIC_MODE && !bypassPublicGuard && HIDDEN_TABS.includes(tabName)) return;
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    const panel = document.getElementById('panel-' + tabName);
-    if (panel) panel.classList.add('active');
-    const tab = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
-    if (tab) tab.classList.add('active');
-    if (tabName === 'qr') composeQrUrl();
-  }
-
   function getDefaultPortalBase() {
     if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
-      return window.location.href.split('#')[0].split('?')[0] + '?q=';
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      url.searchParams.delete('q');
+      url.searchParams.delete('doc');
+      url.hash = '';
+      return url.toString() + '?q=';
     }
     return 'https://votre-portail-verification.example/?q=';
   }
@@ -1178,12 +1263,20 @@
     setTimeout(() => { statusEl.textContent = ''; }, 3000);
   }
 
-  function setVerificationStatus(isValid, message, badgeText) {
+  function parseFrDate(dateStr) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((dateStr || '').trim());
+    if (!m) return null;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59);
+  }
+
+  function setVerificationStatus(state, message, badgeText) {
     const card = document.getElementById('verificationResult');
     const banner = document.getElementById('authBannerText');
     const badge = document.getElementById('decodedQrInfo');
     card.style.display = 'block';
-    card.classList.toggle('invalid', !isValid);
+    card.classList.remove('expired', 'invalid');
+    if (state === 'expired') card.classList.add('expired');
+    if (state === 'invalid') card.classList.add('invalid');
     banner.textContent = message;
     if (badgeText) {
       badge.style.display = 'block';
@@ -1220,21 +1313,28 @@
         document.getElementById('resPlaces').textContent = known.places;
         document.getElementById('resDateEffet').textContent = known.dateEffet;
         document.getElementById('resDateEcheance').textContent = known.dateEcheance;
-        setVerificationStatus(true, '✓ Le document est authentique (vérification automatique)', 'QR détecté : ' + mainPart);
+
+        const expDate = parseFrDate(known.dateEcheance);
+        const isExpired = expDate ? expDate.getTime() < Date.now() : false;
+        setVerificationStatus(
+          isExpired ? 'expired' : 'valid',
+          isExpired ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)',
+          'QR détecté : ' + mainPart
+        );
       } else {
         if (chassis) document.getElementById('resChassis').textContent = chassis;
         if (places) document.getElementById('resPlaces').textContent = places;
         if (tailImmat) document.getElementById('resImmat').textContent = tailImmat;
         const hasSig = sigPart.trim().length >= 16;
         setVerificationStatus(
-          hasSig,
-          hasSig ? '✓ Identifiants QR lus — vérification à confirmer par registre' : '✗ Signature QR manquante ou invalide',
+          hasSig ? 'expired' : 'invalid',
+          hasSig ? '⚠ Identifiants QR lus — hors registre local' : '✗ Signature QR manquante ou invalide',
           'QR détecté : ' + mainPart
         );
       }
       document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
-      setVerificationStatus(false, '✗ Lien QR illisible.', '');
+      setVerificationStatus('invalid', '✗ Lien QR illisible.', '');
     }
   }
 
@@ -1243,8 +1343,23 @@
     document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx];
   }
 
-  function onFilePicked(input) {
-    document.getElementById('pickedFileName').textContent = (input.files && input.files[0]) ? input.files[0].name : 'Choisir le fichier';
+  async function onFilePicked(input) {
+    const file = input.files && input.files[0];
+    const hashEl = document.getElementById('pickedFileHash');
+    document.getElementById('pickedFileName').textContent = file ? file.name : 'Choisir le fichier';
+    if (!file) {
+      hashEl.textContent = '';
+      return;
+    }
+    hashEl.textContent = 'Calcul de l’empreinte SHA-256...';
+    try {
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      hashEl.textContent = 'SHA-256 : ' + hex;
+    } catch (e) {
+      hashEl.textContent = '';
+    }
   }
 
   function runVerification() {
@@ -1258,12 +1373,19 @@
     }
     errBox.style.display = 'none';
     syncAll();
-    setVerificationStatus(true, '✓ Le document est authentique', '');
+    const expDate = parseFrDate(document.getElementById('resDateEcheance').textContent);
+    const isExpired = expDate ? expDate.getTime() < Date.now() : false;
+    setVerificationStatus(
+      isExpired ? 'expired' : 'valid',
+      isExpired ? '⚠ Le document est expiré' : '✓ Le document est authentique',
+      ''
+    );
     document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
   }
 
   function resetVerificationForm() {
     document.getElementById('pickedFileName').textContent = 'Choisir le fichier';
+    document.getElementById('pickedFileHash').textContent = '';
     document.getElementById('docFileInput').value = '';
     document.getElementById('captchaInput').value = '';
     document.getElementById('verifyErrorBox').style.display = 'none';
@@ -1309,7 +1431,6 @@
   function createMediaCard(dataUrl, widthPx) {
     const card = document.createElement('div');
     card.className = 'placed-media-item';
-    card.draggable = true;
     const img = document.createElement('img');
     img.src = dataUrl;
     img.style.width = (widthPx || 96) + 'px';
@@ -1396,7 +1517,7 @@
   }
 
   function resetAllPortalData() {
-    localStorage.removeItem(STORAGE_KEY);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     window.location.reload();
   }
 
@@ -1467,51 +1588,44 @@
     const text = getComposedQrUrl();
     canvas.width = size;
     canvas.height = size;
+
+    if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+      window.QRCode.toCanvas(canvas, text, {
+        width: size,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#ffffff' }
+      }, () => {});
+      return;
+    }
+
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
-    const grid = 29;
-    const pad = Math.floor(size * 0.08);
-    const cell = (size - pad * 2) / grid;
-    function drawFinder(gx, gy) {
-      const x = pad + gx * cell, y = pad + gy * cell;
-      ctx.fillStyle = '#000'; ctx.fillRect(x, y, cell * 7, cell * 7);
-      ctx.fillStyle = '#fff'; ctx.fillRect(x + cell, y + cell, cell * 5, cell * 5);
-      ctx.fillStyle = '#000'; ctx.fillRect(x + cell * 2, y + cell * 2, cell * 3, cell * 3);
-    }
-    drawFinder(0, 0); drawFinder(grid - 7, 0); drawFinder(0, grid - 7);
-    let hash = 2166136261;
-    for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-    ctx.fillStyle = '#000';
-    for (let r = 0; r < grid; r++) {
-      for (let c = 0; c < grid; c++) {
-        if ((r < 8 && c < 8) || (r < 8 && c >= grid - 8) || (r >= grid - 8 && c < 8)) continue;
-        if ((((hash >>> ((r * grid + c) % 31)) ^ (r * 17 + c * 11)) & 1) === 1) {
-          ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell * 0.92), Math.ceil(cell * 0.92));
-        }
-      }
-    }
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '12px monospace';
+    ctx.fillText('QR indisponible hors ligne', 16, size / 2);
   }
 
   function downloadQrPng() {
     drawQr();
-    const a = document.createElement('a');
-    a.download = 'qr-verification-sonas.png';
-    a.href = document.getElementById('qrCanvas').toDataURL('image/png');
-    a.click();
-  }
-
-  function unlockStudio() {
-    const ok = document.getElementById('pinInput').value.trim() === '1234';
-    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
-    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
+    setTimeout(() => {
+      const a = document.createElement('a');
+      a.download = 'qr-verification-sonas.png';
+      a.href = document.getElementById('qrCanvas').toDataURL('image/png');
+      a.click();
+    }, 120);
   }
 
   document.getElementById('qrBaseUrl').value = getDefaultPortalBase();
   loadState();
   syncAll();
-  applyPublicMode();
+  applyAccessMode();
   composeQrUrl();
+
+  if (isAdminRequested() && !isAdminUnlocked()) {
+    switchTab('studio', true);
+  }
 
   if (window.location && window.location.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
     applyAutoQrVerification(window.location.href);
