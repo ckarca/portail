@@ -638,12 +638,15 @@
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR Automatique</h1>
-      <p class="lead">Mis à jour automatiquement dès la saisie d'un document, avec l'URL cible de vérification.</p>
+      <p class="lead">Mis à jour automatiquement dès la saisie d'un document, avec encodage sécurisé du paramètre ?q=.</p>
 
       <div class="grid-2">
         <div class="field-group">
           <label for="qrBaseUrl">Adresse de base du portail (avec ?q=)</label>
-          <input type="text" class="form-control" id="qrBaseUrl" value="https://ck.arca.cd.github.io/portail/?q=" oninput="composeQrUrl()">
+          <div style="display:flex;gap:6px;">
+            <input type="text" class="form-control" id="qrBaseUrl" value="" oninput="composeQrUrl()">
+            <button type="button" class="tool-btn" onclick="useCurrentPageAsQrBase()">URL actuelle</button>
+          </div>
         </div>
         <div class="field-group">
           <label for="qrIdsInput">Identifiants du document (séparés par ~)</label>
@@ -667,7 +670,7 @@
         <div class="url-preview-box" id="qrPayloadPreview"></div>
         <div class="copy-status" id="copyStatus"></div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="tool-btn" onclick="buildIdsFromDocument()">Synchroniser depuis le document</button>
+          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl();">Synchroniser depuis le document</button>
           <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
           <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
           <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
@@ -699,7 +702,7 @@
         <div class="field-group" style="margin-top:12px;">
           <label for="manualQrInput">Lien ou contenu QR détecté / saisi</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input type="text" class="form-control" id="manualQrInput" style="flex:1;min-width:220px;" placeholder="https://ck.arca.cd.github.io/portail/?q=...">
+            <input type="text" class="form-control" id="manualQrInput" style="flex:1;min-width:220px;" placeholder="https://votre-compte.github.io/portail/?q=...">
             <button type="button" class="btn-primary" style="width:auto;" onclick="openInVerificationPortal(document.getElementById('manualQrInput').value)">Vérifier sur le portail</button>
           </div>
         </div>
@@ -740,6 +743,9 @@
         <div class="toolbar-row">
           <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub()">Publier en ligne (GitHub)</button>
           <button type="button" class="tool-btn" onclick="loadRemoteRegistry(true)">Recharger depuis l'URL</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="ghAutoPublish" onchange="saveState()"> Auto-publier sur GitHub (si dépôt + token renseignés)
+          </label>
         </div>
         <div class="copy-status" id="registrySyncStatus"></div>
       </div>
@@ -938,9 +944,9 @@
   const ADM_PASSWORD = atob('MDYwOTE5OTY='); // 06091996
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
-  const DEFAULT_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
+  const FALLBACK_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
   const ADM_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v13';
+  const STORAGE_KEY = 'docusign_sonas_portal_v14';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
@@ -950,6 +956,7 @@
   let cameraScanTimer = null;
   let activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null;
+  let autoPublishTimer = null;
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': { autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' },
@@ -962,6 +969,21 @@
   };
 
   let KNOWN_RECORDS = { ...DEFAULT_RECORDS };
+
+  function getCurrentPageQrBase() {
+    if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+      return window.location.origin + window.location.pathname + '?q=';
+    }
+    return FALLBACK_QR_BASE_URL;
+  }
+
+  function useCurrentPageAsQrBase() {
+    const el = document.getElementById('qrBaseUrl');
+    if (el) {
+      el.value = getCurrentPageQrBase();
+      composeQrUrl();
+    }
+  }
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1029,6 +1051,15 @@
     syncAll(true);
   }
 
+  function scheduleGitHubAutoPublish() {
+    const enabled = document.getElementById('ghAutoPublish')?.checked;
+    const repo = (document.getElementById('ghRepo')?.value || '').trim();
+    const token = (document.getElementById('ghToken')?.value || '').trim();
+    if (!enabled || !repo || !token) return;
+    clearTimeout(autoPublishTimer);
+    autoPublishTimer = setTimeout(() => { publishRegistryToGitHub(true); }, 1500);
+  }
+
   function saveCurrentFormToRegistry(immediate = false) {
     const doSave = () => {
       const chassis = (document.getElementById('inChassis')?.value || '').trim();
@@ -1049,6 +1080,7 @@
       setRegistryStatus(`✓ Dossier ${chassis} sauvegardé (${stamp}).`);
       const badge = document.getElementById('autoSyncBadge');
       if (badge) badge.textContent = `Synchro auto : ${stamp}`;
+      scheduleGitHubAutoPublish();
     };
     clearTimeout(autoSaveTimer);
     if (immediate) doSave();
@@ -1070,6 +1102,7 @@
     };
     saveStoredRegistry();
     setRegistryStatus('✓ Dossier ' + chassis + ' ajouté.');
+    scheduleGitHubAutoPublish();
   }
 
   function exportRegistryJson() {
@@ -1105,10 +1138,15 @@
     try {
       const resp = await fetch(url, { cache: 'no-store' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...await resp.json() };
-      saveStoredRegistry();
-      if (showMsg) setRegistryStatus('✓ Registre rechargé depuis ' + url);
-    } catch (e) { if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible (' + e.message + ').'); }
+      const remoteData = await resp.json();
+      if (remoteData && typeof remoteData === 'object') {
+        KNOWN_RECORDS = { ...DEFAULT_RECORDS, ...remoteData };
+        saveStoredRegistry();
+        if (showMsg) setRegistryStatus('✓ Registre rechargé depuis ' + url);
+      }
+    } catch (e) {
+      if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible (' + e.message + ').');
+    }
   }
 
   function utf8ToBase64(str) {
@@ -1118,15 +1156,18 @@
     return btoa(bin);
   }
 
-  async function publishRegistryToGitHub() {
-    saveCurrentFormToRegistry(true);
+  async function publishRegistryToGitHub(silent = false) {
+    if (!silent) saveCurrentFormToRegistry(true);
     const repo = (document.getElementById('ghRepo').value || '').trim();
     const branch = (document.getElementById('ghBranch').value || 'main').trim();
     const filePath = (document.getElementById('ghPath').value || 'registre.json').trim();
     const token = (document.getElementById('ghToken').value || '').trim();
-    if (!repo || !token) { setRegistryStatus('✗ Renseignez le dépôt et le token GitHub.'); return; }
+    if (!repo || !token) {
+      if (!silent) setRegistryStatus('✗ Renseignez le dépôt et le token GitHub.');
+      return;
+    }
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
-    setRegistryStatus('Publication en cours...');
+    if (!silent) setRegistryStatus('Publication en cours...');
     try {
       let sha = '';
       const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
@@ -1139,7 +1180,9 @@
       });
       if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
       setRegistryStatus('✓ Registre publié en ligne sur GitHub (' + filePath + ').');
-    } catch (e) { setRegistryStatus('✗ Échec publication GitHub : ' + e.message); }
+    } catch (e) {
+      setRegistryStatus('✗ Échec publication GitHub : ' + e.message);
+    }
   }
 
   function isAdmUnlocked() { try { return sessionStorage.getItem(ADM_SESSION_KEY) === 'true'; } catch (e) { return false; } }
@@ -1222,10 +1265,14 @@
   }
 
   function getComposedQrUrl() {
-    const base = (document.getElementById('qrBaseUrl').value || DEFAULT_QR_BASE_URL).trim();
+    let base = (document.getElementById('qrBaseUrl').value || '').trim();
+    if (!base) base = getCurrentPageQrBase();
+    if (!base.includes('?')) base += '?q=';
+    else if (!base.endsWith('=') && !base.endsWith('&')) base += (base.includes('?') ? '&q=' : '?q=');
     const ids = (document.getElementById('qrIdsInput').value || '').trim();
     const sig = (document.getElementById('qrSigInput').value || '').trim();
-    return sig ? `${base}${ids}&${sig}` : `${base}${ids}`;
+    const combinedPayload = sig ? `${ids}&${sig}` : ids;
+    return `${base}${encodeURIComponent(combinedPayload)}`;
   }
 
   function composeQrUrl() {
@@ -1348,12 +1395,26 @@
     badge.textContent = badgeText || '';
   }
 
+  function extractQueryPayload(rawUrlOrQuery) {
+    if (!rawUrlOrQuery) return '';
+    if (rawUrlOrQuery.includes('?')) {
+      const afterQ = rawUrlOrQuery.split('?')[1].split('#')[0];
+      const params = new URLSearchParams(afterQ);
+      const qVal = params.get('q') || params.get('doc');
+      if (qVal) {
+        const extraSig = params.get('sig') || '';
+        return extraSig ? `${qVal}&${extraSig}` : qVal;
+      }
+    }
+    try { return decodeURIComponent(rawUrlOrQuery); } catch (e) { return rawUrlOrQuery; }
+  }
+
   function applyAutoQrVerification(rawUrlOrQuery) {
     switchTab('accueil', true);
     try {
-      let qParam = rawUrlOrQuery.includes('?') ? new URLSearchParams(rawUrlOrQuery.split('?')[1].split('#')[0]).get('q') || new URLSearchParams(rawUrlOrQuery.split('?')[1].split('#')[0]).get('doc') || '' : rawUrlOrQuery;
-      if (!qParam) return;
-      const [mainPart, sigPart = ''] = qParam.split('&');
+      const decodedQ = extractQueryPayload(rawUrlOrQuery);
+      if (!decodedQ) return;
+      const [mainPart, sigPart = ''] = decodedQ.split('&');
       const parts = mainPart.split('~');
       const chassis = (parts[1] || mainPart).trim();
       const known = KNOWN_RECORDS[chassis];
@@ -1368,10 +1429,17 @@
         document.getElementById('resDateEcheance').textContent = known.dateEcheance;
         const expDate = parseFrDate(known.dateEcheance);
         const isExpired = expDate ? expDate.getTime() < Date.now() : false;
-        setVerificationStatus(isExpired ? 'expired' : 'valid', isExpired ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)', 'QR détecté : ' + mainPart);
+        setVerificationStatus(
+          isExpired ? 'expired' : 'valid',
+          isExpired ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)',
+          'QR détecté : ' + mainPart + (sigPart ? ' | signature présente' : '')
+        );
       } else {
-        const sigOk = sigPart.split(':').filter(Boolean).length === 3 || sigPart.trim().length >= 16;
-        setVerificationStatus(sigOk ? 'expired' : 'invalid', sigOk ? '⚠ Identifiants QR lus — hors registre' : '✗ Signature QR manquante ou invalide', 'QR détecté : ' + mainPart);
+        setVerificationStatus(
+          'invalid',
+          '✗ Dossier non trouvé dans le registre (vérifiez registre.json ou la publication)',
+          'QR détecté : ' + mainPart
+        );
       }
       document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
     } catch (err) { setVerificationStatus('invalid', '✗ Lien QR illisible.', ''); }
@@ -1539,24 +1607,39 @@
     try {
       const fields = {};
       ['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].forEach(id => { fields[id] = document.getElementById(id).value; });
-      const gh = { repo: document.getElementById('ghRepo')?.value || '', branch: document.getElementById('ghBranch')?.value || 'main', path: document.getElementById('ghPath')?.value || 'registre.json' };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, gh }));
+      const gh = {
+        repo: document.getElementById('ghRepo')?.value || '',
+        branch: document.getElementById('ghBranch')?.value || 'main',
+        path: document.getElementById('ghPath')?.value || 'registre.json',
+        autoPublish: !!document.getElementById('ghAutoPublish')?.checked
+      };
+      const qrBase = document.getElementById('qrBaseUrl')?.value || '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, gh, qrBase }));
     } catch (e) {}
   }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) {
+        if (document.getElementById('qrBaseUrl')) document.getElementById('qrBaseUrl').value = getCurrentPageQrBase();
+        return;
+      }
       const data = JSON.parse(raw);
       if (data.fields) Object.entries(data.fields).forEach(([id, val]) => { const el = document.getElementById(id); if (el && typeof val === 'string') el.value = val; });
       if (data.gh) {
         if (document.getElementById('ghRepo')) document.getElementById('ghRepo').value = data.gh.repo || '';
         if (document.getElementById('ghBranch')) document.getElementById('ghBranch').value = data.gh.branch || 'main';
         if (document.getElementById('ghPath')) document.getElementById('ghPath').value = data.gh.path || 'registre.json';
+        if (document.getElementById('ghAutoPublish')) document.getElementById('ghAutoPublish').checked = !!data.gh.autoPublish;
+      }
+      if (document.getElementById('qrBaseUrl')) {
+        document.getElementById('qrBaseUrl').value = (data.qrBase && data.qrBase.trim()) ? data.qrBase.trim() : getCurrentPageQrBase();
       }
       activeChassisKey = (document.getElementById('inChassis')?.value || activeChassisKey).trim();
-    } catch (e) {}
+    } catch (e) {
+      if (document.getElementById('qrBaseUrl')) document.getElementById('qrBaseUrl').value = getCurrentPageQrBase();
+    }
   }
 
   function drawQr(retries = 12) {
@@ -1584,16 +1667,20 @@
     document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
   }
 
-  loadStoredRegistry();
-  loadState();
-  renderRegistryTable();
-  applyAccessMode();
-  syncAll(false);
-  loadRemoteRegistry(false);
+  async function initPortal() {
+    loadStoredRegistry();
+    loadState();
+    renderRegistryTable();
+    applyAccessMode();
+    syncAll(false);
+    await loadRemoteRegistry(false);
 
-  if (window.location?.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
-    applyAutoQrVerification(window.location.href);
+    if (window.location?.search && (window.location.search.includes('q=') || window.location.search.includes('doc='))) {
+      applyAutoQrVerification(window.location.href);
+    }
   }
+
+  initPortal();
 </script>
 </body>
 </html>
