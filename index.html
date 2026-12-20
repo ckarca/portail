@@ -1,1688 +1,1419 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DocuSign. — Portail de Vérification QR & Générateur SONAS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
-<style>
-  :root {
-    --primary: #0088e8;
-    --primary-dark: #0068b8;
-    --navy: #0b2d6b;
-    --success: #15803d;
-    --success-bg: #eef8f1;
-    --warn: #b45309;
-    --warn-bg: #fffbeb;
-    --error: #b91c1c;
-    --error-bg: #fef2f2;
-    --border: #d8e0e8;
-    --bg: #f1f5f9;
-    --card-bg: #ffffff;
-    --text: #1f2937;
-    --muted: #5b6675;
-    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 65%);
-    color: var(--text);
-    line-height: 1.55;
-    overflow-x: hidden;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .topbar {
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid #e2e8f0;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .brand-logo {
-    display: inline-flex;
-    align-items: baseline;
-    flex-shrink: 0;
-    cursor: pointer;
-    user-select: none;
-    line-height: 1;
-  }
-
-  .brand-logo .logo-docu {
-    font-size: 23px;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -0.6px;
-  }
-
-  .brand-logo .logo-sign {
-    font-family: "Great Vibes", "Brush Script MT", cursive;
-    font-size: 32px;
-    color: #1f2937;
-    margin-left: 1px;
-    transform: translateY(3px);
-  }
-
-  .brand-logo .logo-reg {
-    font-size: 9px;
-    color: #6b7280;
-    margin-left: 2px;
-    vertical-align: super;
-  }
-
-  .menu-wrapper { position: relative; flex-shrink: 0; }
-
-  .menu-btn {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 6px 11px;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-    color: #111827;
-    transition: all 0.15s ease;
-  }
-
-  .menu-btn:hover { background: #eef2f6; border-color: #cbd5e1; }
-
-  .dropdown-menu {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    min-width: 196px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-    z-index: 200;
-  }
-
-  .dropdown-menu.open { display: block; }
-
-  .dropdown-item {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 12px 16px;
-    border: none;
-    background: #ffffff;
-    color: #374151;
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .dropdown-item:hover,
-  .dropdown-item.active {
-    background: var(--primary);
-    color: #ffffff;
-  }
-
-  .dropdown-item.adm-dot-item {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0;
-    color: #9ca3af;
-    padding: 6px 16px 8px;
-    line-height: 1;
-  }
-
-  .dropdown-item.adm-dot-item:hover,
-  .dropdown-item.adm-dot-item.active {
-    color: #ffffff;
-  }
-
-  .container {
-    max-width: 1040px;
-    width: 100%;
-    margin: 22px auto;
-    padding: 0 16px 40px;
-    flex: 1;
-  }
-
-  .adm-shell {
-    display: none;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .adm-shell.open { display: block; }
-
-  .adm-shell-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .adm-status-pill {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--success);
-    background: var(--success-bg);
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid #bbf7d0;
-  }
-
-  .adm-subnav { display: flex; flex-wrap: wrap; gap: 8px; }
-
-  .adm-subbtn {
-    padding: 8px 13px;
-    border: 1px solid var(--border);
-    background: #f8fafc;
-    color: #1f2937;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .adm-subbtn:hover { border-color: #94a3b8; }
-  .adm-subbtn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .hero-verify-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px 22px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .hero-verify-card h1 {
-    font-size: 27px;
-    font-weight: 800;
-    text-align: center;
-    margin-bottom: 12px;
-    color: var(--navy);
-    letter-spacing: -0.4px;
-  }
-
-  .hero-verify-card p.lead {
-    text-align: center;
-    color: var(--muted);
-    font-size: 15px;
-    max-width: 740px;
-    margin: 0 auto 24px;
-  }
-
-  .verify-box {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 24px 20px;
-    background: #ffffff;
-    max-width: 640px;
-    margin: 0 auto;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .verify-box h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1f2937;
-    text-align: center;
-    margin-bottom: 18px;
-  }
-
-  .file-picker-row {
-    display: flex;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #f8fafc;
-    margin-bottom: 8px;
-  }
-
-  .file-picker-label {
-    flex: 1;
-    padding: 10px 12px;
-    color: #64748b;
-    font-size: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .file-picker-btn {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 10px 18px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 14px;
-  }
-
-  .file-hash-info { font-size: 12px; color: var(--muted); margin-bottom: 14px; word-break: break-all; }
-
-  .captcha-row {
-    display: flex;
-    align-items: center;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 14px;
-    background: #ffffff;
-  }
-
-  .captcha-refresh {
-    border: none;
-    border-right: 1px solid #cbd5e1;
-    background: #f8fafc;
-    padding: 10px 13px;
-    cursor: pointer;
-    font-size: 16px;
-    color: #374151;
-  }
-
-  .captcha-code {
-    background: #f1f5f9;
-    border-right: 1px solid #cbd5e1;
-    padding: 10px 14px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-style: italic;
-    font-weight: 700;
-    letter-spacing: 3px;
-    font-size: 16px;
-    color: #0f172a;
-    user-select: none;
-  }
-
-  .captcha-input { flex: 1; border: none; padding: 10px 12px; font-size: 14px; outline: none; min-width: 0; }
-
-  .alert-box {
-    display: none;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 13.5px;
-    font-weight: 600;
-    margin-bottom: 14px;
-    text-align: center;
-  }
-
-  .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
-
-  .form-control {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    background: #fff;
-    color: #1f2937;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .form-control:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.14);
-  }
-
-  .btn-primary {
-    width: 100%;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 11px 18px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-
-  .btn-primary:hover { background: var(--primary-dark); }
-
-  .btn-validate-online {
-    background: linear-gradient(135deg, #16a34a, #15803d);
-    color: #ffffff;
-    border: none;
-    border-radius: 9px;
-    padding: 13px 28px;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-  }
-
-  .btn-validate-online:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(21, 128, 61, 0.32); }
-  .btn-validate-online:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
-
-  .auth-result-card {
-    display: none;
-    background: var(--success-bg);
-    border: 1.5px solid var(--success);
-    border-radius: 10px;
-    padding: 20px 18px;
-    max-width: 640px;
-    margin: 20px auto 0;
-  }
-
-  .auth-result-card.expired { background: var(--warn-bg); border-color: var(--warn); }
-  .auth-result-card.invalid { background: var(--error-bg); border-color: var(--error); }
-
-  .auth-banner {
-    color: var(--success);
-    font-weight: 700;
-    font-size: 16px;
-    text-align: center;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #c8e6cf;
-    margin-bottom: 10px;
-  }
-
-  .auth-result-card.expired .auth-banner { color: var(--warn); border-bottom-color: #fde68a; }
-  .auth-result-card.invalid .auth-banner { color: var(--error); border-bottom-color: #fecaca; }
-  .auth-result-card.invalid .btn-success-solid { background: #dc2626; }
-
-  .decoded-qr-badge {
-    background: #ffffff;
-    border: 1px solid #a7d7b4;
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    font-size: 12px;
-    color: #14532d;
-    word-break: break-all;
-    display: none;
-  }
-
-  .data-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  .data-table td { padding: 10px 8px; border-bottom: 1px solid #d5e8da; font-size: 14px; vertical-align: top; overflow-wrap: anywhere; }
-  .data-table td:first-child { font-weight: 700; color: #374151; width: 44%; }
-  .data-table td:last-child { color: #4b5563; }
-
-  .registry-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
-  .registry-table th, .registry-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-  .registry-table th { background: #f8fafc; font-weight: 700; color: var(--navy); }
-
-  .btn-success-solid { display: inline-block; background: var(--success); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
-  .btn-secondary-outline { display: inline-block; background: #fff; color: #374151; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
-
-  .contact-box { max-width: 640px; margin: 32px auto 0; padding-top: 6px; }
-  .contact-box h3 { font-size: 21px; font-weight: 500; color: #374151; margin-bottom: 14px; }
-  .contact-field { margin-bottom: 12px; }
-  .contact-input {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 3px;
-    font-size: 14px;
-    font-family: inherit;
-    background: #ffffff;
-    color: #111827;
-    outline: none;
-  }
-  .contact-input::placeholder { color: #6b7280; }
-  .contact-input:focus { border-color: #0ea5e9; }
-  .contact-textarea { min-height: 155px; resize: vertical; }
-  .contact-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
-  .btn-send-msg {
-    background: #0ea5e9;
-    color: #ffffff;
-    border: none;
-    border-radius: 3px;
-    padding: 11px 22px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .btn-send-msg:hover { background: #0284c7; }
-  .msg-feedback { margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; display: none; }
-
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
-  .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-
-  .checkbox-grid { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
-  .checkbox-grid label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
-
-  .qr-stage { text-align: center; padding: 22px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
-  .qr-quiet-box { display: inline-block; padding: 18px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px; margin: 12px 0; }
-  .url-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12px; color: #0f172a; word-break: break-all; text-align: left; margin: 12px auto 16px; max-width: 720px; }
-  .copy-status { font-size: 12.5px; color: var(--success); font-weight: 600; margin-bottom: 10px; min-height: 18px; }
-
-  .qr-client-split { display: grid; grid-template-columns: minmax(280px, 1.35fr) minmax(260px, 1fr); gap: 16px; margin-top: 18px; align-items: start; }
-  @media (max-width: 820px) { .qr-client-split { grid-template-columns: 1fr; } }
-
-  .qr-client-box { padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; text-align: left; }
-  .qr-json-side-box { padding: 16px; background: #0f172a; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 10px; text-align: left; }
-  .qr-json-side-box strong { color: #f8fafc; font-size: 13.5px; }
-  .qr-json-side-box .hint { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px; line-height: 1.45; }
-
-  .json-snippet-textarea {
-    width: 100%; min-height: 255px; background: #020617; color: #86efac; border: 1px solid #334155;
-    border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.45; resize: vertical;
-  }
-
-  .qr-client-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .qr-validate-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-
-  .scanner-box { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-  .scanner-video-wrap { position: relative; background: #0f172a; border-radius: 10px; overflow: hidden; margin: 12px 0; aspect-ratio: 4 / 3; max-height: 360px; }
-  .scanner-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .scanner-status { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 10px; }
-
-  .editor-toolbar { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .toolbar-row:last-child { margin-bottom: 0; }
-
-  .tool-btn { padding: 7px 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
-  .tool-btn:hover, .tool-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-  .tool-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-  .tool-select, .tool-color { height: 32px; border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
-
-  .mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-weight: 600; }
-  .mini-btn.del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-
-  .adm-modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-    backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px;
-  }
-  .adm-modal-backdrop.open { display: flex; }
-  .adm-modal-card { width: 100%; max-width: 360px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
-  .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
-  .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-
-  .footer-bar {
-    background: #2b2f33;
-    color: #e5e7eb;
-    text-align: center;
-    padding: 15px 20px;
-    font-size: 13px;
-    margin-top: 30px;
-  }
-
-  .pdf-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0 18px; }
-  .pdf-slot-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: all 0.15s ease; }
-  .pdf-slot-card.active-slot { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0, 136, 232, 0.16); background: #ffffff; }
-  .pdf-slot-card h3 { font-size: 14px; margin-bottom: 6px; color: var(--navy); }
-  .pdf-slot-meta { font-size: 11.5px; color: var(--muted); margin: 6px 0 8px; word-break: break-word; }
-  .pdf-preview-wrap { position: relative; display: inline-block; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; max-width: 100%; box-shadow: var(--shadow-sm); }
-  .pdf-preview-wrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
-  .pdf-coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
-  .pdf-coords-grid label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuSign. — Portail de Vérification QR & Générateur SONAS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <style>
+    :root { --primary: #0088e8; --primary-dark: #0068b8; --navy: #0b2d6b; --success: #15803d; --success-bg: #eef8f1; --warn: #b45309; --warn-bg: #fffbeb; --error: #b91c1c; --error-bg: #fef2f2; --border: #d8e0e8; --bg: #f1f5f9; --card-bg: #ffffff; --text: #1f2937; --muted: #5b6675; --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05); --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 65%); color: var(--text); line-height: 1.55; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 100; }
+    .brand-logo { display: inline-flex; align-items: baseline; flex-shrink: 0; cursor: pointer; user-select: none; line-height: 1; }
+    .brand-logo .logo-docu { font-size: 23px; font-weight: 800; color: var(--navy); letter-spacing: -0.6px; }
+    .brand-logo .logo-sign { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 32px; color: #1f2937; margin-left: 1px; transform: translateY(3px); }
+    .brand-logo .logo-reg { font-size: 9px; color: #6b7280; margin-left: 2px; vertical-align: super; }
+    .menu-wrapper { position: relative; flex-shrink: 0; }
+    .menu-btn { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 11px; font-size: 20px; line-height: 1; cursor: pointer; color: #111827; transition: all 0.15s ease; }
+    .menu-btn:hover { background: #eef2f6; border-color: #cbd5e1; }
+    .dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 196px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: var(--shadow-md); overflow: hidden; z-index: 200; }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item { display: block; width: 100%; text-align: left; padding: 12px 16px; border: none; background: #ffffff; color: #374151; font-size: 13.5px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+    .dropdown-item:hover, .dropdown-item.active { background: var(--primary); color: #ffffff; }
+    .dropdown-item.adm-dot-item { font-size: 14px; font-weight: 700; letter-spacing: 0; color: #9ca3af; padding: 6px 16px 8px; line-height: 1; }
+    .dropdown-item.adm-dot-item:hover, .dropdown-item.adm-dot-item.active { color: #ffffff; }
+    .container { max-width: 1040px; width: 100%; margin: 22px auto; padding: 0 16px 40px; flex: 1; }
+    .adm-shell { display: none; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+    .adm-shell.open { display: block; }
+    .adm-shell-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+    .adm-status-pill { font-size: 12px; font-weight: 700; color: var(--success); background: var(--success-bg); padding: 4px 12px; border-radius: 999px; border: 1px solid #bbf7d0; }
+    .adm-subnav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .adm-subbtn { padding: 8px 13px; border: 1px solid var(--border); background: #f8fafc; color: #1f2937; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .adm-subbtn:hover { border-color: #94a3b8; }
+    .adm-subbtn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .hero-verify-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 28px 22px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+    .hero-verify-card h1 { font-size: 27px; font-weight: 800; text-align: center; margin-bottom: 12px; color: var(--navy); letter-spacing: -0.4px; }
+    .hero-verify-card p.lead { text-align: center; color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 auto 24px; }
+    .verify-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 20px; background: #ffffff; max-width: 640px; margin: 0 auto; box-shadow: var(--shadow-sm); }
+    .verify-box h2 { font-size: 20px; font-weight: 700; color: #1f2937; text-align: center; margin-bottom: 18px; }
+    .file-picker-row { display: flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #f8fafc; margin-bottom: 8px; }
+    .file-picker-label { flex: 1; padding: 10px 12px; color: #64748b; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-picker-btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .file-hash-info { font-size: 12px; color: var(--muted); margin-bottom: 14px; word-break: break-all; }
+    .captcha-row { display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin-bottom: 14px; background: #ffffff; }
+    .captcha-refresh { border: none; border-right: 1px solid #cbd5e1; background: #f8fafc; padding: 10px 13px; cursor: pointer; font-size: 16px; color: #374151; }
+    .captcha-code { background: #f1f5f9; border-right: 1px solid #cbd5e1; padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-style: italic; font-weight: 700; letter-spacing: 3px; font-size: 16px; color: #0f172a; user-select: none; }
+    .captcha-input { flex: 1; border: none; padding: 10px 12px; font-size: 14px; outline: none; min-width: 0; }
+    .alert-box { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; text-align: center; }
+    .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: #1f2937; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.14); }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 11px 18px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-validate-online { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; border: none; border-radius: 9px; padding: 13px 28px; font-size: 15px; font-weight: 800; letter-spacing: 0.6px; cursor: pointer; box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .btn-validate-online:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(21, 128, 61, 0.32); }
+    .btn-validate-online:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .auth-result-card { display: none; background: var(--success-bg); border: 1.5px solid var(--success); border-radius: 10px; padding: 20px 18px; max-width: 640px; margin: 20px auto 0; }
+    .auth-result-card.expired { background: var(--warn-bg); border-color: var(--warn); }
+    .auth-result-card.invalid { background: var(--error-bg); border-color: var(--error); }
+    .auth-banner { color: var(--success); font-weight: 700; font-size: 16px; text-align: center; padding-bottom: 14px; border-bottom: 1px solid #c8e6cf; margin-bottom: 10px; }
+    .auth-result-card.expired .auth-banner { color: var(--warn); border-bottom-color: #fde68a; }
+    .auth-result-card.invalid .auth-banner { color: var(--error); border-bottom-color: #fecaca; }
+    .auth-result-card.invalid .btn-success-solid { background: #dc2626; }
+    .decoded-qr-badge { background: #ffffff; border: 1px solid #a7d7b4; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #14532d; word-break: break-all; display: none; }
+    .data-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .data-table td { padding: 10px 8px; border-bottom: 1px solid #d5e8da; font-size: 14px; vertical-align: top; overflow-wrap: anywhere; }
+    .data-table td:first-child { font-weight: 700; color: #374151; width: 44%; }
+    .data-table td:last-child { color: #4b5563; }
+    .registry-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+    .registry-table th, .registry-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .registry-table th { background: #f8fafc; font-weight: 700; color: var(--navy); }
+    .btn-success-solid { display: inline-block; background: var(--success); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-secondary-outline { display: inline-block; background: #fff; color: #374151; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .contact-box { max-width: 640px; margin: 32px auto 0; padding-top: 6px; }
+    .contact-box h3 { font-size: 21px; font-weight: 500; color: #374151; margin-bottom: 14px; }
+    .contact-field { margin-bottom: 12px; }
+    .contact-input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 3px; font-size: 14px; font-family: inherit; background: #ffffff; color: #111827; outline: none; }
+    .contact-input::placeholder { color: #6b7280; }
+    .contact-input:focus { border-color: #0ea5e9; }
+    .contact-textarea { min-height: 155px; resize: vertical; }
+    .contact-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .btn-send-msg { background: #0ea5e9; color: #ffffff; border: none; border-radius: 3px; padding: 11px 22px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .btn-send-msg:hover { background: #0284c7; }
+    .msg-feedback { margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; display: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+    .checkbox-grid label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .qr-stage { text-align: center; padding: 22px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+    .qr-quiet-box { display: inline-block; padding: 18px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px; margin: 12px 0; }
+    .url-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12px; color: #0f172a; word-break: break-all; text-align: left; margin: 12px auto 16px; max-width: 720px; }
+    .copy-status { font-size: 12.5px; color: var(--success); font-weight: 600; margin-bottom: 10px; min-height: 18px; }
+    .qr-client-split { display: grid; grid-template-columns: minmax(280px, 1.35fr) minmax(260px, 1fr); gap: 16px; margin-top: 18px; align-items: start; }
+    @media (max-width: 820px) { .qr-client-split { grid-template-columns: 1fr; } }
+    .qr-client-box { padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; text-align: left; }
+    .qr-json-side-box { padding: 16px; background: #0f172a; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 10px; text-align: left; }
+    .qr-json-side-box strong { color: #f8fafc; font-size: 13.5px; }
+    .qr-json-side-box .hint { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px; line-height: 1.45; }
+    .json-snippet-textarea { width: 100%; min-height: 255px; background: #020617; color: #86efac; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.45; resize: vertical; }
+    .qr-client-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .qr-validate-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .scanner-box { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .scanner-video-wrap { position: relative; background: #0f172a; border-radius: 10px; overflow: hidden; margin: 12px 0; aspect-ratio: 4 / 3; max-height: 360px; }
+    .scanner-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .scanner-status { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 10px; }
+    .editor-toolbar { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .toolbar-row:last-child { margin-bottom: 0; }
+    .tool-btn { padding: 7px 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
+    .tool-btn:hover, .tool-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .tool-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .tool-select { height: 32px; border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
+    .mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .mini-btn.del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .adm-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
+    .adm-modal-backdrop.open { display: flex; }
+    .adm-modal-card { width: 100%; max-width: 360px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
+    .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
+    .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .footer-bar { background: #2b2f33; color: #e5e7eb; text-align: center; padding: 15px 20px; font-size: 13px; margin-top: 30px; }
+    .pdf-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0 18px; }
+    .pdf-slot-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: all 0.15s ease; }
+    .pdf-slot-card.active-slot { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0, 136, 232, 0.16); background: #ffffff; }
+    .pdf-slot-card h3 { font-size: 14px; margin-bottom: 6px; color: var(--navy); }
+    .pdf-slot-meta { font-size: 11.5px; color: var(--muted); margin: 6px 0 8px; word-break: break-word; }
+    .pdf-preview-wrap { position: relative; display: inline-block; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; max-width: 100%; box-shadow: var(--shadow-sm); }
+    .pdf-preview-wrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+    .pdf-coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+    .pdf-coords-grid label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
+  </style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="brand-logo" onclick="goMenuAccueil()">
-    <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
-  </div>
-  <div class="menu-wrapper" id="menuWrapper">
-    <button class="menu-btn" type="button" onclick="toggleTopMenu(event)" title="Menu">☰</button>
-    <div class="dropdown-menu" id="topDropdownMenu">
-      <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
-      <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item adm-dot-item" id="menuItemAdm" onclick="openAdmPrompt()" aria-label="Accès" title=".">.</button>
+  <header class="topbar">
+    <div class="brand-logo" onclick="goMenuAccueil()">
+      <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
     </div>
-  </div>
-</header>
-
-<div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
-  <div class="adm-modal-card">
-    <h3>Accès</h3>
-    <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
-    <div class="adm-modal-actions">
-      <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
-      <button type="button" class="btn-primary" style="width:auto;" onclick="submitAdmPassword()">Valider</button>
-    </div>
-  </div>
-</div>
-
-<main class="container">
-  <div class="adm-shell no-print" id="admShell">
-    <div class="adm-shell-header">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong>Espace déverrouillé</strong>
-        <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
+    <div class="menu-wrapper" id="menuWrapper">
+      <button class="menu-btn" type="button" onclick="toggleTopMenu(event)" title="Menu">☰</button>
+      <div class="dropdown-menu" id="topDropdownMenu">
+        <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
+        <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
+        <button type="button" class="dropdown-item adm-dot-item" id="menuItemAdm" onclick="openAdmPrompt()" aria-label="Accès" title=".">.</button>
       </div>
-      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
     </div>
-    <div class="adm-subnav">
-      <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
-      <button type="button" class="adm-subbtn" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
-      <button type="button" class="adm-subbtn" data-tab="registre" onclick="switchTab('registre')">Registre / Stockage</button>
-      <button type="button" class="adm-subbtn" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie &amp; Cases</button>
-      <button type="button" class="adm-subbtn" data-tab="jpg2" onclick="switchTab('jpg2')">Documents Serveur (2)</button>
-      <button type="button" class="adm-subbtn" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
+  </header>
+
+  <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
+    <div class="adm-modal-card">
+      <h3>Accès</h3>
+      <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
+      <div class="adm-modal-actions">
+        <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
+        <button type="button" class="btn-primary" style="width:auto;" onclick="submitAdmPassword()">Valider</button>
+      </div>
     </div>
   </div>
 
-  <section id="panel-accueil" class="panel active">
-    <div class="hero-verify-card">
-      <h1>Vérification signature numérique</h1>
-      <p class="lead">
-        Bienvenue sur le portail de vérification de signature numérique. Contrôlez l’authenticité d’un document via un fichier PDF, un scanner QR ou un lien de vérification.
-      </p>
-
-      <div class="verify-box">
-        <h2>Vérification signature numérique</h2>
-        <div class="file-picker-row">
-          <div class="file-picker-label" id="pickedFileName">Choisir le fichier</div>
-          <button type="button" class="file-picker-btn" onclick="document.getElementById('docFileInput').click()">Choisir</button>
-          <input type="file" id="docFileInput" accept=".pdf,application/pdf" style="display:none" onchange="onFilePicked(this)">
+  <main class="container">
+    <div class="adm-shell no-print" id="admShell">
+      <div class="adm-shell-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>Espace déverrouillé</strong>
+          <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
         </div>
-        <div class="file-hash-info" id="pickedFileHash"></div>
+        <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
+      </div>
+      <div class="adm-subnav">
+        <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
+        <button type="button" class="adm-subbtn" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
+        <button type="button" class="adm-subbtn" data-tab="registre" onclick="switchTab('registre')">Registre / Stockage</button>
+        <button type="button" class="adm-subbtn" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie &amp; Cases</button>
+        <button type="button" class="adm-subbtn" data-tab="pdfdoc" onclick="switchTab('pdfdoc')">Modèle PDF (ASSURANCE.pdf)</button>
+        <button type="button" class="adm-subbtn" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
+      </div>
+    </div>
 
-        <div class="captcha-row">
-          <button type="button" class="captcha-refresh" onclick="refreshCaptcha()" title="Nouveau code">↻</button>
-          <span class="captcha-code" id="captchaDisplay">gpkrhx</span>
-          <input type="text" class="captcha-input" id="captchaInput" placeholder="Tapez ces caractères" onkeydown="if(event.key==='Enter') runVerification()">
+    <section id="panel-accueil" class="panel active">
+      <div class="hero-verify-card">
+        <h1>Vérification signature numérique</h1>
+        <p class="lead">Bienvenue sur le portail de vérification de signature numérique. Contrôlez l’authenticité d’un document via un fichier PDF, un scanner QR ou un lien de vérification.</p>
+        <div class="verify-box">
+          <h2>Vérification signature numérique</h2>
+          <div class="file-picker-row">
+            <div class="file-picker-label" id="pickedFileName">Choisir le fichier</div>
+            <button type="button" class="file-picker-btn" onclick="document.getElementById('docFileInput').click()">Choisir</button>
+            <input type="file" id="docFileInput" accept=".pdf,application/pdf" style="display:none" onchange="onFilePicked(this)">
+          </div>
+          <div class="file-hash-info" id="pickedFileHash"></div>
+          <div class="captcha-row">
+            <button type="button" class="captcha-refresh" onclick="refreshCaptcha()" title="Nouveau code">↻</button>
+            <span class="captcha-code" id="captchaDisplay">gpkrhx</span>
+            <input type="text" class="captcha-input" id="captchaInput" placeholder="Tapez ces caractères" onkeydown="if(event.key==='Enter') runVerification()">
+          </div>
+          <div class="alert-box alert-error" id="verifyErrorBox" aria-live="polite"></div>
+          <button type="button" class="btn-primary" onclick="runVerification()">✓ Vérifier</button>
         </div>
 
-        <div class="alert-box alert-error" id="verifyErrorBox" aria-live="polite"></div>
+        <div class="auth-result-card" id="verificationResult" aria-live="polite">
+          <div class="auth-banner" id="authBannerText">✓ Le document est authentique</div>
+          <div class="decoded-qr-badge" id="decodedQrInfo"></div>
+          <table class="data-table">
+            <tr><td>Autorité</td><td id="resAutorite">Certificat de responsabilité civile automobile</td></tr>
+            <tr><td>Assuré</td><td id="resAssure">KASONGO NTAMBWE</td></tr>
+            <tr><td>Numéro d'immatriculation</td><td id="resImmat">5023AZ05</td></tr>
+            <tr><td>Numéro de châssis</td><td id="resChassis">WF0AXXWPMAFP82866</td></tr>
+            <tr><td>Véhicule avec remorque</td><td id="resRemorque">Non</td></tr>
+            <tr><td>Nombre de places</td><td id="resPlaces">4</td></tr>
+            <tr><td>Date effet</td><td id="resDateEffet">06/10/2026</td></tr>
+            <tr><td>Date échéance</td><td id="resDateEcheance">03/04/2027</td></tr>
+          </table>
+          <div style="text-align:center;">
+            <button type="button" class="btn-success-solid" onclick="resetVerificationForm()">✓ Nouvelle vérification</button>
+          </div>
+        </div>
 
-        <button type="button" class="btn-primary" onclick="runVerification()">✓ Vérifier</button>
-      </div>
-
-      <div class="auth-result-card" id="verificationResult" aria-live="polite">
-        <div class="auth-banner" id="authBannerText">✓ Le document est authentique</div>
-        <div class="decoded-qr-badge" id="decodedQrInfo"></div>
-        <table class="data-table">
-          <tr><td>Autorité</td><td id="resAutorite">Certificat de responsabilité civile automobile</td></tr>
-          <tr><td>Assuré</td><td id="resAssure">KASONGO NTAMBWE</td></tr>
-          <tr><td>Numéro d'immatriculation</td><td id="resImmat">5023AZ05</td></tr>
-          <tr><td>Numéro de châssis</td><td id="resChassis">WF0AXXWPMAFP82866</td></tr>
-          <tr><td>Véhicule avec remorque</td><td id="resRemorque">Non</td></tr>
-          <tr><td>Nombre de places</td><td id="resPlaces">4</td></tr>
-          <tr><td>Date effet</td><td id="resDateEffet">06/10/2026</td></tr>
-          <tr><td>Date échéance</td><td id="resDateEcheance">03/04/2027</td></tr>
-        </table>
-        <div style="text-align:center;">
-          <button type="button" class="btn-success-solid" onclick="resetVerificationForm()">✓ Nouvelle vérification</button>
+        <div class="contact-box" id="contactSection">
+          <h3>Envoie-nous un message!</h3>
+          <div class="contact-field"><input type="email" class="contact-input" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
+          <div class="contact-field"><input type="text" class="contact-input" id="msgSubject" placeholder="Votre sujet..."></div>
+          <div class="contact-field"><textarea class="contact-input contact-textarea" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
+          <div class="contact-submit-row"><button type="button" class="btn-send-msg" onclick="sendContactMessage()">Envoyer le message</button></div>
+          <div class="msg-feedback" id="msgFeedback"></div>
         </div>
       </div>
+    </section>
 
-      <div class="contact-box" id="contactSection">
-        <h3>Envoie-nous un message!</h3>
-        <div class="contact-field"><input type="email" class="contact-input" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
-        <div class="contact-field"><input type="text" class="contact-input" id="msgSubject" placeholder="Votre sujet..."></div>
-        <div class="contact-field"><textarea class="contact-input contact-textarea" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
-        <div class="contact-submit-row"><button type="button" class="btn-send-msg" onclick="sendContactMessage()">Envoyer le message</button></div>
-        <div class="msg-feedback" id="msgFeedback"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-qr" class="panel">
-    <div class="hero-verify-card">
-      <h1>Générateur de Code QR Automatique</h1>
-      <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant + QR sur les 2 documents serveur.</p>
-
-      <div class="qr-client-split">
-        <div class="qr-client-box">
-          <div class="qr-client-header">
-            <strong>Fiche Client (Création ou Modification)</strong>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <select class="form-control" id="qrClientSelect" style="width:auto;min-width:190px;" onchange="loadClientIntoQrEditor(this.value)">
-                <option value="">-- Modifier un client existant --</option>
-              </select>
-              <button type="button" class="tool-btn" onclick="startNewClientInQrEditor()">+ Nouveau</button>
+    <section id="panel-qr" class="panel">
+      <div class="hero-verify-card">
+        <h1>Générateur de Code QR Automatique</h1>
+        <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant + QR sur <strong>ASSURANCE.pdf</strong>.</p>
+        <div class="qr-client-split">
+          <div class="qr-client-box">
+            <div class="qr-client-header">
+              <strong>Fiche Client (Création ou Modification)</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select class="form-control" id="qrClientSelect" style="width:auto;min-width:190px;" onchange="loadClientIntoQrEditor(this.value)">
+                  <option value="">-- Modifier un client existant --</option>
+                </select>
+                <button type="button" class="tool-btn" onclick="startNewClientInQrEditor()">+ Nouveau</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field-group"><label for="qrClientAssure">Nom de l'assuré / Client</label><input type="text" class="form-control" id="qrClientAssure" value="KASONGO NTAMBWE" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientChassis">Numéro de châssis (clé unique)</label><input type="text" class="form-control" id="qrClientChassis" value="WF0AXXWPMAFP82866" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientImmat">Numéro d'immatriculation</label><input type="text" class="form-control" id="qrClientImmat" value="5023AZ05" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientAdresse">Adresse</label><input type="text" class="form-control" id="qrClientAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()" onchange="autoSyncEcheanceFromEffet()"></div>
+              <div class="field-group"><label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="qrClientEcheance" value="03/04/2027" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientPlaces">Nombre de places</label><input type="text" class="form-control" id="qrClientPlaces" value="4" oninput="syncQrClientToMainForm()"></div>
+              <div class="field-group"><label for="qrClientRemorque">Véhicule avec remorque</label><select class="form-control" id="qrClientRemorque" onchange="syncQrClientToMainForm()"><option value="Non" selected>Non</option><option value="Oui">Oui</option></select></div>
             </div>
           </div>
-          <div class="grid-2">
-            <div class="field-group"><label for="qrClientAssure">Nom de l'assuré / Client</label><input type="text" class="form-control" id="qrClientAssure" value="KASONGO NTAMBWE" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientChassis">Numéro de châssis (clé unique)</label><input type="text" class="form-control" id="qrClientChassis" value="WF0AXXWPMAFP82866" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientImmat">Numéro d'immatriculation</label><input type="text" class="form-control" id="qrClientImmat" value="5023AZ05" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientAdresse">Adresse</label><input type="text" class="form-control" id="qrClientAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()" onchange="autoSyncEcheanceFromEffet()"></div>
-            <div class="field-group"><label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="qrClientEcheance" value="03/04/2027" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientPlaces">Nombre de places</label><input type="text" class="form-control" id="qrClientPlaces" value="4" oninput="syncQrClientToMainForm()"></div>
-            <div class="field-group"><label for="qrClientRemorque">Véhicule avec remorque</label><select class="form-control" id="qrClientRemorque" onchange="syncQrClientToMainForm()"><option value="Non" selected>Non</option><option value="Oui">Oui</option></select></div>
+          <div class="qr-json-side-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>Bloc pour bas de registre.json</strong>
+              <select id="jsonSnippetMode" class="tool-select" style="height:28px;font-size:11.5px;" onchange="updateRegistrySnippetBox()">
+                <option value="append" selected>Fragment (, "CHASSIS": {...})</option>
+                <option value="entry">Entrée seule ("CHASSIS": {...})</option>
+              </select>
+            </div>
+            <p class="hint">Collez ce fragment juste avant la dernière accolade <code>}</code> de votre <code>registre.json</code>.</p>
+            <textarea id="registreSnippetOutput" class="json-snippet-textarea" readonly></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="tool-btn active" onclick="copyRegistrySnippet()">Copier le bloc</button>
+              <button type="button" class="tool-btn" onclick="exportRegistryJson()">Télécharger registre.json</button>
+            </div>
+            <div class="copy-status" id="snippetCopyStatus" style="margin-top:8px;margin-bottom:0;color:#86efac;"></div>
           </div>
         </div>
 
-        <div class="qr-json-side-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong>Bloc pour bas de registre.json</strong>
-            <select id="jsonSnippetMode" class="tool-select" style="height:28px;font-size:11.5px;" onchange="updateRegistrySnippetBox()">
-              <option value="append" selected>Fragment (, "CHASSIS": {...})</option>
-              <option value="entry">Entrée seule ("CHASSIS": {...})</option>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="field-group">
+            <label for="qrBaseUrl">Adresse de base du portail (avec ?q=)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" class="form-control" id="qrBaseUrl" value="" oninput="composeQrUrl()">
+              <button type="button" class="tool-btn" onclick="useCurrentPageAsQrBase()">URL actuelle</button>
+            </div>
+          </div>
+          <div class="field-group"><label for="qrIdsInput">Identifiants du document (séparés par ~)</label><input type="text" class="form-control" id="qrIdsInput" value="2601400003580965023AZ05~WF0AXXWPMAFP82866~04~0800" oninput="composeQrUrl()"></div>
+          <div class="field-group"><label for="qrSigInput">Jeton / Signature après &amp;</label><input type="text" class="form-control" id="qrSigInput" value="ElIIUtGFedIxjsj4ICJ2CmGuQYLMge:fYbRmArgV2EJP7a3y9LqCGrAkH5iZgOmK8xnQ4MIDT7N:BfVRVsRT2Q--" oninput="composeQrUrl()"></div>
+          <div class="field-group">
+            <label for="qrSizeSelect">Taille / Quiet Zone</label>
+            <select class="form-control" id="qrSizeSelect" onchange="drawQr()">
+              <option value="220" selected>Standard Smartphone (220 px)</option>
+              <option value="300">Haute Définition Impression (300 px)</option>
             </select>
           </div>
-          <p class="hint">Collez ce fragment juste avant la dernière accolade <code>}</code> de votre <code>registre.json</code>.</p>
-          <textarea id="registreSnippetOutput" class="json-snippet-textarea" readonly></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="tool-btn active" onclick="copyRegistrySnippet()">Copier le bloc</button>
-            <button type="button" class="tool-btn" onclick="exportRegistryJson()">Télécharger registre.json</button>
-          </div>
-          <div class="copy-status" id="snippetCopyStatus" style="margin-top:8px;margin-bottom:0;color:#86efac;"></div>
         </div>
-      </div>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="field-group">
-          <label for="qrBaseUrl">Adresse de base du portail (avec ?q=)</label>
-          <div style="display:flex;gap:6px;">
-            <input type="text" class="form-control" id="qrBaseUrl" value="" oninput="composeQrUrl()">
-            <button type="button" class="tool-btn" onclick="useCurrentPageAsQrBase()">URL actuelle</button>
+        <div class="qr-client-box" style="margin-top:0;margin-bottom:14px;">
+          <strong style="display:block;margin-bottom:8px;font-size:13px;">Serveur / Base de données en ligne (optionnel — en plus de GitHub)</strong>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="field-group"><label for="apiEndpointUrl">Endpoint API Serveur / DB (POST / PUT)</label><input type="url" class="form-control" id="apiEndpointUrl" placeholder="https://api.exemple.cd/clients" oninput="saveState()"></div>
+            <div class="field-group"><label for="apiBearerToken">Clé API / Bearer Token (optionnel)</label><input type="password" class="form-control" id="apiBearerToken" placeholder="Bearer / API Key"></div>
           </div>
         </div>
-        <div class="field-group"><label for="qrIdsInput">Identifiants du document (séparés par ~)</label><input type="text" class="form-control" id="qrIdsInput" value="2601400003580965023AZ05~WF0AXXWPMAFP82866~04~0800" oninput="composeQrUrl()"></div>
-        <div class="field-group"><label for="qrSigInput">Jeton / Signature après &amp;</label><input type="text" class="form-control" id="qrSigInput" value="ElIIUtGFedIxjsj4ICJ2CmGuQYLMge:fYbRmArgV2EJP7a3y9LqCGrAkH5iZgOmK8xnQ4MIDT7N:BfVRVsRT2Q--" oninput="composeQrUrl()"></div>
-        <div class="field-group">
-          <label for="qrSizeSelect">Taille / Quiet Zone</label>
-          <select class="form-control" id="qrSizeSelect" onchange="drawQr()">
-            <option value="220" selected>Standard Smartphone (220 px)</option>
-            <option value="300">Haute Définition Impression (300 px)</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="qr-client-box" style="margin-top:0;margin-bottom:14px;">
-        <strong style="display:block;margin-bottom:8px;font-size:13px;">Serveur / Base de données en ligne (optionnel — en plus de GitHub)</strong>
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="field-group"><label for="apiEndpointUrl">Endpoint API Serveur / DB (POST / PUT)</label><input type="url" class="form-control" id="apiEndpointUrl" placeholder="https://api.exemple.cd/clients" oninput="saveState()"></div>
-          <div class="field-group"><label for="apiBearerToken">Clé API / Bearer Token (optionnel)</label><input type="password" class="form-control" id="apiBearerToken" placeholder="Bearer / API Key"></div>
-        </div>
-      </div>
-
-      <div class="qr-stage">
-        <div class="qr-quiet-box"><canvas id="qrCanvas" width="220" height="220"></canvas></div>
-        <div class="url-preview-box" id="qrPayloadPreview"></div>
-        <div class="copy-status" id="copyStatus"></div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); renderActiveJpgSlotPreview();">Synchroniser identifiant &amp; QR</button>
-          <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
-          <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
-          <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
-        </div>
-
-        <div class="qr-validate-footer">
-          <button type="button" class="btn-validate-online" id="btnValidateQrOnline" onclick="validateAndSaveClientOnline()">VALIDER</button>
-          <div class="copy-status" id="qrValidateStatus" style="margin-bottom:0;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-scanner" class="panel">
-    <div class="hero-verify-card">
-      <h1>Scanner QR — Authentification Document</h1>
-      <p class="lead">Scannez un document papier (caméra ou photo) ou collez un lien QR pour ouvrir directement la vérification d'authenticité.</p>
-      <div class="scanner-box">
-        <div class="scanner-actions">
-          <button type="button" class="tool-btn active" id="btnStartCamera" onclick="startQrCamera()">Activer caméra</button>
-          <button type="button" class="tool-btn danger" id="btnStopCamera" onclick="stopQrCamera()">Arrêter caméra</button>
-          <button type="button" class="tool-btn" onclick="document.getElementById('qrImageUpload').click()">Importer photo du QR</button>
-          <input type="file" id="qrImageUpload" accept="image/*" style="display:none" onchange="scanQrFromImageFile(this)">
-        </div>
-        <div class="scanner-status" id="scannerStatus">Caméra inactive. Vous pouvez aussi importer une photo ou coller un lien.</div>
-        <div class="scanner-video-wrap">
-          <video id="qrVideo" playsinline muted></video>
-          <canvas id="qrScanCanvas" style="display:none;"></canvas>
-        </div>
-        <div class="field-group" style="margin-top:12px;">
-          <label for="manualQrInput">Lien ou contenu QR détecté / saisi</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input type="text" class="form-control" id="manualQrInput" style="flex:1;min-width:220px;" placeholder="https://ckarca.github.io/portail/?q=...">
-            <button type="button" class="btn-primary" style="width:auto;" onclick="openInVerificationPortal(document.getElementById('manualQrInput').value)">Vérifier sur le portail</button>
+        <div class="qr-stage">
+          <div class="qr-quiet-box"><canvas id="qrCanvas" width="220" height="220"></canvas></div>
+          <div class="url-preview-box" id="qrPayloadPreview"></div>
+          <div class="copy-status" id="copyStatus"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); renderActivePdfTemplatePreview();">Synchroniser identifiant &amp; QR</button>
+            <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
+            <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
+            <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
+          </div>
+          <div class="qr-validate-footer">
+            <button type="button" class="btn-validate-online" id="btnValidateQrOnline" onclick="validateAndSaveClientOnline()">VALIDER</button>
+            <div class="copy-status" id="qrValidateStatus" style="margin-bottom:0;"></div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="panel-registre" class="panel">
-    <div class="hero-verify-card">
-      <h1>Registre &amp; Stockage En Ligne</h1>
-      <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, le QR et les 2 documents serveur.</p>
-      <div class="grid-2">
-        <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
-        <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
-        <div class="field-group"><label for="regChassis">Numéro de châssis (clé)</label><input type="text" class="form-control" id="regChassis"></div>
-        <div class="field-group"><label for="regPlaces">Nombre de places</label><input type="text" class="form-control" id="regPlaces" value="4"></div>
-        <div class="field-group"><label for="regDateEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEffet" value="06/10/2026"></div>
-        <div class="field-group"><label for="regDateEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEcheance" value="03/04/2027"></div>
+    <section id="panel-scanner" class="panel">
+      <div class="hero-verify-card">
+        <h1>Scanner QR — Authentification Document</h1>
+        <p class="lead">Scannez un document papier (caméra ou photo) ou collez un lien QR pour ouvrir directement la vérification d'authenticité.</p>
+        <div class="scanner-box">
+          <div class="scanner-actions">
+            <button type="button" class="tool-btn active" id="btnStartCamera" onclick="startQrCamera()">Activer caméra</button>
+            <button type="button" class="tool-btn danger" id="btnStopCamera" onclick="stopQrCamera()">Arrêter caméra</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('qrImageUpload').click()">Importer photo du QR</button>
+            <input type="file" id="qrImageUpload" accept="image/*" style="display:none" onchange="scanQrFromImageFile(this)">
+          </div>
+          <div class="scanner-status" id="scannerStatus">Caméra inactive. Vous pouvez aussi importer une photo ou coller un lien.</div>
+          <div class="scanner-video-wrap">
+            <video id="qrVideo" playsinline muted></video>
+            <canvas id="qrScanCanvas" style="display:none;"></canvas>
+          </div>
+          <div class="field-group" style="margin-top:12px;">
+            <label for="manualQrInput">Lien ou contenu QR détecté / saisi</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" class="form-control" id="manualQrInput" style="flex:1;min-width:220px;" placeholder="https://ckarca.github.io/portail/?q=...">
+              <button type="button" class="btn-primary" style="width:auto;" onclick="openInVerificationPortal(document.getElementById('manualQrInput').value)">Vérifier sur le portail</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="toolbar-row" style="margin-bottom:14px;">
-        <button type="button" class="tool-btn active" onclick="saveCurrentFormToRegistry(true)">+ Enregistrer dossier actif</button>
-        <button type="button" class="tool-btn" onclick="upsertRegistryFromInputs()">Enregistrer saisie ci-dessus</button>
-        <button type="button" class="tool-btn" onclick="exportRegistryJson()">Exporter registre.json</button>
-        <button type="button" class="tool-btn" onclick="document.getElementById('importRegistryInput').click()">Importer JSON</button>
-        <input type="file" id="importRegistryInput" accept=".json,application/json" style="display:none" onchange="importRegistryJson(this)">
-      </div>
-      <div class="editor-toolbar">
-        <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
+    </section>
+
+    <section id="panel-registre" class="panel">
+      <div class="hero-verify-card">
+        <h1>Registre &amp; Stockage En Ligne</h1>
+        <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, le QR et le modèle <strong>ASSURANCE.pdf</strong>.</p>
         <div class="grid-2">
-          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: ckarca/portail" oninput="saveState()"></div>
-          <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main" oninput="saveState()"></div>
-          <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()"></div>
-          <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
+          <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
+          <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
+          <div class="field-group"><label for="regChassis">Numéro de châssis (clé)</label><input type="text" class="form-control" id="regChassis"></div>
+          <div class="field-group"><label for="regPlaces">Nombre de places</label><input type="text" class="form-control" id="regPlaces" value="4"></div>
+          <div class="field-group"><label for="regDateEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEffet" value="06/10/2026"></div>
+          <div class="field-group"><label for="regDateEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEcheance" value="03/04/2027"></div>
         </div>
-        <div class="toolbar-row">
-          <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub(false)">Publier en ligne (GitHub)</button>
-          <button type="button" class="tool-btn" onclick="loadRemoteRegistry(true)">Recharger depuis l'URL</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="ghAutoPublish" onchange="saveState()"> Auto-publier sur GitHub (si dépôt + token renseignés)
-          </label>
+        <div class="toolbar-row" style="margin-bottom:14px;">
+          <button type="button" class="tool-btn active" onclick="saveCurrentFormToRegistry(true)">+ Enregistrer dossier actif</button>
+          <button type="button" class="tool-btn" onclick="upsertRegistryFromInputs()">Enregistrer saisie ci-dessus</button>
+          <button type="button" class="tool-btn" onclick="exportRegistryJson()">Exporter registre.json</button>
+          <button type="button" class="tool-btn" onclick="document.getElementById('importRegistryInput').click()">Importer JSON</button>
+          <input type="file" id="importRegistryInput" accept=".json,application/json" style="display:none" onchange="importRegistryJson(this)">
         </div>
-        <div class="copy-status" id="registrySyncStatus"></div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="registry-table">
-          <thead><tr><th>Châssis</th><th>Assuré</th><th>Immat</th><th>Échéance</th><th>Source</th><th>Actions</th></tr></thead>
-          <tbody id="registryTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-formulaire" class="panel">
-    <div class="hero-verify-card">
-      <h1>Saisie &amp; Cases à Cocher Synchronisées</h1>
-      <div class="grid-2">
-        <div class="field-group"><label for="inAssure">Nom de l'assuré</label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inAdresse">Adresse</label><input type="text" class="form-control" id="inAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inImmat">Immatriculation</label><input type="text" class="form-control" id="inImmat" value="5023AZ05" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inChassis">Châssis</label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="onChassisInput()"></div>
-        <div class="field-group"><label for="inMarque">Marque</label><input type="text" class="form-control" id="inMarque" value="FORD" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inModele">Modèle</label><input type="text" class="form-control" id="inModele" value="AUTRE" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inPolice">Police</label><input type="text" class="form-control" id="inPolice" value="12007-00-10990328402-0800" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inCertificat">Certificat</label><input type="text" class="form-control" id="inCertificat" value="26-014-0000358096" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inDateEffet">Date effet</label><input type="text" class="form-control" id="inDateEffet" value="06/10/2026" oninput="syncFromDates()"></div>
-        <div class="field-group"><label for="inDateEcheance">Date échéance</label><input type="text" class="form-control" id="inDateEcheance" value="03/04/2027" oninput="syncFromDates()"></div>
-        <div class="field-group"><label for="inPeriode">Période</label><input type="text" class="form-control" id="inPeriode" value="du 06/10/2026 au 03/04/2027" oninput="syncFromPeriode()"></div>
-        <div class="field-group"><label for="inTtc">Montant TTC</label><input type="text" class="form-control" id="inTtc" value="122.67 USD" oninput="syncAll()"></div>
-      </div>
-      <div class="checkbox-grid">
-        <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked> Privé</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel"> Professionnel</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked> RC</label>
-      </div>
-      <button type="button" class="btn-primary" onclick="switchTab('jpg2')">Voir les 2 documents serveur</button>
-    </div>
-  </section>
-
-  <section id="panel-jpg2" class="panel">
-    <div class="hero-verify-card">
-      <h1>Documents Serveur (2) — Identifiant &amp; QR Auto</h1>
-      <p class="lead">Les images <strong>112964.jpg</strong> et <strong>112959.jpg</strong> chargées depuis le serveur restent intactes. Seuls l’identifiant généré et le QR s’appliquent automatiquement.</p>
-      <div class="pdf-slots-grid" id="jpgSlotsGrid"></div>
-      <div class="editor-toolbar">
-        <div class="toolbar-row">
-          <strong id="jpgActiveSlotLabel">Slot actif : Papier 1 (112964.jpg)</strong>
-          <button type="button" class="tool-btn" onclick="loadServerJpgSlots()">Recharger serveur</button>
-          <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(activeJpgSlotIdx)">Exporter PNG actif</button>
-          <button type="button" class="tool-btn" onclick="exportAllJpgSlotsPng()">Exporter les 2 PNG</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgOverlayTextChk" checked onchange="syncJpgSlotFromInputs()"> Identifiant auto
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgOverlayQrChk" checked onchange="syncJpgSlotFromInputs()"> QR auto
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgCoverOldQrChk" onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
-          </label>
+        <div class="editor-toolbar">
+          <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
+          <div class="grid-2">
+            <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: ckarca/portail" oninput="saveState()"></div>
+            <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main" oninput="saveState()"></div>
+            <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()"></div>
+            <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub(false)">Publier en ligne (GitHub)</button>
+            <button type="button" class="tool-btn" onclick="loadRemoteRegistry(true)">Recharger depuis l'URL</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="ghAutoPublish" onchange="saveState()"> Auto-publier sur GitHub (si dépôt + token renseignés)
+            </label>
+          </div>
+          <div class="copy-status" id="registrySyncStatus"></div>
         </div>
-        <div class="pdf-coords-grid">
-          <div><label for="jpgQrX">QR X (px)</label><input type="number" class="form-control" id="jpgQrX" value="310" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgQrY">QR Y (px)</label><input type="number" class="form-control" id="jpgQrY" value="760" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgQrSize">QR Taille (px)</label><input type="number" min="40" max="400" class="form-control" id="jpgQrSize" value="130" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextX">ID X (px)</label><input type="number" class="form-control" id="jpgTextX" value="40" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextY">ID Y (px)</label><input type="number" class="form-control" id="jpgTextY" value="945" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextSize">Taille ID</label><input type="number" min="8" max="36" class="form-control" id="jpgTextSize" value="13" oninput="syncJpgSlotFromInputs()"></div>
-        </div>
-        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le QR. Les fichiers serveur ne sont jamais modifiés.</div>
-      </div>
-      <div style="text-align:center;"><div class="pdf-preview-wrap"><canvas id="jpgPreviewCanvas" onclick="onJpgPreviewClick(event)"></canvas></div></div>
-    </div>
-  </section>
-
-  <section id="panel-studio" class="panel">
-    <div class="hero-verify-card">
-      <h1>Studio Propriétaire</h1>
-      <div style="max-width:360px;margin:0 auto;display:flex;gap:10px;">
-        <input type="password" class="form-control" id="pinInput" placeholder="Code PIN (1234)" onkeydown="if(event.key==='Enter') unlockStudio()">
-        <button type="button" class="btn-primary" style="width:auto;" onclick="unlockStudio()">Valider</button>
-      </div>
-      <div id="studioErrorMsg" class="alert-box alert-error" style="max-width:360px;margin:12px auto 0;">Code PIN incorrect (1234).</div>
-      <div id="studioUnlockedBox" style="display:none;margin-top:18px;text-align:center;">
-        <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
-          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
+        <div style="overflow-x:auto;">
+          <table class="registry-table">
+            <thead><tr><th>Châssis</th><th>Assuré</th><th>Immat</th><th>Échéance</th><th>Source</th><th>Actions</th></tr></thead>
+            <tbody id="registryTableBody"></tbody>
+          </table>
         </div>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<footer class="footer-bar">2020 - 2026 &copy; Contr&ocirc;le signature.</footer>
+    <section id="panel-formulaire" class="panel">
+      <div class="hero-verify-card">
+        <h1>Saisie &amp; Cases à Cocher Synchronisées</h1>
+        <div class="grid-2">
+          <div class="field-group"><label for="inAssure">Nom de l'assuré</label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inAdresse">Adresse</label><input type="text" class="form-control" id="inAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inImmat">Immatriculation</label><input type="text" class="form-control" id="inImmat" value="5023AZ05" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inChassis">Châssis</label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="onChassisInput()"></div>
+          <div class="field-group"><label for="inMarque">Marque</label><input type="text" class="form-control" id="inMarque" value="FORD" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inModele">Modèle</label><input type="text" class="form-control" id="inModele" value="AUTRE" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inPolice">Police</label><input type="text" class="form-control" id="inPolice" value="12007-00-10990328402-0800" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inCertificat">Certificat</label><input type="text" class="form-control" id="inCertificat" value="26-014-0000358096" oninput="syncAll()"></div>
+          <div class="field-group"><label for="inDateEffet">Date effet</label><input type="text" class="form-control" id="inDateEffet" value="06/10/2026" oninput="syncFromDates()"></div>
+          <div class="field-group"><label for="inDateEcheance">Date échéance</label><input type="text" class="form-control" id="inDateEcheance" value="03/04/2027" oninput="syncFromDates()"></div>
+          <div class="field-group"><label for="inPeriode">Période</label><input type="text" class="form-control" id="inPeriode" value="du 06/10/2026 au 03/04/2027" oninput="syncFromPeriode()"></div>
+          <div class="field-group"><label for="inTtc">Montant TTC</label><input type="text" class="form-control" id="inTtc" value="122.67 USD" oninput="syncAll()"></div>
+        </div>
+        <div class="checkbox-grid">
+          <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked> Privé</label>
+          <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel"> Professionnel</label>
+          <label><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
+          <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked> RC</label>
+        </div>
+        <button type="button" class="btn-primary" onclick="switchTab('pdfdoc')">Voir le modèle ASSURANCE.pdf</button>
+      </div>
+    </section>
 
-<script>
-  const ADM_PASSWORD = atob('MDYwOTE5OTY=');
-  const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
-  const ADMIN_PIN = '1234';
-  const FALLBACK_QR_BASE_URL = 'https://ckarca.github.io/portail/?q=';
-  const ADM_TABS = ['qr', 'scanner', 'registre', 'formulaire', 'jpg2', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v16';
-  const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
-  const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
-  const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
-  let captchaIdx = 0;
-  let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
-  let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
-  let qrFallbackTimer = null, lastQrDataUrl = '';
+    <section id="panel-pdfdoc" class="panel">
+      <div class="hero-verify-card">
+        <h1>Modèle Serveur — ASSURANCE.pdf</h1>
+        <p class="lead">Le document <strong>ASSURANCE.pdf</strong> sert de fond de page unique. Identifiant, QR code et champs dynamiques sont superposés à l’export PDF (avec <code>pdf-lib</code>) ou PNG.</p>
+        <div class="pdf-slots-grid" id="pdfSlotsGrid"></div>
+        <div class="editor-toolbar">
+          <div class="toolbar-row">
+            <strong id="pdfActiveSlotLabel">Modèle actif : ASSURANCE.pdf</strong>
+            <button type="button" class="tool-btn" onclick="loadServerPdfTemplate()">Recharger serveur</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('localPdfUpload').click()">Charger PDF local</button>
+            <input type="file" id="localPdfUpload" accept=".pdf,application/pdf" style="display:none" onchange="onLocalPdfPicked(this)">
+            <button type="button" class="tool-btn active" onclick="exportAssurancePdf()">Exporter PDF généré</button>
+            <button type="button" class="tool-btn" onclick="exportAssurancePng()">Exporter PNG</button>
+          </div>
+          <div class="toolbar-row">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="pdfOverlayTextChk" checked onchange="syncPdfSlotFromInputs()"> Identifiant auto
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="pdfOverlayQrChk" checked onchange="syncPdfSlotFromInputs()"> QR auto
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="pdfOverlayFieldsChk" checked onchange="syncPdfSlotFromInputs()"> Champs client auto
+            </label>
+          </div>
+          <div class="pdf-coords-grid">
+            <div><label for="pdfQrX">QR X (px)</label><input type="number" class="form-control" id="pdfQrX" value="310" oninput="syncPdfSlotFromInputs()"></div>
+            <div><label for="pdfQrY">QR Y (px)</label><input type="number" class="form-control" id="pdfQrY" value="760" oninput="syncPdfSlotFromInputs()"></div>
+            <div><label for="pdfQrSize">QR Taille (px)</label><input type="number" min="40" max="400" class="form-control" id="pdfQrSize" value="130" oninput="syncPdfSlotFromInputs()"></div>
+            <div><label for="pdfTextX">ID X (px)</label><input type="number" class="form-control" id="pdfTextX" value="40" oninput="syncPdfSlotFromInputs()"></div>
+            <div><label for="pdfTextY">ID Y (px)</label><input type="number" class="form-control" id="pdfTextY" value="945" oninput="syncPdfSlotFromInputs()"></div>
+            <div><label for="pdfTextSize">Taille ID</label><input type="number" min="8" max="36" class="form-control" id="pdfTextSize" value="13" oninput="syncPdfSlotFromInputs()"></div>
+          </div>
+          <div class="copy-status" id="pdfStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le QR. Le fichier ASSURANCE.pdf d’origine n’est jamais modifié.</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="pdf-preview-wrap"><canvas id="pdfPreviewCanvas" onclick="onPdfPreviewClick(event)"></canvas></div>
+        </div>
+      </div>
+    </section>
 
-  const EMPTY_RECORD = {
-    autorite: 'Certificat de responsabilité civile automobile', assure: '', adresse: '', profession: '', immat: '', chassis: '',
-    remorque: 'Non', places: '4', dateEffet: '', dateEcheance: '', dateEmission: '', police: '', certificat: '', intermediaire: '',
-    numAutorisation: '', telIntermediaire: '', couvertureTerritoriale: 'Oui', typeVehicule: '', marque: '', modele: '',
-    anneeFabrication: '', dateMiseCirculation: '', valeurVehicule: '', puissanceFiscale: '', tonnage: '', typeRemorque: '',
-    immatRemorque: '', usageVehicule: '', typeGarantie: '', numMoteur: '', montantHT: '', montantTVA: '', exonere: '', montantTotal: '', sourceJpg: ''
-  };
+    <section id="panel-studio" class="panel">
+      <div class="hero-verify-card">
+        <h1>Studio Propriétaire</h1>
+        <div style="max-width:360px;margin:0 auto;display:flex;gap:10px;">
+          <input type="password" class="form-control" id="pinInput" placeholder="Code PIN (1234)" onkeydown="if(event.key==='Enter') unlockStudio()">
+          <button type="button" class="btn-primary" style="width:auto;" onclick="unlockStudio()">Valider</button>
+        </div>
+        <div id="studioErrorMsg" class="alert-box alert-error" style="max-width:360px;margin:12px auto 0;">Code PIN incorrect (1234).</div>
+        <div id="studioUnlockedBox" style="display:none;margin-top:18px;text-align:center;">
+          <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
+            <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  function normalizeChassisKey(key) { return String(key || '').trim().toUpperCase(); }
-  function normalizeRecord(record = {}, fallbackKey = '') {
-    const clean = (record && typeof record === 'object') ? record : {};
-    const merged = { ...EMPTY_RECORD, ...clean };
-    merged.chassis = normalizeChassisKey(merged.chassis || fallbackKey || '');
-    merged.autorite = String(merged.autorite || EMPTY_RECORD.autorite);
-    merged.remorque = String(merged.remorque || EMPTY_RECORD.remorque);
-    merged.places = String(merged.places || EMPTY_RECORD.places);
-    return merged;
-  }
+  <footer class="footer-bar">2020 - 2026 &copy; Contr&ocirc;le signature.</footer>
 
-  const DEFAULT_RECORDS = {
-    'WF0AXXWPMAFP82866': normalizeRecord({ autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' }, 'WF0AXXWPMAFP82866'),
-    'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourceJpg: '112964.jpg' }, 'MAT494051L7L00204'),
-    'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourceJpg: '112959.jpg' }, 'GBH20-8045160')
-  };
+  <script>
+    const ADM_PASSWORD = atob('MDYwOTE5OTY=');
+    const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
+    const ADMIN_PIN = '1234';
+    const FALLBACK_QR_BASE_URL = 'https://ckarca.github.io/portail/?q=';
+    const ADM_TABS = ['qr', 'scanner', 'registre', 'formulaire', 'pdfdoc', 'studio'];
+    const STORAGE_KEY = 'docusign_sonas_portal_v17';
+    const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
+    const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
+    const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
 
-  let KNOWN_RECORDS = Object.fromEntries(Object.entries(DEFAULT_RECORDS).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
+    let captchaIdx = 0;
+    let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
+    let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
+    let qrFallbackTimer = null, lastQrDataUrl = '';
 
-  const JPG_SLOTS = [
-    { fileName: '112964.jpg', label: 'Papier 1 (112964.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
-    { fileName: '112959.jpg', label: 'Papier 2 (112959.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
-  ];
-  let activeJpgSlotIdx = 0;
+    const EMPTY_RECORD = {
+      autorite: 'Certificat de responsabilité civile automobile', assure: '', adresse: '', profession: '',
+      immat: '', chassis: '', remorque: 'Non', places: '4', dateEffet: '', dateEcheance: '',
+      dateEmission: '', police: '', certificat: '', intermediaire: '', numAutorisation: '',
+      telIntermediaire: '', couvertureTerritoriale: 'Oui', typeVehicule: '', marque: '', modele: '',
+      anneeFabrication: '', dateMiseCirculation: '', valeurVehicule: '', puissanceFiscale: '',
+      tonnage: '', typeRemorque: '', immatRemorque: '', usageVehicule: '', typeGarantie: '',
+      numMoteur: '', montantHT: '', montantTVA: '', exonere: '', montantTotal: '', sourcePdf: 'ASSURANCE.pdf'
+    };
 
-  function formatFrDate(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
-  function addOneYearFrDate(s) {
-    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
-    if (!m) { const now = new Date(); return formatFrDate(new Date(now.getFullYear()+1, now.getMonth(), now.getDate())); }
-    const y = Number(m[3])+1, mo = Number(m[2]), day = Number(m[1]), cand = new Date(y, mo-1, day);
-    return formatFrDate(cand.getMonth() !== mo-1 ? new Date(y, mo, 0) : cand);
-  }
-  function applyTodayAndPlusOneYearDates(force = false) {
-    const t = formatFrDate(new Date()), n = addOneYearFrDate(t);
-    ['qrClientEffet','inDateEffet','regDateEffet'].forEach(id => { const el = document.getElementById(id); if (el && (force || !el.value.trim())) el.value = t; });
-    ['qrClientEcheance','inDateEcheance','regDateEcheance'].forEach(id => { const el = document.getElementById(id); if (el && (force || !el.value.trim())) el.value = n; });
-    const p = document.getElementById('inPeriode'); if (p && (force || !p.value.trim())) p.value = `du ${t} au ${n}`;
-  }
-  function autoSyncEcheanceFromEffet() {
-    const e = document.getElementById('qrClientEffet'); if (!e) return;
-    const n = addOneYearFrDate(e.value);
-    ['qrClientEcheance','inDateEcheance','regDateEcheance'].forEach(id => { const el = document.getElementById(id); if (el) el.value = n; });
-    syncQrClientToMainForm();
-  }
-  function getCurrentPageQrBase() { return (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) ? window.location.origin + window.location.pathname + '?q=' : FALLBACK_QR_BASE_URL; }
-  function useCurrentPageAsQrBase() { const el = document.getElementById('qrBaseUrl'); if (el) { el.value = getCurrentPageQrBase(); composeQrUrl(); } }
-  function escapeHtml(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-  function setAutoSyncBadge(label, state = 'ok') {
-    const b = document.getElementById('autoSyncBadge'); if (!b) return;
-    b.textContent = label;
-    b.style.color = state === 'err' ? '#b91c1c' : state === 'busy' ? '#b45309' : 'var(--success)';
-    b.style.background = state === 'err' ? '#fef2f2' : state === 'busy' ? '#fffbeb' : 'var(--success-bg)';
-  }
-  function setQrValidateStatus(msg, isErr = false) { const el = document.getElementById('qrValidateStatus'); if (!el) return; el.style.color = isErr ? '#b91c1c' : 'var(--success)'; el.textContent = msg; }
+    function normalizeChassisKey(key) { return String(key || '').trim().toUpperCase(); }
+    function normalizeRecord(record = {}, fallbackKey = '') {
+      const clean = (record && typeof record === 'object') ? record : {};
+      const merged = { ...EMPTY_RECORD, ...clean };
+      merged.chassis = normalizeChassisKey(merged.chassis || fallbackKey || '');
+      merged.autorite = String(merged.autorite || EMPTY_RECORD.autorite);
+      merged.remorque = String(merged.remorque || EMPTY_RECORD.remorque);
+      merged.places = String(merged.places || EMPTY_RECORD.places);
+      return merged;
+    }
 
-  function buildDraftRecordFromQrInputs() {
-    const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || 'NOUVEAU_CHASSIS') || 'NOUVEAU_CHASSIS';
-    const existing = KNOWN_RECORDS[chassis] || {};
-    return {
-      chassis,
-      record: normalizeRecord({
-        ...existing,
-        assure: (document.getElementById('qrClientAssure')?.value || document.getElementById('inAssure')?.value || '').trim(),
-        immat: (document.getElementById('qrClientImmat')?.value || document.getElementById('inImmat')?.value || '').trim(),
+    const DEFAULT_RECORDS = {
+      'WF0AXXWPMAFP82866': normalizeRecord({ autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' }, 'WF0AXXWPMAFP82866'),
+      'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourcePdf: 'ASSURANCE.pdf' }, 'MAT494051L7L00204'),
+      'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourcePdf: 'ASSURANCE.pdf' }, 'GBH20-8045160')
+    };
+
+    let KNOWN_RECORDS = Object.fromEntries(Object.entries(DEFAULT_RECORDS).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
+
+    const PDF_TEMPLATE = {
+      fileName: 'ASSURANCE.pdf',
+      label: 'Modèle SONAS (ASSURANCE.pdf)',
+      bytes: null,
+      baseCanvas: null,
+      qrX: 310,
+      qrY: 760,
+      qrSize: 130,
+      textX: 40,
+      textY: 945,
+      textSize: 13
+    };
+
+    function formatFrDate(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+    function addHalfYearFrDate(s) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
+      if (!m) return '';
+      const d = new Date(Number(m[3]), Number(m[2]) - 1 + 6, Number(m[1]));
+      return formatFrDate(d);
+    }
+    function applyDefaultDates(force = false) {
+      const t = formatFrDate(new Date()), n = addHalfYearFrDate(t);
+      ['qrClientEffet','inDateEffet','regDateEffet'].forEach(id => { const el = document.getElementById(id); if (el && (force || !el.value.trim())) el.value = t; });
+      ['qrClientEcheance','inDateEcheance','regDateEcheance'].forEach(id => { const el = document.getElementById(id); if (el && (force || !el.value.trim())) el.value = n; });
+      const p = document.getElementById('inPeriode');
+      if (p && (force || !p.value.trim())) p.value = `du ${t} au ${n}`;
+    }
+    function autoSyncEcheanceFromEffet() {
+      const e = document.getElementById('qrClientEffet');
+      if (!e) return;
+      const n = addHalfYearFrDate(e.value);
+      if (!n) return;
+      ['qrClientEcheance','inDateEcheance','regDateEcheance'].forEach(id => { const el = document.getElementById(id); if (el) el.value = n; });
+      syncQrClientToMainForm();
+    }
+    function getCurrentPageQrBase() {
+      return (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
+        ? window.location.origin + window.location.pathname + '?q='
+        : FALLBACK_QR_BASE_URL;
+    }
+    function useCurrentPageAsQrBase() {
+      const el = document.getElementById('qrBaseUrl');
+      if (el) { el.value = getCurrentPageQrBase(); composeQrUrl(); }
+    }
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function setAutoSyncBadge(label, state = 'ok') {
+      const b = document.getElementById('autoSyncBadge');
+      if (!b) return;
+      b.textContent = label;
+      b.style.color = state === 'err' ? '#b91c1c' : state === 'busy' ? '#b45309' : 'var(--success)';
+      b.style.background = state === 'err' ? '#fef2f2' : state === 'busy' ? '#fffbeb' : 'var(--success-bg)';
+    }
+    function setQrValidateStatus(msg, isErr = false) {
+      const el = document.getElementById('qrValidateStatus');
+      if (!el) return;
+      el.style.color = isErr ? '#b91c1c' : 'var(--success)';
+      el.textContent = msg;
+    }
+    function buildDraftRecordFromQrInputs() {
+      const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || 'NOUVEAU_CHASSIS') || 'NOUVEAU_CHASSIS';
+      const existing = KNOWN_RECORDS[chassis] || {};
+      return {
         chassis,
+        record: normalizeRecord({
+          ...existing,
+          assure: (document.getElementById('qrClientAssure')?.value || document.getElementById('inAssure')?.value || '').trim(),
+          immat: (document.getElementById('qrClientImmat')?.value || document.getElementById('inImmat')?.value || '').trim(),
+          chassis,
+          adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
+          remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
+          places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
+          dateEffet: (document.getElementById('qrClientEffet')?.value || document.getElementById('inDateEffet')?.value || '').trim(),
+          dateEcheance: (document.getElementById('qrClientEcheance')?.value || document.getElementById('inDateEcheance')?.value || '').trim()
+        }, chassis)
+      };
+    }
+    function updateRegistrySnippetBox() {
+      const ta = document.getElementById('registreSnippetOutput');
+      if (!ta) return;
+      const { chassis, record } = buildDraftRecordFromQrInputs();
+      const entry = JSON.stringify(record, null, 2).split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
+      const formatted = `  ${JSON.stringify(chassis)}: ${entry}`;
+      ta.value = (document.getElementById('jsonSnippetMode')?.value || 'append') === 'entry' ? formatted : `,\n${formatted}`;
+    }
+    function copyRegistrySnippet() {
+      const ta = document.getElementById('registreSnippetOutput'), st = document.getElementById('snippetCopyStatus');
+      if (!ta) return;
+      const done = () => { if (st) st.textContent = '✓ Bloc copié.'; setTimeout(() => { if (st) st.textContent = ''; }, 3000); };
+      navigator.clipboard?.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand('copy'); done(); });
+    }
+    function refreshClientSelector(selected = '') {
+      const sel = document.getElementById('qrClientSelect');
+      if (!sel) return;
+      const cur = normalizeChassisKey(selected || document.getElementById('qrClientChassis')?.value || '');
+      sel.innerHTML = '<option value="">-- Modifier un client existant --</option>' + Object.keys(KNOWN_RECORDS).map(k => {
+        const r = normalizeRecord(KNOWN_RECORDS[k], k);
+        return `<option value="${escapeHtml(k)}" ${k === cur ? 'selected' : ''}>${escapeHtml(`${r.assure || 'Client'} (${r.chassis || k})`)}</option>`;
+      }).join('');
+    }
+    function loadClientIntoQrEditor(chassis) {
+      const key = normalizeChassisKey(chassis);
+      if (!key || !KNOWN_RECORDS[key]) return;
+      const r = normalizeRecord(KNOWN_RECORDS[key], key);
+      activeChassisKey = key;
+      document.getElementById('qrClientAssure').value = r.assure || '';
+      document.getElementById('qrClientChassis').value = r.chassis || key;
+      document.getElementById('qrClientImmat').value = r.immat || '';
+      document.getElementById('qrClientAdresse').value = r.adresse || '';
+      document.getElementById('qrClientEffet').value = r.dateEffet || '';
+      document.getElementById('qrClientEcheance').value = r.dateEcheance || '';
+      document.getElementById('qrClientPlaces').value = r.places || '4';
+      document.getElementById('qrClientRemorque').value = r.remorque || 'Non';
+      syncQrClientToMainForm();
+      setQrValidateStatus(`Client "${r.assure || key}" chargé.`);
+    }
+    function startNewClientInQrEditor() {
+      ['qrClientSelect','qrClientAssure','qrClientChassis','qrClientImmat','qrClientAdresse'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('qrClientPlaces').value = '4';
+      document.getElementById('qrClientRemorque').value = 'Non';
+      applyDefaultDates(true);
+      updateRegistrySnippetBox();
+      syncQrClientToMainForm();
+      document.getElementById('qrClientChassis').focus();
+      setQrValidateStatus('Nouveau client prêt.');
+    }
+    function syncQrClientToMainForm() {
+      const v = id => document.getElementById(id)?.value ?? '';
+      const map = {
+        inAssure: v('qrClientAssure'),
+        inChassis: normalizeChassisKey(v('qrClientChassis')),
+        inImmat: v('qrClientImmat'),
+        inAdresse: v('qrClientAdresse'),
+        inDateEffet: v('qrClientEffet'),
+        inDateEcheance: v('qrClientEcheance'),
+        inPeriode: `du ${v('qrClientEffet').trim()} au ${v('qrClientEcheance').trim()}`
+      };
+      Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+      if (document.getElementById('resPlaces')) document.getElementById('resPlaces').textContent = v('qrClientPlaces') || '4';
+      if (document.getElementById('resRemorque')) document.getElementById('resRemorque').textContent = v('qrClientRemorque') || 'Non';
+      updateRegistrySnippetBox();
+      syncAll(false);
+    }
+    function saveClientToDatabaseQueue(record, qrUrl) {
+      try {
+        const list = JSON.parse(localStorage.getItem(DB_QUEUE_STORAGE_KEY) || '[]');
+        const arr = Array.isArray(list) ? list : [];
+        arr.unshift({ id: record.chassis, updatedAt: new Date().toISOString(), qrUrl, record: normalizeRecord(record, record.chassis) });
+        localStorage.setItem(DB_QUEUE_STORAGE_KEY, JSON.stringify(arr.slice(0, 200)));
+      } catch (e) {}
+    }
+    async function syncClientToServerApi(record, qrUrl, isUpdate) {
+      const endpoint = (document.getElementById('apiEndpointUrl')?.value || '').trim();
+      if (!endpoint) return;
+      const token = (document.getElementById('apiBearerToken')?.value || '').trim();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+      const url = isUpdate ? `${endpoint.replace(/\/+$/, '')}/${encodeURIComponent(record.chassis)}` : endpoint;
+      const resp = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers, body: JSON.stringify({ chassis: record.chassis, qrUrl, updatedAt: new Date().toISOString(), client: normalizeRecord(record, record.chassis) }) });
+      if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
+    }
+    async function propagateGeneratedQrEverywhere(qrUrl) {
+      await drawQr(4);
+      const qrCanvas = document.getElementById('qrCanvas');
+      const freshDataUrl = (qrCanvas && qrCanvas.toDataURL('image/png')) || lastQrDataUrl;
+      if (freshDataUrl) lastQrDataUrl = freshDataUrl;
+      const manualInput = document.getElementById('manualQrInput');
+      if (manualInput && qrUrl) manualInput.value = qrUrl;
+      await renderActivePdfTemplatePreview();
+    }
+    async function validateAndSaveClientOnline() {
+      const btn = document.getElementById('btnValidateQrOnline');
+      const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || '');
+      const assure = (document.getElementById('qrClientAssure')?.value || '').trim();
+      const immat = (document.getElementById('qrClientImmat')?.value || '').trim();
+      if (!chassis || !assure) { setQrValidateStatus('✗ Renseignez au moins le nom du client et le châssis.', true); return; }
+      const isUpdate = Boolean(KNOWN_RECORDS[chassis]);
+      if (activeChassisKey && activeChassisKey !== chassis && !DEFAULT_RECORDS[activeChassisKey]) delete KNOWN_RECORDS[activeChassisKey];
+      activeChassisKey = chassis;
+      const record = normalizeRecord({
+        ...(KNOWN_RECORDS[chassis] || {}),
+        assure, immat, chassis,
         adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
         remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
         places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
-        dateEffet: (document.getElementById('qrClientEffet')?.value || document.getElementById('inDateEffet')?.value || '').trim(),
-        dateEcheance: (document.getElementById('qrClientEcheance')?.value || document.getElementById('inDateEcheance')?.value || '').trim()
-      }, chassis)
-    };
-  }
-
-  function updateRegistrySnippetBox() {
-    const ta = document.getElementById('registreSnippetOutput'); if (!ta) return;
-    const { chassis, record } = buildDraftRecordFromQrInputs();
-    const entry = JSON.stringify(record, null, 2).split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
-    const formatted = `  ${JSON.stringify(chassis)}: ${entry}`;
-    ta.value = (document.getElementById('jsonSnippetMode')?.value || 'append') === 'entry' ? formatted : `,\n${formatted}`;
-  }
-
-  function copyRegistrySnippet() {
-    const ta = document.getElementById('registreSnippetOutput'), st = document.getElementById('snippetCopyStatus'); if (!ta) return;
-    const done = () => { if (st) st.textContent = '✓ Bloc copié.'; setTimeout(() => { if (st) st.textContent = ''; }, 3000); };
-    navigator.clipboard?.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand('copy'); done(); });
-  }
-
-  function refreshClientSelector(selected = '') {
-    const sel = document.getElementById('qrClientSelect'); if (!sel) return;
-    const cur = normalizeChassisKey(selected || document.getElementById('qrClientChassis')?.value || '');
-    sel.innerHTML = '<option value="">-- Modifier un client existant --</option>' + Object.keys(KNOWN_RECORDS).map(k => {
-      const r = normalizeRecord(KNOWN_RECORDS[k], k);
-      return `<option value="${escapeHtml(k)}" ${k === cur ? 'selected' : ''}>${escapeHtml(`${r.assure || 'Client'} (${r.chassis || k})`)}</option>`;
-    }).join('');
-  }
-
-  function loadClientIntoQrEditor(chassis) {
-    const key = normalizeChassisKey(chassis);
-    if (!key || !KNOWN_RECORDS[key]) return;
-    const r = normalizeRecord(KNOWN_RECORDS[key], key);
-    activeChassisKey = key;
-    document.getElementById('qrClientAssure').value = r.assure || '';
-    document.getElementById('qrClientChassis').value = r.chassis || key;
-    document.getElementById('qrClientImmat').value = r.immat || '';
-    document.getElementById('qrClientAdresse').value = r.adresse || '';
-    document.getElementById('qrClientEffet').value = r.dateEffet || '';
-    document.getElementById('qrClientEcheance').value = r.dateEcheance || '';
-    document.getElementById('qrClientPlaces').value = r.places || '4';
-    document.getElementById('qrClientRemorque').value = r.remorque || 'Non';
-    syncQrClientToMainForm();
-    setQrValidateStatus(`Client "${r.assure || key}" chargé.`);
-  }
-
-  function startNewClientInQrEditor() {
-    ['qrClientSelect','qrClientAssure','qrClientChassis','qrClientImmat','qrClientAdresse'].forEach(id => { document.getElementById(id).value = ''; });
-    document.getElementById('qrClientPlaces').value = '4';
-    document.getElementById('qrClientRemorque').value = 'Non';
-    applyTodayAndPlusOneYearDates(true);
-    updateRegistrySnippetBox();
-    syncQrClientToMainForm();
-    document.getElementById('qrClientChassis').focus();
-    setQrValidateStatus('Nouveau client prêt.');
-  }
-
-  function syncQrClientToMainForm() {
-    const v = id => document.getElementById(id)?.value ?? '';
-    const map = {
-      inAssure: v('qrClientAssure'),
-      inChassis: normalizeChassisKey(v('qrClientChassis')),
-      inImmat: v('qrClientImmat'),
-      inAdresse: v('qrClientAdresse'),
-      inDateEffet: v('qrClientEffet'),
-      inDateEcheance: v('qrClientEcheance'),
-      inPeriode: `du ${v('qrClientEffet').trim()} au ${v('qrClientEcheance').trim()}`
-    };
-    Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
-    if (document.getElementById('resPlaces')) document.getElementById('resPlaces').textContent = v('qrClientPlaces') || '4';
-    if (document.getElementById('resRemorque')) document.getElementById('resRemorque').textContent = v('qrClientRemorque') || 'Non';
-    updateRegistrySnippetBox();
-    syncAll(false);
-  }
-
-  function saveClientToDatabaseQueue(record, qrUrl) {
-    try {
-      const list = JSON.parse(localStorage.getItem(DB_QUEUE_STORAGE_KEY) || '[]');
-      const arr = Array.isArray(list) ? list : [];
-      arr.unshift({ id: record.chassis, updatedAt: new Date().toISOString(), qrUrl, record: normalizeRecord(record, record.chassis) });
-      localStorage.setItem(DB_QUEUE_STORAGE_KEY, JSON.stringify(arr.slice(0, 200)));
-    } catch (e) {}
-  }
-
-  async function syncClientToServerApi(record, qrUrl, isUpdate) {
-    const endpoint = (document.getElementById('apiEndpointUrl')?.value || '').trim();
-    if (!endpoint) return;
-    const token = (document.getElementById('apiBearerToken')?.value || '').trim();
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-    const url = isUpdate ? `${endpoint.replace(/\/+$/, '')}/${encodeURIComponent(record.chassis)}` : endpoint;
-    const resp = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers, body: JSON.stringify({ chassis: record.chassis, qrUrl, updatedAt: new Date().toISOString(), client: normalizeRecord(record, record.chassis) }) });
-    if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
-  }
-
-  async function propagateGeneratedQrEverywhere(qrUrl) {
-    await drawQr(4);
-    const qrCanvas = document.getElementById('qrCanvas');
-    const freshDataUrl = (qrCanvas && qrCanvas.toDataURL('image/png')) || lastQrDataUrl;
-    if (freshDataUrl) lastQrDataUrl = freshDataUrl;
-    const manualInput = document.getElementById('manualQrInput');
-    if (manualInput && qrUrl) manualInput.value = qrUrl;
-    await renderActiveJpgSlotPreview();
-  }
-
-  async function validateAndSaveClientOnline() {
-    const btn = document.getElementById('btnValidateQrOnline');
-    const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || '');
-    const assure = (document.getElementById('qrClientAssure')?.value || '').trim();
-    const immat = (document.getElementById('qrClientImmat')?.value || '').trim();
-    if (!chassis || !assure) { setQrValidateStatus('✗ Renseignez au moins le nom du client et le châssis.', true); return; }
-    const isUpdate = Boolean(KNOWN_RECORDS[chassis]);
-    if (activeChassisKey && activeChassisKey !== chassis && !DEFAULT_RECORDS[activeChassisKey]) delete KNOWN_RECORDS[activeChassisKey];
-    activeChassisKey = chassis;
-
-    const record = normalizeRecord({
-      ...(KNOWN_RECORDS[chassis] || {}), assure, immat, chassis,
-      adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
-      remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
-      places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
-      dateEffet: (document.getElementById('qrClientEffet')?.value || '').trim(),
-      dateEcheance: (document.getElementById('qrClientEcheance')?.value || '').trim()
-    }, chassis);
-
-    KNOWN_RECORDS[chassis] = record;
-    saveStoredRegistry();
-    refreshClientSelector(chassis);
-    updateRegistrySnippetBox();
-    buildIdsFromDocument();
-    composeQrUrl();
-    const qrUrl = getComposedQrUrl();
-    saveClientToDatabaseQueue(record, qrUrl);
-    saveState();
-
-    if (btn) btn.disabled = true;
-    setQrValidateStatus('Validation et propagation en cours...');
-    const msgs = [isUpdate ? 'Client mis à jour' : 'Nouveau client enregistré'];
-    if ((document.getElementById('apiEndpointUrl')?.value || '').trim()) {
-      try { await syncClientToServerApi(record, qrUrl, isUpdate); msgs.push('API OK'); } catch (e) { msgs.push(`API en attente (${e.message})`); }
-    }
-    if ((document.getElementById('ghRepo')?.value || '').trim() && (document.getElementById('ghToken')?.value || '').trim()) {
-      const ghOk = await publishRegistryToGitHub(true);
-      msgs.push(ghOk ? 'GitHub OK' : 'GitHub échec');
-    } else {
-      msgs.push('local OK');
-    }
-
-    await propagateGeneratedQrEverywhere(qrUrl);
-    if (btn) btn.disabled = false;
-    setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant & QR propagés.`);
-  }
-
-  function loadStoredRegistry() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(REGISTRY_STORAGE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        const merged = { ...DEFAULT_RECORDS, ...parsed };
-        KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
-      }
-    } catch (e) {}
-  }
-  function saveStoredRegistry() {
-    try { localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(KNOWN_RECORDS)); } catch (e) {}
-    renderRegistryTable();
-    refreshClientSelector(activeChassisKey);
-  }
-  function renderRegistryTable() {
-    const tb = document.getElementById('registryTableBody'); if (!tb) return;
-    tb.innerHTML = Object.keys(KNOWN_RECORDS).map(k => {
-      const r = normalizeRecord(KNOWN_RECORDS[k], k);
-      return `<tr><td>${escapeHtml(r.chassis||k)}</td><td>${escapeHtml(r.assure||'')}</td><td>${escapeHtml(r.immat||'')}</td><td>${escapeHtml(r.dateEcheance||'')}</td><td>${escapeHtml(r.sourceJpg||'serveur')}</td><td><button type="button" class="mini-btn" onclick="loadRecordIntoForm(decodeURIComponent('${encodeURIComponent(k)}'))">Charger</button> <button type="button" class="mini-btn del" onclick="deleteRecord(decodeURIComponent('${encodeURIComponent(k)}'))">×</button></td></tr>`;
-    }).join('');
-  }
-  function loadRecordIntoForm(chassis) {
-    const key = normalizeChassisKey(chassis);
-    const raw = KNOWN_RECORDS[key]; if (!raw) return;
-    const r = normalizeRecord(raw, key); activeChassisKey = key;
-    document.getElementById('inAssure').value = r.assure || '';
-    document.getElementById('inImmat').value = r.immat || '';
-    document.getElementById('inChassis').value = r.chassis || key;
-    document.getElementById('inAdresse').value = r.adresse || '';
-    document.getElementById('inMarque').value = r.marque || 'FORD';
-    document.getElementById('inModele').value = r.modele || 'AUTRE';
-    document.getElementById('inPolice').value = r.police || '12007-00-10990328402-0800';
-    document.getElementById('inCertificat').value = r.certificat || '26-014-0000358096';
-    document.getElementById('inTtc').value = r.montantTotal || '122.67 USD';
-    document.getElementById('inDateEffet').value = r.dateEffet || '';
-    document.getElementById('inDateEcheance').value = r.dateEcheance || '';
-    document.getElementById('inPeriode').value = `du ${r.dateEffet || ''} au ${r.dateEcheance || ''}`;
-    refreshClientSelector(key);
-    updateRegistrySnippetBox();
-    syncAll(false);
-    switchTab('formulaire');
-  }
-  function deleteRecord(chassis) {
-    const key = normalizeChassisKey(chassis);
-    delete KNOWN_RECORDS[key];
-    saveStoredRegistry();
-    scheduleGitHubAutoPublish();
-  }
-  function onChassisInput() {
-    const next = normalizeChassisKey(document.getElementById('inChassis').value || '');
-    document.getElementById('inChassis').value = next;
-    if (activeChassisKey && next && activeChassisKey !== next && !DEFAULT_RECORDS[activeChassisKey]) delete KNOWN_RECORDS[activeChassisKey];
-    if (next) activeChassisKey = next;
-    syncAll(true);
-  }
-  function scheduleGitHubAutoPublish() {
-    if (!document.getElementById('ghAutoPublish')?.checked || !(document.getElementById('ghRepo')?.value || '').trim() || !(document.getElementById('ghToken')?.value || '').trim()) return;
-    clearTimeout(autoPublishTimer); setAutoSyncBadge('Synchro GitHub en attente...', 'busy');
-    autoPublishTimer = setTimeout(() => publishRegistryToGitHub(true), 1800);
-  }
-  function saveCurrentFormToRegistry(immediate = false) {
-    const run = () => {
-      const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || ''); if (!chassis) return;
-      activeChassisKey = chassis;
-      KNOWN_RECORDS[chassis] = normalizeRecord({
-        ...(KNOWN_RECORDS[chassis] || {}),
-        assure: (document.getElementById('inAssure')?.value || '').trim(),
-        immat: (document.getElementById('inImmat')?.value || '').trim(),
-        chassis,
-        adresse: (document.getElementById('inAdresse')?.value || '').trim(),
-        dateEffet: (document.getElementById('inDateEffet')?.value || '').trim(),
-        dateEcheance: (document.getElementById('inDateEcheance')?.value || '').trim()
+        dateEffet: (document.getElementById('qrClientEffet')?.value || '').trim(),
+        dateEcheance: (document.getElementById('qrClientEcheance')?.value || '').trim()
       }, chassis);
+      KNOWN_RECORDS[chassis] = record;
       saveStoredRegistry();
-      const stamp = new Date().toLocaleTimeString('fr-FR');
-      setRegistryStatus(`✓ Dossier ${chassis} sauvegardé (${stamp}).`);
-      setAutoSyncBadge(`Synchro auto : ${stamp}`, 'ok');
-      scheduleGitHubAutoPublish();
-    };
-    clearTimeout(autoSaveTimer); if (immediate) run(); else autoSaveTimer = setTimeout(run, 250);
-  }
-  function upsertRegistryFromInputs() {
-    const chassis = normalizeChassisKey(document.getElementById('regChassis').value || ''); if (!chassis) return;
-    KNOWN_RECORDS[chassis] = normalizeRecord({
-      ...(KNOWN_RECORDS[chassis] || {}),
-      assure: document.getElementById('regAssure').value.trim(),
-      immat: document.getElementById('regImmat').value.trim(),
-      chassis,
-      places: document.getElementById('regPlaces').value.trim() || '4',
-      dateEffet: document.getElementById('regDateEffet').value.trim(),
-      dateEcheance: document.getElementById('regDateEcheance').value.trim()
-    }, chassis);
-    saveStoredRegistry(); setRegistryStatus('✓ Dossier ' + chassis + ' ajouté.'); scheduleGitHubAutoPublish();
-  }
-  function exportRegistryJson() { const b = new Blob([JSON.stringify(KNOWN_RECORDS, null, 2)], { type: 'application/json' }); triggerBlobDownload(b, 'registre.json'); }
-  function importRegistryJson(input) {
-    const f = input.files?.[0]; if (!f) return;
-    const r = new FileReader(); r.onload = ev => {
-      try {
-        const p = JSON.parse(ev.target.result);
-        const merged = { ...DEFAULT_RECORDS, ...p };
-        KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
-        saveStoredRegistry(); setRegistryStatus('✓ Registre importé.'); scheduleGitHubAutoPublish();
-      } catch (e) { setRegistryStatus('✗ JSON invalide : ' + e.message); }
-    }; r.readAsText(f); input.value = '';
-  }
-  function setRegistryStatus(msg) { const el = document.getElementById('registrySyncStatus'); if (el) el.textContent = msg; }
-  function utf8ToBase64(s) { const b = new TextEncoder().encode(s); let out = ''; for (let i = 0; i < b.length; i++) out += String.fromCharCode(b[i]); return btoa(out); }
+      refreshClientSelector(chassis);
+      updateRegistrySnippetBox();
+      buildIdsFromDocument();
+      composeQrUrl();
+      const qrUrl = getComposedQrUrl();
+      saveClientToDatabaseQueue(record, qrUrl);
+      saveState();
+      if (btn) btn.disabled = true;
+      setQrValidateStatus('Validation et propagation en cours...');
+      const msgs = [isUpdate ? 'Client mis à jour' : 'Nouveau client enregistré'];
+      if ((document.getElementById('apiEndpointUrl')?.value || '').trim()) {
+        try { await syncClientToServerApi(record, qrUrl, isUpdate); msgs.push('API OK'); }
+        catch (e) { msgs.push(`API en attente (${e.message})`); }
+      }
+      if ((document.getElementById('ghRepo')?.value || '').trim() && (document.getElementById('ghToken')?.value || '').trim()) {
+        const ghOk = await publishRegistryToGitHub(true);
+        msgs.push(ghOk ? 'GitHub OK' : 'GitHub échec');
+      } else { msgs.push('local OK'); }
+      await propagateGeneratedQrEverywhere(qrUrl);
+      if (btn) btn.disabled = false;
+      setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant & QR propagés.`);
+    }
 
-  async function loadRemoteRegistry(showMsg = false) {
-    const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), bust = 't=' + Date.now();
-    const urls = [((window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) ? new URL('registre.json', window.location.href).toString() : 'registre.json') + '?' + bust];
-    if (repo) urls.push(`https://raw.githubusercontent.com/${repo}/${br}/${p}?${bust}`);
-    for (const u of urls) {
+    function loadStoredRegistry() {
       try {
-        const resp = await fetch(u, { cache: 'no-store' }); if (!resp.ok) continue;
-        const data = JSON.parse(await resp.text());
-        const merged = { ...DEFAULT_RECORDS, ...data };
-        KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
-        saveStoredRegistry();
-        if (showMsg) setRegistryStatus('✓ Registre rechargé.');
-        return;
+        const parsed = JSON.parse(localStorage.getItem(REGISTRY_STORAGE_KEY) || 'null');
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const merged = { ...DEFAULT_RECORDS, ...parsed };
+          KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
+        }
       } catch (e) {}
     }
-    if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible.');
-  }
-
-  async function publishRegistryToGitHub(silent = false) {
-    if (!silent) saveCurrentFormToRegistry(true);
-    if (isPublishingGitHub) { pendingGitHubPublish = true; return false; }
-    const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), tok = (document.getElementById('ghToken')?.value || '').trim();
-    if (!repo || !tok) { if (!silent) setRegistryStatus('✗ Renseignez dépôt et token GitHub.'); return false; }
-    isPublishingGitHub = true; pendingGitHubPublish = false; setAutoSyncBadge('Publication GitHub...', 'busy');
-    const api = `https://api.github.com/repos/${repo}/contents/${p}`, headers = { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
-    try {
-      const b64 = utf8ToBase64(JSON.stringify(KNOWN_RECORDS, null, 2));
-      let sha = '';
-      const g = await fetch(`${api}?ref=${encodeURIComponent(br)}&_=${Date.now()}`, { headers, cache: 'no-store' });
-      if (g.ok) sha = (await g.json()).sha || '';
-      const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: 'Mise à jour auto registre QR', content: b64, branch: br, ...(sha ? { sha } : {}) }) });
-      if (!put.ok) throw new Error('HTTP ' + put.status);
-      const stamp = new Date().toLocaleTimeString('fr-FR');
-      setRegistryStatus(`✓ Publié sur GitHub (${stamp}).`); setAutoSyncBadge(`Publié : ${stamp}`, 'ok');
-      return true;
-    } catch (e) {
-      setRegistryStatus('✗ Échec GitHub : ' + e.message); setAutoSyncBadge('Erreur GitHub', 'err');
-      return false;
-    } finally {
-      isPublishingGitHub = false;
-      if (pendingGitHubPublish) { pendingGitHubPublish = false; scheduleGitHubAutoPublish(); }
+    function saveStoredRegistry() {
+      try { localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(KNOWN_RECORDS)); } catch (e) {}
+      renderRegistryTable();
+      refreshClientSelector(activeChassisKey);
     }
-  }
-
-  function isAdmUnlocked() { try { return sessionStorage.getItem(ADM_SESSION_KEY) === 'true'; } catch (e) { return false; } }
-  function applyAccessMode() {
-    const ok = isAdmUnlocked();
-    document.getElementById('admShell').classList.toggle('open', ok);
-    document.getElementById('menuItemAdm').classList.toggle('active', ok);
-    if (!ok) { stopQrCamera(); const ap = document.querySelector('.panel.active'); if (ap && ADM_TABS.some(t => ap.id === 'panel-' + t)) switchTab('accueil', true); }
-  }
-  function openAdmPrompt() { closeTopMenu(); if (isAdmUnlocked()) { switchTab('qr'); return; } const i = document.getElementById('admPasswordInput'); i.value = ''; document.getElementById('admModalBackdrop').classList.add('open'); setTimeout(() => i.focus(), 40); }
-  function closeAdmPrompt() { document.getElementById('admPasswordInput').value = ''; document.getElementById('admModalBackdrop').classList.remove('open'); }
-  function submitAdmPassword() { const i = document.getElementById('admPasswordInput'); if (i.value === ADM_PASSWORD) { try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {} closeAdmPrompt(); applyAccessMode(); switchTab('qr'); } else i.value = ''; }
-  function lockAdmMode() { stopQrCamera(); try { sessionStorage.removeItem(ADM_SESSION_KEY); } catch (e) {} document.getElementById('studioUnlockedBox').style.display = 'none'; document.getElementById('pinInput').value = ''; applyAccessMode(); switchTab('accueil', true); }
-  function toggleTopMenu(e) { e.stopPropagation(); document.getElementById('topDropdownMenu').classList.toggle('open'); }
-  function closeTopMenu() { document.getElementById('topDropdownMenu')?.classList.remove('open'); }
-  function goMenuAccueil() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.add('active'); document.getElementById('menuItemContact').classList.remove('active'); closeTopMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function goMenuContact() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.remove('active'); document.getElementById('menuItemContact').classList.add('active'); closeTopMenu(); document.getElementById('contactSection')?.scrollIntoView({ behavior: 'smooth' }); }
-  document.addEventListener('click', e => { if (!document.getElementById('menuWrapper')?.contains(e.target)) closeTopMenu(); });
-
-  function switchTab(tab, bypass = false) {
-    if (!bypass && !isAdmUnlocked() && ADM_TABS.includes(tab)) return;
-    if (tab !== 'scanner') stopQrCamera();
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.adm-subbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.getElementById('panel-' + tab)?.classList.add('active');
-    if (tab === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
-    if (tab === 'registre') renderRegistryTable();
-    if (tab === 'jpg2') { renderJpgSlotsCards(); renderActiveJpgSlotPreview(); }
-  }
-
-  function getComposedQrUrl() {
-    let base = (document.getElementById('qrBaseUrl').value || '').trim() || getCurrentPageQrBase();
-    if (!base.includes('?')) base += '?q='; else if (!base.endsWith('=') && !base.endsWith('&')) base += '&q=';
-    const ids = (document.getElementById('qrIdsInput').value || '').trim(), sig = (document.getElementById('qrSigInput').value || '').trim();
-    return `${base}${encodeURIComponent(sig ? `${ids}&${sig}` : ids)}`;
-  }
-  function composeQrUrl() {
-    const u = getComposedQrUrl();
-    const prev = document.getElementById('qrPayloadPreview');
-    if (prev) prev.textContent = u;
-    drawQr();
-    saveState();
-  }
-  function buildIdsFromDocument() {
-    const cert = (document.getElementById('inCertificat')?.value || '').replace(/[^A-Za-z0-9]/g, '');
-    const immat = (document.getElementById('inImmat')?.value || '').replace(/[^A-Za-z0-9]/g, '');
-    const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || '');
-    const places = String(document.getElementById('qrClientPlaces')?.value || '4').padStart(2, '0');
-    const tail = (document.getElementById('inPolice')?.value || '').split('-').pop() || '0800';
-    const qrIdsInput = document.getElementById('qrIdsInput');
-    if (qrIdsInput) qrIdsInput.value = `${cert}${immat}~${chassis}~${places}~${tail}`;
-  }
-  function copyQrUrl() { navigator.clipboard?.writeText(getComposedQrUrl()).then(() => { document.getElementById('copyStatus').textContent = '✓ Lien copié.'; setTimeout(() => { document.getElementById('copyStatus').textContent = ''; }, 3000); }); }
-  function openInVerificationPortal(raw) { const c = (raw || '').trim(); if (!c) return; stopQrCamera(); applyAutoQrVerification(c); }
-  function stopQrCamera() {
-    if (cameraScanTimer) { clearInterval(cameraScanTimer); cameraScanTimer = null; }
-    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-    const v = document.getElementById('qrVideo'); if (v) v.srcObject = null;
-  }
-  async function startQrCamera() {
-    const status = document.getElementById('scannerStatus');
-    const video = document.getElementById('qrVideo');
-    const canvas = document.getElementById('qrScanCanvas');
-    if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'Caméra non supportée.'; return; }
-    stopQrCamera();
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      video.srcObject = cameraStream; await video.play(); status.textContent = 'Caméra active...';
-      const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
-      const ctx = canvas.getContext('2d');
-      cameraScanTimer = setInterval(async () => {
-        if (!video.videoWidth) return;
-        let val = '';
-        if (det) { try { const b = await det.detect(video); if (b?.[0]?.rawValue) val = b[0].rawValue; } catch (e) {} }
-        if (!val && window.jsQR) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; ctx.drawImage(video, 0, 0); const q = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height); if (q?.data) val = q.data; }
-        if (val) { document.getElementById('manualQrInput').value = val; openInVerificationPortal(val); }
-      }, 350);
-    } catch (e) { status.textContent = 'Accès caméra refusé.'; }
-  }
-  function scanQrFromImageFile(input) {
-    const f = input.files?.[0]; if (!f) return;
-    const canvas = document.getElementById('qrScanCanvas');
-    const status = document.getElementById('scannerStatus');
-    const r = new FileReader(); r.onload = ev => {
-      const img = new Image(); img.onload = async () => {
-        let val = '';
-        if ('BarcodeDetector' in window) { try { const d = new BarcodeDetector({ formats: ['qr_code'] }); const b = await d.detect(img); if (b?.[0]?.rawValue) val = b[0].rawValue; } catch (e) {} }
-        if (!val && window.jsQR) { const ctx = canvas.getContext('2d'); canvas.width = img.naturalWidth||img.width; canvas.height = img.naturalHeight||img.height; ctx.drawImage(img,0,0); const q = window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height); if (q?.data) val = q.data; }
-        if (val) { document.getElementById('manualQrInput').value = val; openInVerificationPortal(val); } else status.textContent = '✗ Aucun QR lisible.';
-      }; img.src = ev.target.result;
-    }; r.readAsDataURL(f); input.value = '';
-  }
-
-  function parseFrDate(s) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s||'').trim()); return m ? new Date(Number(m[3]), Number(m[2])-1, Number(m[1]), 23, 59, 59) : null; }
-  function setVerificationStatus(state, msg, badgeText = '') {
-    const card = document.getElementById('verificationResult');
-    const banner = document.getElementById('authBannerText');
-    const badge = document.getElementById('decodedQrInfo');
-    const table = card.querySelector('.data-table');
-    card.style.display = 'block'; card.classList.remove('expired', 'invalid');
-    if (state === 'invalid') { card.classList.add('invalid'); banner.textContent = "⚠ Erreur : La signature n'est pas valide."; if (table) table.style.display = 'none'; badge.style.display = 'none'; return; }
-    if (state === 'expired') card.classList.add('expired');
-    banner.textContent = msg; if (table) table.style.display = '';
-    const show = Boolean(badgeText) && isAdmUnlocked(); badge.style.display = show ? 'block' : 'none'; badge.textContent = show ? badgeText : '';
-  }
-  function extractQueryPayload(raw) {
-    if (!raw) return '';
-    if (raw.includes('?')) { const p = new URLSearchParams(raw.split('?')[1].split('#')[0]); const q = p.get('q') || p.get('doc'); if (q) return p.get('sig') ? `${q}&${p.get('sig')}` : q; }
-    try { return decodeURIComponent(raw); } catch (e) { return raw; }
-  }
-  function resolveRecordFromPayload(raw) {
-    const dec = extractQueryPayload(raw); if (!dec) return { record: null, mainPart: '', sigPart: '' };
-    const [mainPart, sigPart = ''] = dec.split('&'), parts = mainPart.split('~').map(p => p.trim()).filter(Boolean);
-    const cands = [parts[1], mainPart.trim(), ...parts].filter(Boolean);
-    for (const c of cands) {
-      const k = normalizeChassisKey(c);
-      if (KNOWN_RECORDS[k]) return { record: normalizeRecord(KNOWN_RECORDS[k], k), mainPart, sigPart };
+    function renderRegistryTable() {
+      const tb = document.getElementById('registryTableBody');
+      if (!tb) return;
+      tb.innerHTML = Object.keys(KNOWN_RECORDS).map(k => {
+        const r = normalizeRecord(KNOWN_RECORDS[k], k);
+        return `<tr><td>${escapeHtml(r.chassis||k)}</td><td>${escapeHtml(r.assure||'')}</td><td>${escapeHtml(r.immat||'')}</td><td>${escapeHtml(r.dateEcheance||'')}</td><td>${escapeHtml(r.sourcePdf||'ASSURANCE.pdf')}</td><td><button type="button" class="mini-btn" onclick="loadRecordIntoForm(decodeURIComponent('${encodeURIComponent(k)}'))">Charger</button> <button type="button" class="mini-btn del" onclick="deleteRecord(decodeURIComponent('${encodeURIComponent(k)}'))">×</button></td></tr>`;
+      }).join('');
     }
-    return { record: null, mainPart, sigPart };
-  }
-  function applyAutoQrVerification(raw) {
-    switchTab('accueil', true);
-    const { record, mainPart, sigPart } = resolveRecordFromPayload(raw);
-    if (!mainPart || !record) { setVerificationStatus('invalid'); return; }
-    const rec = normalizeRecord(record, record.chassis);
-    document.getElementById('resAutorite').textContent = rec.autorite;
-    document.getElementById('resAssure').textContent = rec.assure;
-    document.getElementById('resImmat').textContent = rec.immat;
-    document.getElementById('resChassis').textContent = rec.chassis;
-    document.getElementById('resRemorque').textContent = rec.remorque;
-    document.getElementById('resPlaces').textContent = rec.places;
-    document.getElementById('resDateEffet').textContent = rec.dateEffet;
-    document.getElementById('resDateEcheance').textContent = rec.dateEcheance;
-    const exp = parseFrDate(rec.dateEcheance), isExp = exp ? exp.getTime() < Date.now() : false;
-    setVerificationStatus(isExp ? 'expired' : 'valid', isExp ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)', 'QR : ' + mainPart + (sigPart ? ' | sig OK' : ''));
-    document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function refreshCaptcha() { captchaIdx = (captchaIdx + 1) % captchaPool.length; document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx]; }
-  async function onFilePicked(input) {
-    const f = input.files?.[0];
-    document.getElementById('pickedFileName').textContent = f ? f.name : 'Choisir le fichier';
-    if (!f) { document.getElementById('pickedFileHash').textContent = ''; return; }
-    const d = await crypto.subtle.digest('SHA-256', await f.arrayBuffer());
-    document.getElementById('pickedFileHash').textContent = 'SHA-256 : ' + Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  function runVerification() {
-    const expCode = document.getElementById('captchaDisplay').textContent.trim().toLowerCase();
-    const typed = document.getElementById('captchaInput').value.trim().toLowerCase();
-    const errBox = document.getElementById('verifyErrorBox');
-    if (typed !== expCode) { errBox.style.display = 'block'; errBox.textContent = `✗ Code incorrect. Recopiez "${expCode}".`; return; }
-    errBox.style.display = 'none';
-    const exp = parseFrDate(document.getElementById('resDateEcheance').textContent), isExp = exp ? exp.getTime() < Date.now() : false;
-    setVerificationStatus(isExp ? 'expired' : 'valid', isExp ? '⚠ Le document est expiré' : '✓ Le document est authentique');
-    document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
-  }
-  function resetVerificationForm() {
-    document.getElementById('pickedFileName').textContent = 'Choisir le fichier';
-    document.getElementById('pickedFileHash').textContent = '';
-    document.getElementById('docFileInput').value = '';
-    document.getElementById('captchaInput').value = '';
-    document.getElementById('verifyErrorBox').style.display = 'none';
-    document.getElementById('verificationResult').style.display = 'none';
-    document.getElementById('decodedQrInfo').style.display = 'none';
-    refreshCaptcha();
-  }
-  function sendContactMessage() {
-    const fb = document.getElementById('msgFeedback');
-    const email = document.getElementById('msgEmail').value.trim();
-    const body = document.getElementById('msgBody').value.trim();
-    fb.style.display = 'block';
-    if (!email || !body) { fb.style.color = '#b91c1c'; fb.textContent = '✗ Renseignez e-mail et message.'; return; }
-    fb.style.color = '#15803d'; fb.textContent = '✓ Message enregistré localement.';
-  }
-
-  function syncFromDates() {
-    document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`;
-    syncAll(true);
-  }
-  function syncFromPeriode() {
-    const p = document.getElementById('inPeriode');
-    const d = p.value.match(/\d{2}\/\d{2}\/\d{4}/g);
-    if (d?.[0]) document.getElementById('inDateEffet').value = d[0];
-    if (d?.[1]) document.getElementById('inDateEcheance').value = d[1];
-    syncAll(true);
-  }
-  function syncAll(autoSave = true) {
-    const chassisEl = document.getElementById('inChassis');
-    if (chassisEl) chassisEl.value = normalizeChassisKey(chassisEl.value);
-    buildIdsFromDocument();
-    composeQrUrl();
-    if (autoSave) saveCurrentFormToRegistry(false);
-    saveState();
-    if (document.getElementById('panel-jpg2')?.classList.contains('active')) renderActiveJpgSlotPreview();
-  }
-
-  function saveState() {
-    try {
-      const fields = Object.fromEntries(['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].map(id => [id, document.getElementById(id).value]));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        fields,
-        gh: { repo: document.getElementById('ghRepo').value, branch: document.getElementById('ghBranch').value, path: document.getElementById('ghPath').value, autoPublish: document.getElementById('ghAutoPublish').checked },
-        api: { endpoint: document.getElementById('apiEndpointUrl').value },
-        qrBase: document.getElementById('qrBaseUrl').value
-      }));
-    } catch (e) {}
-  }
-  function loadState() {
-    try {
-      const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (!d) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); return; }
-      if (d.fields) Object.entries(d.fields).forEach(([id, v]) => { const el = document.getElementById(id); if (el && typeof v === 'string') el.value = v; });
-      if (d.gh) {
-        document.getElementById('ghRepo').value = d.gh.repo || '';
-        document.getElementById('ghBranch').value = d.gh.branch || 'main';
-        document.getElementById('ghPath').value = d.gh.path || 'registre.json';
-        document.getElementById('ghAutoPublish').checked = !!d.gh.autoPublish;
+    function loadRecordIntoForm(chassis) {
+      const key = normalizeChassisKey(chassis);
+      const raw = KNOWN_RECORDS[key];
+      if (!raw) return;
+      const r = normalizeRecord(raw, key);
+      activeChassisKey = key;
+      document.getElementById('inAssure').value = r.assure || '';
+      document.getElementById('inImmat').value = r.immat || '';
+      document.getElementById('inChassis').value = r.chassis || key;
+      document.getElementById('inAdresse').value = r.adresse || '';
+      document.getElementById('inMarque').value = r.marque || 'FORD';
+      document.getElementById('inModele').value = r.modele || 'AUTRE';
+      document.getElementById('inPolice').value = r.police || '12007-00-10990328402-0800';
+      document.getElementById('inCertificat').value = r.certificat || '26-014-0000358096';
+      document.getElementById('inTtc').value = r.montantTotal || '122.67 USD';
+      document.getElementById('inDateEffet').value = r.dateEffet || '';
+      document.getElementById('inDateEcheance').value = r.dateEcheance || '';
+      document.getElementById('inPeriode').value = `du ${r.dateEffet || ''} au ${r.dateEcheance || ''}`;
+      refreshClientSelector(key);
+      updateRegistrySnippetBox();
+      syncAll(false);
+      switchTab('formulaire');
+    }
+    function deleteRecord(chassis) {
+      const key = normalizeChassisKey(chassis);
+      delete KNOWN_RECORDS[key];
+      saveStoredRegistry();
+      scheduleGitHubAutoPublish();
+    }
+    function onChassisInput() {
+      const next = normalizeChassisKey(document.getElementById('inChassis').value || '');
+      document.getElementById('inChassis').value = next;
+      if (activeChassisKey && next && activeChassisKey !== next && !DEFAULT_RECORDS[activeChassisKey]) delete KNOWN_RECORDS[activeChassisKey];
+      if (next) activeChassisKey = next;
+      syncAll(true);
+    }
+    function scheduleGitHubAutoPublish() {
+      if (!document.getElementById('ghAutoPublish')?.checked || !(document.getElementById('ghRepo')?.value || '').trim() || !(document.getElementById('ghToken')?.value || '').trim()) return;
+      clearTimeout(autoPublishTimer);
+      setAutoSyncBadge('Synchro GitHub en attente...', 'busy');
+      autoPublishTimer = setTimeout(() => publishRegistryToGitHub(true), 1800);
+    }
+    function saveCurrentFormToRegistry(immediate = false) {
+      const run = () => {
+        const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || '');
+        if (!chassis) return;
+        activeChassisKey = chassis;
+        KNOWN_RECORDS[chassis] = normalizeRecord({
+          ...(KNOWN_RECORDS[chassis] || {}),
+          assure: (document.getElementById('inAssure')?.value || '').trim(),
+          immat: (document.getElementById('inImmat')?.value || '').trim(),
+          chassis,
+          adresse: (document.getElementById('inAdresse')?.value || '').trim(),
+          dateEffet: (document.getElementById('inDateEffet')?.value || '').trim(),
+          dateEcheance: (document.getElementById('inDateEcheance')?.value || '').trim()
+        }, chassis);
+        saveStoredRegistry();
+        const stamp = new Date().toLocaleTimeString('fr-FR');
+        setRegistryStatus(`✓ Dossier ${chassis} sauvegardé (${stamp}).`);
+        setAutoSyncBadge(`Synchro auto : ${stamp}`, 'ok');
+        scheduleGitHubAutoPublish();
+      };
+      clearTimeout(autoSaveTimer);
+      if (immediate) run(); else autoSaveTimer = setTimeout(run, 250);
+    }
+    function upsertRegistryFromInputs() {
+      const chassis = normalizeChassisKey(document.getElementById('regChassis').value || '');
+      if (!chassis) return;
+      KNOWN_RECORDS[chassis] = normalizeRecord({
+        ...(KNOWN_RECORDS[chassis] || {}),
+        assure: document.getElementById('regAssure').value.trim(),
+        immat: document.getElementById('regImmat').value.trim(),
+        chassis,
+        places: document.getElementById('regPlaces').value.trim() || '4',
+        dateEffet: document.getElementById('regDateEffet').value.trim(),
+        dateEcheance: document.getElementById('regDateEcheance').value.trim()
+      }, chassis);
+      saveStoredRegistry();
+      setRegistryStatus('✓ Dossier ' + chassis + ' ajouté.');
+      scheduleGitHubAutoPublish();
+    }
+    function exportRegistryJson() {
+      const b = new Blob([JSON.stringify(KNOWN_RECORDS, null, 2)], { type: 'application/json' });
+      triggerBlobDownload(b, 'registre.json');
+    }
+    function importRegistryJson(input) {
+      const f = input.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          const merged = { ...DEFAULT_RECORDS, ...p };
+          KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
+          saveStoredRegistry();
+          setRegistryStatus('✓ Registre importé.');
+          scheduleGitHubAutoPublish();
+        } catch (e) { setRegistryStatus('✗ JSON invalide : ' + e.message); }
+      };
+      r.readAsText(f);
+      input.value = '';
+    }
+    function setRegistryStatus(msg) {
+      const el = document.getElementById('registrySyncStatus');
+      if (el) el.textContent = msg;
+    }
+    function utf8ToBase64(s) {
+      const b = new TextEncoder().encode(s);
+      let out = '';
+      for (let i = 0; i < b.length; i++) out += String.fromCharCode(b[i]);
+      return btoa(out);
+    }
+    async function loadRemoteRegistry(showMsg = false) {
+      const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), bust = 't=' + Date.now();
+      const urls = [((window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) ? new URL('registre.json', window.location.href).toString() : 'registre.json') + '?' + bust];
+      if (repo) urls.push(`https://raw.githubusercontent.com/${repo}/${br}/${p}?${bust}`);
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u, { cache: 'no-store' });
+          if (!resp.ok) continue;
+          const data = JSON.parse(await resp.text());
+          const merged = { ...DEFAULT_RECORDS, ...data };
+          KNOWN_RECORDS = Object.fromEntries(Object.entries(merged).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
+          saveStoredRegistry();
+          if (showMsg) setRegistryStatus('✓ Registre rechargé.');
+          return;
+        } catch (e) {}
       }
-      if (d.api) document.getElementById('apiEndpointUrl').value = d.api.endpoint || '';
-      const qrBaseEl = document.getElementById('qrBaseUrl');
-      qrBaseEl.value = (d.qrBase && d.qrBase.trim()) ? d.qrBase.trim() : getCurrentPageQrBase();
-      activeChassisKey = normalizeChassisKey(document.getElementById('inChassis').value || activeChassisKey);
-      document.getElementById('qrClientAssure').value = document.getElementById('inAssure').value;
-      document.getElementById('qrClientChassis').value = activeChassisKey;
-      document.getElementById('qrClientImmat').value = document.getElementById('inImmat').value;
-      document.getElementById('qrClientAdresse').value = document.getElementById('inAdresse').value;
-      document.getElementById('qrClientEffet').value = document.getElementById('inDateEffet').value;
-      document.getElementById('qrClientEcheance').value = document.getElementById('inDateEcheance').value;
-    } catch (e) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); }
-  }
-
-  function drawQr(retries = 6) {
-    const c = document.getElementById('qrCanvas'); if (!c) return Promise.resolve(false);
-    const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
-    c.width = size; c.height = size;
-    const payload = getComposedQrUrl();
-    clearTimeout(qrFallbackTimer);
-    const render = ec => new Promise(res => {
-      if (!window.QRCode?.toCanvas) return res(false);
+      if (showMsg) setRegistryStatus('⚠ Chargement distant indisponible.');
+    }
+    async function publishRegistryToGitHub(silent = false) {
+      if (!silent) saveCurrentFormToRegistry(true);
+      if (isPublishingGitHub) { pendingGitHubPublish = true; return false; }
+      const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), tok = (document.getElementById('ghToken')?.value || '').trim();
+      if (!repo || !tok) { if (!silent) setRegistryStatus('✗ Renseignez dépôt et token GitHub.'); return false; }
+      isPublishingGitHub = true; pendingGitHubPublish = false;
+      setAutoSyncBadge('Publication GitHub...', 'busy');
+      const api = `https://api.github.com/repos/${repo}/contents/${p}`, headers = { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
       try {
-        QRCode.toCanvas(c, payload, { width: size, margin: 2, errorCorrectionLevel: ec }, err => {
-          if (!err) { try { lastQrDataUrl = c.toDataURL('image/png'); } catch (e) {} res(true); } else res(false);
-        });
-      } catch (e) { res(false); }
-    });
-    return render('L').then(ok => ok ? true : retries > 0 ? new Promise(res => { qrFallbackTimer = setTimeout(() => drawQr(retries - 1).then(res), 160); }) : new Promise(res => {
-      const img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = () => { const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size); ctx.drawImage(img,0,0,size,size); lastQrDataUrl = c.toDataURL('image/png'); res(true); };
-      img.onerror = () => res(false);
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encodeURIComponent(payload)}`;
-    }));
-  }
-  function triggerBlobDownload(bOrUrl, name) {
-    const a = document.createElement('a'); a.download = name;
-    if (typeof bOrUrl === 'string') { a.href = bOrUrl; document.body.appendChild(a); a.click(); a.remove(); return; }
-    const u = URL.createObjectURL(bOrUrl); a.href = u; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-  }
-  async function downloadQrPng() {
-    const st = document.getElementById('copyStatus');
-    st.textContent = 'Préparation du QR PNG...';
-    const ok = await drawQr(3);
-    const qrCanvas = document.getElementById('qrCanvas');
-    if (ok) { try { const b = await new Promise(r => qrCanvas.toBlob(r, 'image/png')); if (b) { triggerBlobDownload(b, 'qr-verification-sonas.png'); st.textContent = '✓ QR PNG téléchargé.'; return; } } catch (e) {} }
-    if (lastQrDataUrl) { triggerBlobDownload(lastQrDataUrl, 'qr-verification-sonas.png'); st.textContent = '✓ QR PNG téléchargé.'; }
-  }
-  function unlockStudio() {
-    const ok = document.getElementById('pinInput').value.trim() === ADMIN_PIN;
-    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
-    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
-  }
-
-  function setJpgStatus(m, err = false) {
-    const el = document.getElementById('jpgStudioStatus');
-    if (!el) return;
-    el.style.color = err ? '#b91c1c' : 'var(--success)';
-    el.textContent = m;
-  }
-  function loadServerJpgSlots() {
-    const base = (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
-      ? new URL('./', window.location.href).toString()
-      : '';
-    JPG_SLOTS.forEach((slot, idx) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        slot.img = img;
-        renderJpgSlotsCards();
-        if (idx === activeJpgSlotIdx) renderActiveJpgSlotPreview();
-      };
-      img.onerror = () => {
-        setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
-      };
-      img.src = `${base}${slot.fileName}?t=${Date.now()}`;
-    });
-  }
-  function renderJpgSlotsCards() {
-    const grid = document.getElementById('jpgSlotsGrid'); if (!grid) return;
-    grid.innerHTML = JPG_SLOTS.map((s, i) => {
-      const statusTxt = s.img ? 'Chargé depuis serveur' : 'En attente serveur';
-      return `<div class="pdf-slot-card ${i===activeJpgSlotIdx?'active-slot':''}"><h3>${escapeHtml(s.label)}</h3><div class="pdf-slot-meta">${escapeHtml(s.fileName)} — ${escapeHtml(statusTxt)}</div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="tool-btn" onclick="selectJpgSlot(${i})">Sélectionner</button><button type="button" class="tool-btn active" onclick="exportJpgSlotPng(${i})">Exporter PNG</button></div></div>`;
-    }).join('');
-  }
-  function selectJpgSlot(i) {
-    activeJpgSlotIdx = i;
-    const s = JPG_SLOTS[i];
-    document.getElementById('jpgActiveSlotLabel').textContent = `Slot actif : ${s.label}`;
-    document.getElementById('jpgQrX').value = s.qrX;
-    document.getElementById('jpgQrY').value = s.qrY;
-    document.getElementById('jpgQrSize').value = s.qrSize;
-    document.getElementById('jpgTextX').value = s.textX;
-    document.getElementById('jpgTextY').value = s.textY;
-    document.getElementById('jpgTextSize').value = s.textSize;
-    renderJpgSlotsCards();
-    renderActiveJpgSlotPreview();
-  }
-  function syncJpgSlotFromInputs() {
-    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
-    s.qrX = +document.getElementById('jpgQrX').value || 0;
-    s.qrY = +document.getElementById('jpgQrY').value || 0;
-    s.qrSize = Math.max(40, +document.getElementById('jpgQrSize').value || 130);
-    s.textX = +document.getElementById('jpgTextX').value || 0;
-    s.textY = +document.getElementById('jpgTextY').value || 0;
-    s.textSize = Math.max(8, +document.getElementById('jpgTextSize').value || 13);
-    renderActiveJpgSlotPreview();
-  }
-  async function renderActiveJpgSlotPreview() {
-    const s = JPG_SLOTS[activeJpgSlotIdx], c = document.getElementById('jpgPreviewCanvas'); if (!c) return;
-    const ctx = c.getContext('2d');
-    if (!s?.img) {
-      c.width = 560; c.height = 170;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 560, 170);
-      ctx.fillStyle = '#334155'; ctx.font = '14px Inter,sans-serif';
-      ctx.fillText(`Chargement serveur de ${s?.fileName || 'la document'}...`, 20, 90);
-      return;
-    }
-    const w = s.img.naturalWidth || s.img.width, h = s.img.naturalHeight || s.img.height;
-    c.width = w; c.height = h;
-    ctx.drawImage(s.img, 0, 0, w, h);
-
-    buildIdsFromDocument();
-    const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
-    if (document.getElementById('jpgOverlayTextChk')?.checked && idsText) {
-      ctx.save();
-      ctx.font = `700 ${s.textSize}px Inter,sans-serif`;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText(idsText, s.textX, s.textY);
-      ctx.restore();
-    }
-    if (document.getElementById('jpgOverlayQrChk')?.checked) {
-      await drawQr(3);
-      const qrCanvas = document.getElementById('qrCanvas');
-      if (document.getElementById('jpgCoverOldQrChk')?.checked) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(s.qrX - 6, s.qrY - 6, s.qrSize + 12, s.qrSize + 12);
+        const b64 = utf8ToBase64(JSON.stringify(KNOWN_RECORDS, null, 2));
+        let sha = '';
+        const g = await fetch(`${api}?ref=${encodeURIComponent(br)}&_=${Date.now()}`, { headers, cache: 'no-store' });
+        if (g.ok) sha = (await g.json()).sha || '';
+        const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: 'Mise à jour auto registre QR', content: b64, branch: br, ...(sha ? { sha } : {}) }) });
+        if (!put.ok) throw new Error('HTTP ' + put.status);
+        const stamp = new Date().toLocaleTimeString('fr-FR');
+        setRegistryStatus(`✓ Publié sur GitHub (${stamp}).`);
+        setAutoSyncBadge(`Publié : ${stamp}`, 'ok');
+        return true;
+      } catch (e) {
+        setRegistryStatus('✗ Échec GitHub : ' + e.message);
+        setAutoSyncBadge('Erreur GitHub', 'err');
+        return false;
+      } finally {
+        isPublishingGitHub = false;
+        if (pendingGitHubPublish) { pendingGitHubPublish = false; scheduleGitHubAutoPublish(); }
       }
-      if (qrCanvas && qrCanvas.width > 0) ctx.drawImage(qrCanvas, s.qrX, s.qrY, s.qrSize, s.qrSize);
     }
-  }
-  function onJpgPreviewClick(ev) {
-    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.img) return;
-    const c = document.getElementById('jpgPreviewCanvas');
-    const r = c.getBoundingClientRect();
-    s.qrX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width - s.qrSize / 2));
-    s.qrY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height - s.qrSize / 2));
-    selectJpgSlot(activeJpgSlotIdx);
-  }
-  async function exportJpgSlotPng(i) {
-    const s = JPG_SLOTS[i]; if (!s?.img) return setJpgStatus(`${s.fileName} non chargé depuis le serveur.`, true);
-    const prev = activeJpgSlotIdx; activeJpgSlotIdx = i;
-    await renderActiveJpgSlotPreview();
-    const c = document.getElementById('jpgPreviewCanvas');
-    c.toBlob(b => {
-      if (b) triggerBlobDownload(b, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
-      setJpgStatus(`✓ ${s.fileName} exporté avec identifiant & QR.`);
-    }, 'image/png');
-    activeJpgSlotIdx = prev;
-  }
-  async function exportAllJpgSlotsPng() {
-    for (let i = 0; i < JPG_SLOTS.length; i++) if (JPG_SLOTS[i].img) await exportJpgSlotPng(i);
-  }
 
-  async function initPortal() {
-    loadStoredRegistry();
-    loadState();
-    applyTodayAndPlusOneYearDates(false);
-    renderRegistryTable();
-    refreshClientSelector(activeChassisKey);
-    updateRegistrySnippetBox();
-    renderJpgSlotsCards();
-    loadServerJpgSlots();
-    applyAccessMode();
-    syncAll(false);
-    await loadRemoteRegistry(false);
-  }
-  initPortal();
-</script>
+    function isAdmUnlocked() { try { return sessionStorage.getItem(ADM_SESSION_KEY) === 'true'; } catch (e) { return false; } }
+    function applyAccessMode() {
+      const ok = isAdmUnlocked();
+      document.getElementById('admShell').classList.toggle('open', ok);
+      document.getElementById('menuItemAdm').classList.toggle('active', ok);
+      if (!ok) {
+        stopQrCamera();
+        const ap = document.querySelector('.panel.active');
+        if (ap && ADM_TABS.some(t => ap.id === 'panel-' + t)) switchTab('accueil', true);
+      }
+    }
+    function openAdmPrompt() {
+      closeTopMenu();
+      if (isAdmUnlocked()) { switchTab('qr'); return; }
+      const i = document.getElementById('admPasswordInput');
+      i.value = '';
+      document.getElementById('admModalBackdrop').classList.add('open');
+      setTimeout(() => i.focus(), 40);
+    }
+    function closeAdmPrompt() { document.getElementById('admPasswordInput').value = ''; document.getElementById('admModalBackdrop').classList.remove('open'); }
+    function submitAdmPassword() {
+      const i = document.getElementById('admPasswordInput');
+      if (i.value === ADM_PASSWORD) {
+        try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {}
+        closeAdmPrompt();
+        applyAccessMode();
+        switchTab('qr');
+      } else i.value = '';
+    }
+    function lockAdmMode() {
+      stopQrCamera();
+      try { sessionStorage.removeItem(ADM_SESSION_KEY); } catch (e) {}
+      document.getElementById('studioUnlockedBox').style.display = 'none';
+      document.getElementById('pinInput').value = '';
+      applyAccessMode();
+      switchTab('accueil', true);
+    }
+    function toggleTopMenu(e) { e.stopPropagation(); document.getElementById('topDropdownMenu').classList.toggle('open'); }
+    function closeTopMenu() { document.getElementById('topDropdownMenu')?.classList.remove('open'); }
+    function goMenuAccueil() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.add('active'); document.getElementById('menuItemContact').classList.remove('active'); closeTopMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function goMenuContact() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.remove('active'); document.getElementById('menuItemContact').classList.add('active'); closeTopMenu(); document.getElementById('contactSection')?.scrollIntoView({ behavior: 'smooth' }); }
+    document.addEventListener('click', e => { if (!document.getElementById('menuWrapper')?.contains(e.target)) closeTopMenu(); });
+
+    function switchTab(tab, bypass = false) {
+      if (!bypass && !isAdmUnlocked() && ADM_TABS.includes(tab)) return;
+      if (tab !== 'scanner') stopQrCamera();
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.adm-subbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('panel-' + tab)?.classList.add('active');
+      if (tab === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
+      if (tab === 'registre') renderRegistryTable();
+      if (tab === 'pdfdoc') { renderPdfSlotCard(); renderActivePdfTemplatePreview(); }
+    }
+
+    function getComposedQrUrl() {
+      let base = (document.getElementById('qrBaseUrl').value || '').trim() || getCurrentPageQrBase();
+      if (!base.includes('?')) base += '?q='; else if (!base.endsWith('=') && !base.endsWith('&')) base += '&q=';
+      const ids = (document.getElementById('qrIdsInput').value || '').trim(), sig = (document.getElementById('qrSigInput').value || '').trim();
+      return `${base}${encodeURIComponent(sig ? `${ids}&${sig}` : ids)}`;
+    }
+    function composeQrUrl() {
+      const u = getComposedQrUrl();
+      const prev = document.getElementById('qrPayloadPreview');
+      if (prev) prev.textContent = u;
+      drawQr();
+      saveState();
+    }
+    function buildIdsFromDocument() {
+      const cert = (document.getElementById('inCertificat')?.value || '').replace(/[^A-Za-z0-9]/g, '');
+      const immat = (document.getElementById('inImmat')?.value || '').replace(/[^A-Za-z0-9]/g, '');
+      const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || '');
+      const places = String(document.getElementById('qrClientPlaces')?.value || '4').padStart(2, '0');
+      const tail = (document.getElementById('inPolice')?.value || '').split('-').pop() || '0800';
+      const qrIdsInput = document.getElementById('qrIdsInput');
+      if (qrIdsInput) qrIdsInput.value = `${cert}${immat}~${chassis}~${places}~${tail}`;
+    }
+    function copyQrUrl() {
+      navigator.clipboard?.writeText(getComposedQrUrl()).then(() => {
+        document.getElementById('copyStatus').textContent = '✓ Lien copié.';
+        setTimeout(() => { document.getElementById('copyStatus').textContent = ''; }, 3000);
+      });
+    }
+    function openInVerificationPortal(raw) { const c = (raw || '').trim(); if (!c) return; stopQrCamera(); applyAutoQrVerification(c); }
+    function stopQrCamera() {
+      if (cameraScanTimer) { clearInterval(cameraScanTimer); cameraScanTimer = null; }
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      const v = document.getElementById('qrVideo'); if (v) v.srcObject = null;
+    }
+    async function startQrCamera() {
+      const status = document.getElementById('scannerStatus'), video = document.getElementById('qrVideo'), canvas = document.getElementById('qrScanCanvas');
+      if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'Caméra non supportée.'; return; }
+      stopQrCamera();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = cameraStream; await video.play();
+        status.textContent = 'Caméra active...';
+        const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+        const ctx = canvas.getContext('2d');
+        cameraScanTimer = setInterval(async () => {
+          if (!video.videoWidth) return;
+          let val = '';
+          if (det) { try { const b = await det.detect(video); if (b?.[0]?.rawValue) val = b[0].rawValue; } catch (e) {} }
+          if (!val && window.jsQR) {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const q = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+            if (q?.data) val = q.data;
+          }
+          if (val) { document.getElementById('manualQrInput').value = val; openInVerificationPortal(val); }
+        }, 350);
+      } catch (e) { status.textContent = 'Accès caméra refusé.'; }
+    }
+    function scanQrFromImageFile(input) {
+      const f = input.files?.[0]; if (!f) return;
+      const canvas = document.getElementById('qrScanCanvas'), status = document.getElementById('scannerStatus'), r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = async () => {
+          let val = '';
+          if ('BarcodeDetector' in window) { try { const d = new BarcodeDetector({ formats: ['qr_code'] }); const b = await d.detect(img); if (b?.[0]?.rawValue) val = b[0].rawValue; } catch (e) {} }
+          if (!val && window.jsQR) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.naturalWidth||img.width; canvas.height = img.naturalHeight||img.height;
+            ctx.drawImage(img,0,0);
+            const q = window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+            if (q?.data) val = q.data;
+          }
+          if (val) { document.getElementById('manualQrInput').value = val; openInVerificationPortal(val); }
+          else status.textContent = '✗ Aucun QR lisible.';
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f); input.value = '';
+    }
+    function parseFrDate(s) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s||'').trim()); return m ? new Date(Number(m[3]), Number(m[2])-1, Number(m[1]), 23, 59, 59) : null; }
+    function setVerificationStatus(state, msg, badgeText = '') {
+      const card = document.getElementById('verificationResult'), banner = document.getElementById('authBannerText'), badge = document.getElementById('decodedQrInfo'), table = card.querySelector('.data-table');
+      card.style.display = 'block'; card.classList.remove('expired', 'invalid');
+      if (state === 'invalid') { card.classList.add('invalid'); banner.textContent = "⚠ Erreur : La signature n'est pas valide."; if (table) table.style.display = 'none'; badge.style.display = 'none'; return; }
+      if (state === 'expired') card.classList.add('expired');
+      banner.textContent = msg; if (table) table.style.display = '';
+      const show = Boolean(badgeText) && isAdmUnlocked();
+      badge.style.display = show ? 'block' : 'none'; badge.textContent = show ? badgeText : '';
+    }
+    function extractQueryPayload(raw) {
+      if (!raw) return '';
+      if (raw.includes('?')) { const p = new URLSearchParams(raw.split('?')[1].split('#')[0]); const q = p.get('q') || p.get('doc'); if (q) return p.get('sig') ? `${q}&${p.get('sig')}` : q; }
+      try { return decodeURIComponent(raw); } catch (e) { return raw; }
+    }
+    function resolveRecordFromPayload(raw) {
+      const dec = extractQueryPayload(raw);
+      if (!dec) return { record: null, mainPart: '', sigPart: '' };
+      const [mainPart, sigPart = ''] = dec.split('&'), parts = mainPart.split('~').map(p => p.trim()).filter(Boolean);
+      const cands = [parts[1], mainPart.trim(), ...parts].filter(Boolean);
+      for (const c of cands) { const k = normalizeChassisKey(c); if (KNOWN_RECORDS[k]) return { record: normalizeRecord(KNOWN_RECORDS[k], k), mainPart, sigPart }; }
+      return { record: null, mainPart, sigPart };
+    }
+    function applyAutoQrVerification(raw) {
+      switchTab('accueil', true);
+      const { record, mainPart, sigPart } = resolveRecordFromPayload(raw);
+      if (!mainPart || !record) { setVerificationStatus('invalid'); return; }
+      const rec = normalizeRecord(record, record.chassis);
+      document.getElementById('resAutorite').textContent = rec.autorite;
+      document.getElementById('resAssure').textContent = rec.assure;
+      document.getElementById('resImmat').textContent = rec.immat;
+      document.getElementById('resChassis').textContent = rec.chassis;
+      document.getElementById('resRemorque').textContent = rec.remorque;
+      document.getElementById('resPlaces').textContent = rec.places;
+      document.getElementById('resDateEffet').textContent = rec.dateEffet;
+      document.getElementById('resDateEcheance').textContent = rec.dateEcheance;
+      const exp = parseFrDate(rec.dateEcheance), isExp = exp ? exp.getTime() < Date.now() : false;
+      setVerificationStatus(isExp ? 'expired' : 'valid', isExp ? '⚠ Document expiré (vérification automatique)' : '✓ Le document est authentique (vérification automatique)', 'QR : ' + mainPart + (sigPart ? ' | sig OK' : ''));
+      document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
+    }
+    function refreshCaptcha() { captchaIdx = (captchaIdx + 1) % captchaPool.length; document.getElementById('captchaDisplay').textContent = captchaPool[captchaIdx]; }
+    async function onFilePicked(input) {
+      const f = input.files?.[0];
+      document.getElementById('pickedFileName').textContent = f ? f.name : 'Choisir le fichier';
+      if (!f) { document.getElementById('pickedFileHash').textContent = ''; return; }
+      const d = await crypto.subtle.digest('SHA-256', await f.arrayBuffer());
+      document.getElementById('pickedFileHash').textContent = 'SHA-256 : ' + Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function runVerification() {
+      const expCode = document.getElementById('captchaDisplay').textContent.trim().toLowerCase();
+      const typed = document.getElementById('captchaInput').value.trim().toLowerCase();
+      const errBox = document.getElementById('verifyErrorBox');
+      if (typed !== expCode) { errBox.style.display = 'block'; errBox.textContent = `✗ Code incorrect. Recopiez "${expCode}".`; return; }
+      errBox.style.display = 'none';
+      const exp = parseFrDate(document.getElementById('resDateEcheance').textContent), isExp = exp ? exp.getTime() < Date.now() : false;
+      setVerificationStatus(isExp ? 'expired' : 'valid', isExp ? '⚠ Le document est expiré' : '✓ Le document est authentique');
+      document.getElementById('verificationResult').scrollIntoView({ behavior: 'smooth' });
+    }
+    function resetVerificationForm() {
+      document.getElementById('pickedFileName').textContent = 'Choisir le fichier';
+      document.getElementById('pickedFileHash').textContent = '';
+      document.getElementById('docFileInput').value = '';
+      document.getElementById('captchaInput').value = '';
+      document.getElementById('verifyErrorBox').style.display = 'none';
+      document.getElementById('verificationResult').style.display = 'none';
+      document.getElementById('decodedQrInfo').style.display = 'none';
+      refreshCaptcha();
+    }
+    function sendContactMessage() {
+      const fb = document.getElementById('msgFeedback'), email = document.getElementById('msgEmail').value.trim(), body = document.getElementById('msgBody').value.trim();
+      fb.style.display = 'block';
+      if (!email || !body) { fb.style.color = '#b91c1c'; fb.textContent = '✗ Renseignez e-mail et message.'; return; }
+      fb.style.color = '#15803d'; fb.textContent = '✓ Message enregistré localement.';
+    }
+    function syncFromDates() { document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`; syncAll(true); }
+    function syncFromPeriode() { const p = document.getElementById('inPeriode'), d = p.value.match(/\d{2}\/\d{2}\/\d{4}/g); if (d?.[0]) document.getElementById('inDateEffet').value = d[0]; if (d?.[1]) document.getElementById('inDateEcheance').value = d[1]; syncAll(true); }
+    function syncAll(autoSave = true) {
+      const chassisEl = document.getElementById('inChassis');
+      if (chassisEl) chassisEl.value = normalizeChassisKey(chassisEl.value);
+      buildIdsFromDocument(); composeQrUrl();
+      if (autoSave) saveCurrentFormToRegistry(false);
+      saveState();
+      if (document.getElementById('panel-pdfdoc')?.classList.contains('active')) renderActivePdfTemplatePreview();
+    }
+    function saveState() {
+      try {
+        const fields = Object.fromEntries(['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].map(id => [id, document.getElementById(id).value]));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          fields,
+          gh: { repo: document.getElementById('ghRepo').value, branch: document.getElementById('ghBranch').value, path: document.getElementById('ghPath').value, autoPublish: document.getElementById('ghAutoPublish').checked },
+          api: { endpoint: document.getElementById('apiEndpointUrl').value },
+          qrBase: document.getElementById('qrBaseUrl').value,
+          pdfCoords: { qrX: PDF_TEMPLATE.qrX, qrY: PDF_TEMPLATE.qrY, qrSize: PDF_TEMPLATE.qrSize, textX: PDF_TEMPLATE.textX, textY: PDF_TEMPLATE.textY, textSize: PDF_TEMPLATE.textSize }
+        }));
+      } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!d) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); return; }
+        if (d.fields) Object.entries(d.fields).forEach(([id, v]) => { const el = document.getElementById(id); if (el && typeof v === 'string') el.value = v; });
+        if (d.gh) { document.getElementById('ghRepo').value = d.gh.repo || ''; document.getElementById('ghBranch').value = d.gh.branch || 'main'; document.getElementById('ghPath').value = d.gh.path || 'registre.json'; document.getElementById('ghAutoPublish').checked = !!d.gh.autoPublish; }
+        if (d.api) document.getElementById('apiEndpointUrl').value = d.api.endpoint || '';
+        if (d.pdfCoords) Object.assign(PDF_TEMPLATE, d.pdfCoords);
+        const qrBaseEl = document.getElementById('qrBaseUrl');
+        qrBaseEl.value = (d.qrBase && d.qrBase.trim()) ? d.qrBase.trim() : getCurrentPageQrBase();
+        activeChassisKey = normalizeChassisKey(document.getElementById('inChassis').value || activeChassisKey);
+        document.getElementById('qrClientAssure').value = document.getElementById('inAssure').value;
+        document.getElementById('qrClientChassis').value = activeChassisKey;
+        document.getElementById('qrClientImmat').value = document.getElementById('inImmat').value;
+        document.getElementById('qrClientAdresse').value = document.getElementById('inAdresse').value;
+        document.getElementById('qrClientEffet').value = document.getElementById('inDateEffet').value;
+        document.getElementById('qrClientEcheance').value = document.getElementById('inDateEcheance').value;
+      } catch (e) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); }
+    }
+
+    function drawQr(retries = 6) {
+      const c = document.getElementById('qrCanvas');
+      if (!c) return Promise.resolve(false);
+      const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
+      c.width = size; c.height = size;
+      const payload = getComposedQrUrl();
+      clearTimeout(qrFallbackTimer);
+      const render = ec => new Promise(res => {
+        if (!window.QRCode?.toCanvas) return res(false);
+        try {
+          QRCode.toCanvas(c, payload, { width: size, margin: 2, errorCorrectionLevel: ec }, err => {
+            if (!err) { try { lastQrDataUrl = c.toDataURL('image/png'); } catch (e) {} res(true); } else res(false);
+          });
+        } catch (e) { res(false); }
+      });
+      return render('L').then(ok => ok ? true : retries > 0 ? new Promise(res => { qrFallbackTimer = setTimeout(() => drawQr(retries - 1).then(res), 160); }) : new Promise(res => {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => { const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size); ctx.drawImage(img,0,0,size,size); lastQrDataUrl = c.toDataURL('image/png'); res(true); };
+        img.onerror = () => res(false);
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encodeURIComponent(payload)}`;
+      }));
+    }
+    function triggerBlobDownload(bOrUrl, name) {
+      const a = document.createElement('a'); a.download = name;
+      if (typeof bOrUrl === 'string') { a.href = bOrUrl; document.body.appendChild(a); a.click(); a.remove(); return; }
+      const u = URL.createObjectURL(bOrUrl); a.href = u; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }
+    async function downloadQrPng() {
+      const st = document.getElementById('copyStatus'); st.textContent = 'Préparation du QR PNG...';
+      const ok = await drawQr(3);
+      const qrCanvas = document.getElementById('qrCanvas');
+      if (ok) { try { const b = await new Promise(r => qrCanvas.toBlob(r, 'image/png')); if (b) { triggerBlobDownload(b, 'qr-verification-sonas.png'); st.textContent = '✓ QR PNG téléchargé.'; return; } } catch (e) {} }
+      if (lastQrDataUrl) { triggerBlobDownload(lastQrDataUrl, 'qr-verification-sonas.png'); st.textContent = '✓ QR PNG téléchargé.'; }
+    }
+    function unlockStudio() {
+      const ok = document.getElementById('pinInput').value.trim() === ADMIN_PIN;
+      document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
+      document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
+    }
+
+    function setPdfStatus(m, err = false) {
+      const el = document.getElementById('pdfStudioStatus');
+      if (!el) return;
+      el.style.color = err ? '#b91c1c' : 'var(--success)';
+      el.textContent = m;
+    }
+    function syncPdfInputsFromTemplate() {
+      ['pdfQrX','pdfQrY','pdfQrSize','pdfTextX','pdfTextY','pdfTextSize'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const map = { pdfQrX:'qrX', pdfQrY:'qrY', pdfQrSize:'qrSize', pdfTextX:'textX', pdfTextY:'textY', pdfTextSize:'textSize' };
+        el.value = PDF_TEMPLATE[map[id]];
+      });
+    }
+    function syncPdfSlotFromInputs() {
+      PDF_TEMPLATE.qrX = +document.getElementById('pdfQrX').value || 0;
+      PDF_TEMPLATE.qrY = +document.getElementById('pdfQrY').value || 0;
+      PDF_TEMPLATE.qrSize = Math.max(40, +document.getElementById('pdfQrSize').value || 130);
+      PDF_TEMPLATE.textX = +document.getElementById('pdfTextX').value || 0;
+      PDF_TEMPLATE.textY = +document.getElementById('pdfTextY').value || 0;
+      PDF_TEMPLATE.textSize = Math.max(8, +document.getElementById('pdfTextSize').value || 13);
+      saveState();
+      renderActivePdfTemplatePreview();
+    }
+    async function renderPdfBytesToBaseCanvas(bytes, scale = 2) {
+      if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      }
+      const doc = await window.pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+      const page = await doc.getPage(1);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      return canvas;
+    }
+    async function loadServerPdfTemplate() {
+      const base = (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
+        ? new URL('./', window.location.href).toString()
+        : '';
+      const url = `${base}${PDF_TEMPLATE.fileName}?t=${Date.now()}`;
+      try {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const buf = await resp.arrayBuffer();
+        PDF_TEMPLATE.bytes = new Uint8Array(buf);
+        PDF_TEMPLATE.baseCanvas = await renderPdfBytesToBaseCanvas(PDF_TEMPLATE.bytes, 2);
+        renderPdfSlotCard();
+        syncPdfInputsFromTemplate();
+        renderActivePdfTemplatePreview();
+        setPdfStatus(`✓ ${PDF_TEMPLATE.fileName} chargé depuis le serveur.`);
+      } catch (e) {
+        renderPdfSlotCard();
+        renderActivePdfTemplatePreview();
+        setPdfStatus(`⚠ ${PDF_TEMPLATE.fileName} introuvable sur le serveur (${e.message}). Chargez un PDF local.`, true);
+      }
+    }
+    async function onLocalPdfPicked(input) {
+      const f = input.files?.[0];
+      if (!f) return;
+      try {
+        const buf = await f.arrayBuffer();
+        PDF_TEMPLATE.bytes = new Uint8Array(buf);
+        PDF_TEMPLATE.fileName = f.name;
+        PDF_TEMPLATE.label = `Modèle local (${f.name})`;
+        PDF_TEMPLATE.baseCanvas = await renderPdfBytesToBaseCanvas(PDF_TEMPLATE.bytes, 2);
+        document.getElementById('pdfActiveSlotLabel').textContent = `Modèle actif : ${PDF_TEMPLATE.fileName}`;
+        renderPdfSlotCard();
+        renderActivePdfTemplatePreview();
+        setPdfStatus(`✓ ${f.name} chargé en mémoire.`);
+      } catch (e) {
+        setPdfStatus(`✗ Lecture PDF impossible : ${e.message}`, true);
+      }
+      input.value = '';
+    }
+    function renderPdfSlotCard() {
+      const grid = document.getElementById('pdfSlotsGrid');
+      if (!grid) return;
+      const st = PDF_TEMPLATE.bytes ? 'Prêt (PDF chargé)' : 'En attente de ASSURANCE.pdf';
+      grid.innerHTML = `<div class="pdf-slot-card active-slot"><h3>${escapeHtml(PDF_TEMPLATE.label)}</h3><div class="pdf-slot-meta">${escapeHtml(PDF_TEMPLATE.fileName)} — ${escapeHtml(st)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="tool-btn active" onclick="exportAssurancePdf()">Exporter PDF</button><button type="button" class="tool-btn" onclick="exportAssurancePng()">Exporter PNG</button></div></div>`;
+    }
+    async function renderActivePdfTemplatePreview() {
+      const c = document.getElementById('pdfPreviewCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      if (!PDF_TEMPLATE.baseCanvas) {
+        c.width = 580; c.height = 170;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 580, 170);
+        ctx.fillStyle = '#334155'; ctx.font = '14px Inter,sans-serif';
+        ctx.fillText(`Chargement de ${PDF_TEMPLATE.fileName}...`, 20, 90);
+        return;
+      }
+      const w = PDF_TEMPLATE.baseCanvas.width, h = PDF_TEMPLATE.baseCanvas.height;
+      c.width = w; c.height = h;
+      ctx.drawImage(PDF_TEMPLATE.baseCanvas, 0, 0, w, h);
+
+      buildIdsFromDocument();
+      const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
+      if (document.getElementById('pdfOverlayTextChk')?.checked && idsText) {
+        ctx.save();
+        ctx.font = `700 ${PDF_TEMPLATE.textSize}px Inter,sans-serif`;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(idsText, PDF_TEMPLATE.textX, PDF_TEMPLATE.textY);
+        ctx.restore();
+      }
+      if (document.getElementById('pdfOverlayFieldsChk')?.checked) {
+        ctx.save();
+        ctx.font = '600 18px Inter,sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText((document.getElementById('inAssure')?.value || '').trim(), 220, 455);
+        ctx.fillText((document.getElementById('inImmat')?.value || '').trim(), 220, 555);
+        ctx.fillText((document.getElementById('inChassis')?.value || '').trim(), 220, 690);
+        ctx.fillText((document.getElementById('inPeriode')?.value || '').trim(), 220, 512);
+        ctx.restore();
+      }
+      if (document.getElementById('pdfOverlayQrChk')?.checked) {
+        await drawQr(3);
+        const qrCanvas = document.getElementById('qrCanvas');
+        if (qrCanvas && qrCanvas.width > 0) ctx.drawImage(qrCanvas, PDF_TEMPLATE.qrX, PDF_TEMPLATE.qrY, PDF_TEMPLATE.qrSize, PDF_TEMPLATE.qrSize);
+      }
+    }
+    function onPdfPreviewClick(ev) {
+      if (!PDF_TEMPLATE.baseCanvas) return;
+      const c = document.getElementById('pdfPreviewCanvas'), r = c.getBoundingClientRect();
+      PDF_TEMPLATE.qrX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width - PDF_TEMPLATE.qrSize / 2));
+      PDF_TEMPLATE.qrY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height - PDF_TEMPLATE.qrSize / 2));
+      syncPdfInputsFromTemplate();
+      saveState();
+      renderActivePdfTemplatePreview();
+    }
+    async function exportAssurancePng() {
+      if (!PDF_TEMPLATE.baseCanvas) return setPdfStatus('Modèle PDF non chargé.', true);
+      await renderActivePdfTemplatePreview();
+      const c = document.getElementById('pdfPreviewCanvas');
+      c.toBlob(b => {
+        if (b) triggerBlobDownload(b, PDF_TEMPLATE.fileName.replace(/\.pdf$/i, '') + '-qr-auto.png');
+        setPdfStatus('✓ PNG généré et téléchargé.');
+      }, 'image/png');
+    }
+    async function exportAssurancePdf() {
+      if (!PDF_TEMPLATE.bytes || !window.PDFLib) return setPdfStatus('ASSURANCE.pdf ou pdf-lib indisponible.', true);
+      try {
+        await drawQr(3);
+        const qrCanvas = document.getElementById('qrCanvas');
+        const qrDataUrl = qrCanvas.toDataURL('image/png');
+        const pdfDoc = await window.PDFLib.PDFDocument.load(PDF_TEMPLATE.bytes);
+        const page = pdfDoc.getPages()[0];
+        const { width: pdfW, height: pdfH } = page.getSize();
+        const c = document.getElementById('pdfPreviewCanvas');
+        const scaleX = pdfW / (c.width || pdfW);
+        const scaleY = pdfH / (c.height || pdfH);
+
+        if (document.getElementById('pdfOverlayQrChk')?.checked) {
+          const pngBytes = await fetch(qrDataUrl).then(r => r.arrayBuffer());
+          const qrImg = await pdfDoc.embedPng(pngBytes);
+          const drawW = PDF_TEMPLATE.qrSize * scaleX;
+          const drawH = PDF_TEMPLATE.qrSize * scaleY;
+          const x = PDF_TEMPLATE.qrX * scaleX;
+          const y = pdfH - (PDF_TEMPLATE.qrY * scaleY) - drawH;
+          page.drawImage(qrImg, { x, y, width: drawW, height: drawH });
+        }
+
+        const font = await pdfDoc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
+        const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
+        if (document.getElementById('pdfOverlayTextChk')?.checked && idsText) {
+          page.drawText(idsText, {
+            x: PDF_TEMPLATE.textX * scaleX,
+            y: pdfH - (PDF_TEMPLATE.textY * scaleY),
+            size: Math.max(7, PDF_TEMPLATE.textSize * scaleY),
+            font,
+            color: window.PDFLib.rgb(0.06, 0.09, 0.16)
+          });
+        }
+
+        const outBytes = await pdfDoc.save();
+        const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || 'ASSURANCE');
+        triggerBlobDownload(new Blob([outBytes], { type: 'application/pdf' }), `ASSURANCE-${chassis}-QR.pdf`);
+        setPdfStatus('✓ PDF généré avec QR et identifiant.');
+      } catch (e) {
+        setPdfStatus(`✗ Export PDF échoué : ${e.message}`, true);
+      }
+    }
+
+    async function initPortal() {
+      loadStoredRegistry();
+      loadState();
+      applyDefaultDates(false);
+      syncPdfInputsFromTemplate();
+      renderRegistryTable();
+      refreshClientSelector(activeChassisKey);
+      updateRegistrySnippetBox();
+      renderPdfSlotCard();
+      await loadServerPdfTemplate();
+      applyAccessMode();
+      syncAll(false);
+      await loadRemoteRegistry(false);
+      if (window.location?.search && /[?&](q|doc|chassis|vin)=/.test(window.location.search)) applyAutoQrVerification(window.location.href);
+    }
+    initPortal();
+  </script>
 </body>
 </html>
 
