@@ -20,6 +20,8 @@
     --warn-bg: #fffbeb;
     --error: #b91c1c;
     --error-bg: #fef2f2;
+    --req-red: #dc2626;
+    --req-red-bg: #fef2f2;
     --border: #d0d7de;
     --bg: #f4f6f9;
     --card-bg: #ffffff;
@@ -397,6 +399,32 @@
     font-size: 14px;
     background: #fff;
     color: #1f2937;
+  }
+
+  /* Champs obligatoires : rouge UNIQUEMENT pendant la saisie (focus ou frappe active) */
+  .field-group.required-field .req-star {
+    color: var(--req-red);
+    font-weight: 700;
+    margin-left: 2px;
+    display: none;
+  }
+
+  .field-group.required-field.is-typing label,
+  .field-group.required-field:focus-within label {
+    color: var(--req-red);
+  }
+
+  .field-group.required-field.is-typing .req-star,
+  .field-group.required-field:focus-within .req-star {
+    display: inline;
+  }
+
+  .field-group.required-field.is-typing .form-control,
+  .field-group.required-field .form-control:focus {
+    border-color: var(--req-red);
+    background: var(--req-red-bg);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    outline: none;
   }
 
   .btn-primary {
@@ -805,36 +833,36 @@
             </div>
           </div>
           <div class="grid-2">
-            <div class="field-group">
-              <label for="qrClientAssure">Nom de l'assuré / Client</label>
+            <div class="field-group required-field">
+              <label for="qrClientAssure">Assuré <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientAssure" value="KASONGO NTAMBWE" oninput="syncQrClientToMainForm()">
             </div>
-            <div class="field-group">
-              <label for="qrClientChassis">Numéro de châssis (clé unique)</label>
+            <div class="field-group required-field">
+              <label for="qrClientChassis">Numéro de châssis <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientChassis" value="WF0AXXWPMAFP82866" oninput="syncQrClientToMainForm()">
             </div>
-            <div class="field-group">
-              <label for="qrClientImmat">Numéro d'immatriculation</label>
+            <div class="field-group required-field">
+              <label for="qrClientImmat">Numéro d'immatriculation <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientImmat" value="5023AZ05" oninput="syncQrClientToMainForm()">
             </div>
             <div class="field-group">
               <label for="qrClientAdresse">Adresse</label>
               <input type="text" class="form-control" id="qrClientAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncQrClientToMainForm()">
             </div>
-            <div class="field-group">
-              <label for="qrClientEffet">Date effet (JJ/MM/AAAA)</label>
+            <div class="field-group required-field">
+              <label for="qrClientEffet">Date effet (JJ/MM/AAAA) <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientEffet" value="06/10/2026" oninput="syncQrClientToMainForm()" onchange="autoSyncEcheanceFromEffet()">
             </div>
-            <div class="field-group">
-              <label for="qrClientEcheance">Date échéance (JJ/MM/AAAA)</label>
+            <div class="field-group required-field">
+              <label for="qrClientEcheance">Date échéance (JJ/MM/AAAA) <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientEcheance" value="03/04/2027" oninput="syncQrClientToMainForm()">
             </div>
-            <div class="field-group">
-              <label for="qrClientPlaces">Nombre de places</label>
+            <div class="field-group required-field">
+              <label for="qrClientPlaces">Nombre de places <span class="req-star">*</span></label>
               <input type="text" class="form-control" id="qrClientPlaces" value="4" oninput="syncQrClientToMainForm()">
             </div>
-            <div class="field-group">
-              <label for="qrClientRemorque">Véhicule avec remorque</label>
+            <div class="field-group required-field">
+              <label for="qrClientRemorque">Véhicule avec remorque <span class="req-star">*</span></label>
               <select class="form-control" id="qrClientRemorque" onchange="syncQrClientToMainForm()">
                 <option value="Non" selected>Non</option>
                 <option value="Oui">Oui</option>
@@ -1010,16 +1038,16 @@
       <p class="lead">Saisie synchronisée, cases à cocher et gestion complète du registre / stockage en ligne.</p>
 
       <div class="grid-2">
-        <div class="field-group"><label for="inAssure">Nom de l'assuré</label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
+        <div class="field-group required-field"><label for="inAssure">Assuré <span class="req-star">*</span></label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inAdresse">Adresse</label><input type="text" class="form-control" id="inAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inImmat">Immatriculation</label><input type="text" class="form-control" id="inImmat" value="5023AZ05" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inChassis">Châssis</label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="onChassisInput()"></div>
+        <div class="field-group required-field"><label for="inImmat">Numéro d'immatriculation <span class="req-star">*</span></label><input type="text" class="form-control" id="inImmat" value="5023AZ05" oninput="syncAll()"></div>
+        <div class="field-group required-field"><label for="inChassis">Numéro de châssis <span class="req-star">*</span></label><input type="text" class="form-control" id="inChassis" value="WF0AXXWPMAFP82866" oninput="onChassisInput()"></div>
         <div class="field-group"><label for="inMarque">Marque</label><input type="text" class="form-control" id="inMarque" value="FORD" oninput="syncAll()"></div>
         <div class="field-group"><label for="inModele">Modèle</label><input type="text" class="form-control" id="inModele" value="AUTRE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inPolice">Police</label><input type="text" class="form-control" id="inPolice" value="12007-00-10990328402-0800" oninput="syncAll()"></div>
         <div class="field-group"><label for="inCertificat">Certificat</label><input type="text" class="form-control" id="inCertificat" value="26-014-0000358096" oninput="syncAll()"></div>
-        <div class="field-group"><label for="inDateEffet">Date effet</label><input type="text" class="form-control" id="inDateEffet" value="06/10/2026" oninput="syncFromDates()"></div>
-        <div class="field-group"><label for="inDateEcheance">Date échéance</label><input type="text" class="form-control" id="inDateEcheance" value="03/04/2027" oninput="syncFromDates()"></div>
+        <div class="field-group required-field"><label for="inDateEffet">Date effet <span class="req-star">*</span></label><input type="text" class="form-control" id="inDateEffet" value="06/10/2026" oninput="syncFromDates()"></div>
+        <div class="field-group required-field"><label for="inDateEcheance">Date échéance <span class="req-star">*</span></label><input type="text" class="form-control" id="inDateEcheance" value="03/04/2027" oninput="syncFromDates()"></div>
         <div class="field-group"><label for="inPeriode">Période</label><input type="text" class="form-control" id="inPeriode" value="du 06/10/2026 au 03/04/2027" oninput="syncFromPeriode()"></div>
         <div class="field-group"><label for="inTtc">Montant TTC</label><input type="text" class="form-control" id="inTtc" value="122.67 USD" oninput="syncAll()"></div>
       </div>
@@ -1044,12 +1072,12 @@
       </div>
 
       <div class="grid-2">
-        <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
-        <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
-        <div class="field-group"><label for="regChassis">Numéro de châssis (clé)</label><input type="text" class="form-control" id="regChassis"></div>
-        <div class="field-group"><label for="regPlaces">Nombre de places</label><input type="text" class="form-control" id="regPlaces" value="4"></div>
-        <div class="field-group"><label for="regDateEffet">Date effet (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEffet" value="06/10/2026"></div>
-        <div class="field-group"><label for="regDateEcheance">Date échéance (JJ/MM/AAAA)</label><input type="text" class="form-control" id="regDateEcheance" value="03/04/2027"></div>
+        <div class="field-group required-field"><label for="regAssure">Assuré <span class="req-star">*</span></label><input type="text" class="form-control" id="regAssure"></div>
+        <div class="field-group required-field"><label for="regImmat">Numéro d'immatriculation <span class="req-star">*</span></label><input type="text" class="form-control" id="regImmat"></div>
+        <div class="field-group required-field"><label for="regChassis">Numéro de châssis <span class="req-star">*</span></label><input type="text" class="form-control" id="regChassis"></div>
+        <div class="field-group required-field"><label for="regPlaces">Nombre de places <span class="req-star">*</span></label><input type="text" class="form-control" id="regPlaces" value="4"></div>
+        <div class="field-group required-field"><label for="regDateEffet">Date effet (JJ/MM/AAAA) <span class="req-star">*</span></label><input type="text" class="form-control" id="regDateEffet" value="06/10/2026"></div>
+        <div class="field-group required-field"><label for="regDateEcheance">Date échéance (JJ/MM/AAAA) <span class="req-star">*</span></label><input type="text" class="form-control" id="regDateEcheance" value="03/04/2027"></div>
       </div>
 
       <div class="toolbar-row" style="margin-bottom:14px;">
@@ -1182,6 +1210,27 @@
   let KNOWN_RECORDS = Object.fromEntries(
     Object.entries(DEFAULT_RECORDS).map(([k, v]) => [k, normalizeRecord(v, k)])
   );
+
+  function bindRequiredTypingStates() {
+    document.querySelectorAll('.field-group.required-field').forEach((group) => {
+      const control = group.querySelector('input, select, textarea');
+      if (!control) return;
+      let typingTimer = null;
+      const markTyping = () => {
+        group.classList.add('is-typing');
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          if (document.activeElement !== control) group.classList.remove('is-typing');
+        }, 700);
+      };
+      control.addEventListener('input', markTyping);
+      control.addEventListener('change', markTyping);
+      control.addEventListener('blur', () => {
+        clearTimeout(typingTimer);
+        group.classList.remove('is-typing');
+      });
+    });
+  }
 
   function onOcrFilePicked(input) {
     const file = input.files?.[0];
@@ -1527,8 +1576,12 @@
     const chassis = (document.getElementById('qrClientChassis')?.value || '').trim();
     const assure = (document.getElementById('qrClientAssure')?.value || '').trim();
     const immat = (document.getElementById('qrClientImmat')?.value || '').trim();
-    if (!chassis || !assure) {
-      setQrValidateStatus('✗ Renseignez au moins le nom du client et le numéro de châssis.', true);
+    const remorque = (document.getElementById('qrClientRemorque')?.value || '').trim();
+    const places = (document.getElementById('qrClientPlaces')?.value || '').trim();
+    const dateEffet = (document.getElementById('qrClientEffet')?.value || '').trim();
+    const dateEcheance = (document.getElementById('qrClientEcheance')?.value || '').trim();
+    if (!chassis || !assure || !immat || !remorque || !places || !dateEffet || !dateEcheance) {
+      setQrValidateStatus('✗ Renseignez tous les champs obligatoires (Assuré, Immatriculation, Châssis, Remorque, Places, Date effet, Date échéance).', true);
       return;
     }
     const isUpdate = Boolean(KNOWN_RECORDS[chassis]);
@@ -1542,10 +1595,10 @@
       immat,
       chassis,
       adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
-      remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
-      places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
-      dateEffet: (document.getElementById('qrClientEffet')?.value || '').trim(),
-      dateEcheance: (document.getElementById('qrClientEcheance')?.value || '').trim()
+      remorque,
+      places,
+      dateEffet,
+      dateEcheance
     }, chassis);
 
     KNOWN_RECORDS[chassis] = record;
@@ -2318,6 +2371,7 @@
   }
 
   async function initPortal() {
+    bindRequiredTypingStates();
     loadStoredRegistry();
     loadState();
     applyTodayAndPlusOneYearDates(true);
