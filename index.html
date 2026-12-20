@@ -9,8 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
 <style>
   :root {
     --primary: #0088e8;
@@ -133,6 +131,13 @@
   .dropdown-item.active {
     background: #0088e8;
     color: #ffffff;
+  }
+
+  .dropdown-item.dot-access {
+    text-align: center;
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px 16px;
   }
 
   .adm-shell {
@@ -523,44 +528,10 @@
   .tool-btn { padding: 7px 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 5px; font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-block; }
   .tool-btn:hover, .tool-btn.active { background: #0088e8; color: #ffffff; border-color: #0088e8; }
   .tool-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-  .tool-select, .tool-color { height: 32px; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
+  .tool-select { height: 32px; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
 
-  .doc-outer-canvas { padding: 16px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #eef2f6; }
-  .doc-outer-label { font-size: 11px; color: #475569; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .doc-outer-slot { min-height: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
-  .doc-outer-slot.bottom-slot { margin-top: 12px; margin-bottom: 0; }
-
-  .doc-subtabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .doc-subtab { padding: 8px 14px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
-  .doc-subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  .official-sheet { background: #ffffff; border: 1px solid #94a3b8; border-radius: 4px; padding: 20px; color: #0f172a; font-size: 12.5px; position: relative; break-inside: avoid; }
-  .official-sheet.style-compact { padding: 12px; font-size: 11.5px; }
-  .official-sheet.style-classic-serif { font-family: Georgia, "Times New Roman", serif; }
-  .official-sheet.style-bordered-frame { border: 3px double #0b2d6b; }
-
-  .doc-inner-attachments { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; align-items: center; }
-  .custom-text-blocks { margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
-  .custom-text-block { padding: 8px 10px; border: 1px dashed #94a3b8; border-radius: 4px; background: rgba(248, 250, 252, 0.8); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .custom-text-content { flex: 1; outline: none; min-width: 120px; }
-
-  .placed-media-item { position: relative; display: inline-block; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; padding: 4px; break-inside: avoid; }
-  .placed-media-item img { display: block; max-width: 100%; height: auto; border-radius: 2px; }
-  .item-controls { display: flex; gap: 4px; margin-top: 4px; justify-content: flex-end; }
   .mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; font-size: 10.5px; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-weight: 600; }
   .mini-btn.del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-
-  .sonas-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .sonas-badge { background: #0284c7; color: #facc15; font-weight: 900; font-size: 22px; padding: 8px 14px; border-radius: 6px; display: inline-block; }
-  .sonas-meta { font-size: 11px; color: #334155; flex: 1; }
-  .doc-title-bar { background: #0284c7; color: #ffffff; font-weight: 700; text-align: center; padding: 7px 10px; margin: 10px 0; }
-  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin: 10px 0; }
-  .info-cell { border-bottom: 1px dotted #cbd5e1; padding: 4px 0; }
-  .info-cell strong { display: block; font-size: 11px; color: #475569; }
-  .check-strip { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; padding: 8px; background: #f1f5f9; border-radius: 4px; }
-  .check-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-  .watermark-stamp { margin-top: 16px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-  .cachet-circle { border: 2px solid #1e3a8a; color: #1e3a8a; border-radius: 999px; padding: 10px 16px; font-size: 11px; font-weight: 700; text-align: center; }
 
   .adm-modal-backdrop {
     display: none;
@@ -599,25 +570,6 @@
     font-size: 12px;
     margin-top: 30px;
   }
-
-  .pdf-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 18px; }
-  .pdf-slot-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  .pdf-slot-card.active-slot { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0, 136, 232, 0.15); }
-  .pdf-slot-card h3 { font-size: 14px; margin-bottom: 6px; color: #0b2d6b; }
-  .pdf-slot-meta { font-size: 11.5px; color: var(--muted); margin: 6px 0 8px; word-break: break-word; }
-  .pdf-preview-wrap { position: relative; display: inline-block; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #fff; max-width: 100%; }
-  .pdf-preview-wrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
-  .pdf-coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
-  .pdf-coords-grid label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
-  .pdf-overlay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
-
-  @media print {
-    .topbar, .adm-shell, .doc-subtabs, .editor-toolbar, .item-controls, .doc-outer-label, .no-print, .footer-bar, .adm-modal-backdrop { display: none !important; }
-    body { background: #fff; }
-    .container { margin: 0; padding: 0; max-width: 100%; }
-    .doc-outer-canvas { border: none; padding: 0; background: #fff; }
-    .custom-text-block { border: none; background: transparent; padding: 2px 0; }
-  }
 </style>
 </head>
 <body>
@@ -631,14 +583,14 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
+      <button type="button" class="dropdown-item dot-access" id="menuItemAdm" onclick="openAdmPrompt()" aria-label="Accès">·</button>
     </div>
   </div>
 </header>
 
 <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
   <div class="adm-modal-card">
-    <h3>Accès ADM</h3>
+    <h3>Accès</h3>
     <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
     <div class="adm-modal-actions">
       <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
@@ -648,23 +600,19 @@
 </div>
 
 <main class="container">
-  <div class="adm-shell no-print" id="admShell">
+  <div class="adm-shell" id="admShell">
     <div class="adm-shell-header">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong>Espace ADM déverrouillé</strong>
+        <strong>Espace déverrouillé</strong>
         <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
       </div>
-      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
+      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
     </div>
     <div class="adm-subnav">
       <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
       <button type="button" class="adm-subbtn" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
       <button type="button" class="adm-subbtn" data-tab="registre" onclick="switchTab('registre')">Registre / Stockage</button>
-      <button type="button" class="adm-subbtn" data-tab="documents" onclick="switchTab('documents')">Documents SONAS (3)</button>
-      <button type="button" class="adm-subbtn" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie & Cases</button>
-      <button type="button" class="adm-subbtn" data-tab="jpg7" onclick="switchTab('jpg7')">JPG Séparés (7)</button>
-      <button type="button" class="adm-subbtn" data-tab="pdf3" onclick="switchTab('pdf3')">3 PDF &amp; QR Auto</button>
-      <button type="button" class="adm-subbtn" data-tab="studio" onclick="switchTab('studio')">Studio (PIN 1234)</button>
+      <button type="button" class="adm-subbtn" data-tab="formulaire" onclick="switchTab('formulaire')">Saisie &amp; Cases</button>
     </div>
   </div>
 
@@ -849,7 +797,7 @@
         <div class="url-preview-box" id="qrPayloadPreview"></div>
         <div class="copy-status" id="copyStatus"></div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl();">Synchroniser depuis le document</button>
+          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl();">Synchroniser depuis le formulaire</button>
           <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
           <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
           <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
@@ -896,7 +844,7 @@
 
   <section id="panel-registre" class="panel">
     <div class="hero-verify-card">
-      <h1>Registre & Stockage En Ligne</h1>
+      <h1>Registre &amp; Stockage En Ligne</h1>
       <p class="lead">Chaque modification est normalisée avec toutes les rubriques requises et enregistrée automatiquement dans le registre local.</p>
 
       <div class="grid-2">
@@ -952,132 +900,9 @@
     </div>
   </section>
 
-  <section id="panel-documents" class="panel">
-    <div class="doc-subtabs no-print">
-      <button class="doc-subtab active" onclick="showDoc('certificat', this)">1. Certificat d'Assurance</button>
-      <button class="doc-subtab" onclick="showDoc('police', this)">2. Police d'Assurance</button>
-      <button class="doc-subtab" onclick="showDoc('quittance', this)">3. Quittance Automobile</button>
-      <button class="doc-subtab" onclick="window.print()">Imprimer / PDF</button>
-    </div>
-
-    <div class="editor-toolbar no-print">
-      <div class="toolbar-row">
-        <button type="button" class="tool-btn" onclick="document.getElementById('mediaUploadInput').click()">+ Logo / Photo</button>
-        <input type="file" id="mediaUploadInput" accept="image/*" style="display:none" onchange="handleMediaUpload(this)">
-        <button type="button" class="tool-btn" onclick="insertQrIntoActiveDoc()">+ Insérer QR Actif</button>
-        <button type="button" class="tool-btn" onclick="addTextBlockToActiveDoc()">+ Ajouter texte</button>
-        <button type="button" class="tool-btn" id="toggleEditModeBtn" onclick="toggleFreeTextEdit()">Mode texte libre : OFF</button>
-        <button type="button" class="tool-btn danger" onclick="clearCustomElementsOnActiveDoc()">Supprimer ajouts</button>
-        <button type="button" class="tool-btn danger" onclick="resetAllPortalData()">Réinitialiser tout</button>
-      </div>
-      <div class="toolbar-row">
-        <label style="font-size:12px;font-weight:600;">Zone cible :</label>
-        <select id="targetZoneSelect" class="tool-select">
-          <option value="inside">Intérieur du papier</option>
-          <option value="outside-top">Extérieur (haut)</option>
-          <option value="outside-bottom">Extérieur (bas)</option>
-        </select>
-        <label style="font-size:12px;font-weight:600;">Style du papier :</label>
-        <select id="sheetStyleSelect" class="tool-select" onchange="applySheetStyle()">
-          <option value="default">Standard SONAS</option>
-          <option value="compact">Compact</option>
-          <option value="classic-serif">Classique Serif</option>
-          <option value="bordered-frame">Double bordure</option>
-        </select>
-        <label style="font-size:12px;font-weight:600;">Fond :</label>
-        <input type="color" id="sheetBgColor" class="tool-color" value="#ffffff" onchange="applySheetColors()">
-        <label style="font-size:12px;font-weight:600;">Texte :</label>
-        <input type="color" id="sheetTextColor" class="tool-color" value="#0f172a" onchange="applySheetColors()">
-        <button type="button" class="tool-btn" onclick="resetSheetStyle()">Réinitialiser style</button>
-      </div>
-    </div>
-
-    <div class="doc-outer-canvas" id="outerDropCanvas">
-      <div class="doc-outer-label">
-        <span><strong>Zone extérieure</strong></span>
-        <span id="activeDocIndicator" style="font-weight:700;color:#0b2d6b;">Document actif : certificat</span>
-      </div>
-      <div class="doc-outer-slot" id="outer-top-certificat"></div>
-      <div class="doc-outer-slot" id="outer-top-police" style="display:none"></div>
-      <div class="doc-outer-slot" id="outer-top-quittance" style="display:none"></div>
-
-      <div id="doc-certificat" class="official-sheet">
-        <div class="sonas-header">
-          <div class="sonas-badge">Sonas</div>
-          <div class="sonas-meta">
-            <strong>SOCIETE NATIONALE D'ASSURANCE SA</strong><br>
-            Adresse : 6664 Imm. SANKURU Blvd du 30 Juin-Gombe - Gombe<br>
-            Email : communication@sonas.cd | Téléphone : (+243) 819 700 904 | Agrément ARCA : 12007
-          </div>
-        </div>
-        <div class="doc-inner-attachments" id="inner-top-certificat"></div>
-        <div class="doc-title-bar">CERTIFICAT D'ASSURANCE D'UN VEHICULE TERRESTRE A MOTEUR</div>
-        <div class="info-grid">
-          <div class="info-cell"><strong>Date d'émission</strong><span class="bind-date-emission">06/10/2026</span></div>
-          <div class="info-cell"><strong>Numéro de police</strong><span class="bind-police">12007-00-10990328402-0800</span></div>
-          <div class="info-cell"><strong>Numéro de certificat</strong><span class="bind-certificat">26-014-0000358096</span></div>
-          <div class="info-cell"><strong>Nom de l'assuré</strong><span class="bind-assure">KASONGO NTAMBWE</span></div>
-          <div class="info-cell"><strong>Adresse de l'assuré</strong><span class="bind-adresse">Circulaire n°81, quartier KAMUBWE</span></div>
-          <div class="info-cell"><strong>Période de couverture</strong><span class="bind-periode">du 06/10/2026 au 03/04/2027</span></div>
-          <div class="info-cell"><strong>Numéro d'immatriculation</strong><span class="bind-immat">5023AZ05</span></div>
-          <div class="info-cell"><strong>Marque / Modèle</strong><span><span class="bind-marque">FORD</span> / <span class="bind-modele">AUTRE</span></span></div>
-          <div class="info-cell"><strong>Numéro de châssis</strong><span class="bind-chassis">WF0AXXWPMAFP82866</span></div>
-          <div class="info-cell"><strong>Montant Hors TVA / Montant Total</strong><span><span class="bind-ht">105.2 USD</span> / <span class="bind-ttc">122.67 USD</span></span></div>
-        </div>
-        <div class="custom-text-blocks" id="custom-text-certificat"></div>
-        <div class="check-strip">
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkPrive" checked> Privé</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkProfessionnel"> Professionnel</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkRC" checked> Responsabilité civile</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkDommages"> Dommage de véhicule</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkIncendie"> Incendie</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkVol"> Vol de véhicule</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkBrisGlace"> Brise de glace</label>
-          <label class="check-item"><input type="checkbox" class="sync-chk" data-key="chkIndividuelle"> Individuelle occupant auto</label>
-        </div>
-        <div class="doc-inner-attachments" id="inner-bottom-certificat"></div>
-        <div class="watermark-stamp">
-          <div><strong>ARCA</strong> — Couverture territoriale : RDC</div>
-          <div class="cachet-circle">SONAS<br>DIRECTION GENERALE</div>
-        </div>
-      </div>
-
-      <div id="doc-police" class="official-sheet" style="display:none">
-        <div class="sonas-header"><div class="sonas-badge">Sonas</div><div class="sonas-meta"><strong>Société Nationale d'Assurances</strong></div></div>
-        <div class="doc-inner-attachments" id="inner-top-police"></div>
-        <div class="doc-title-bar">POLICE D'ASSURANCE AUTOMOBILE</div>
-        <div class="info-grid">
-          <div class="info-cell"><strong>Police</strong><span class="bind-police">12007-00-10990328402-0800</span></div>
-          <div class="info-cell"><strong>Assuré</strong><span class="bind-assure">KASONGO NTAMBWE</span></div>
-          <div class="info-cell"><strong>Immatriculation</strong><span class="bind-immat">5023AZ05</span></div>
-          <div class="info-cell"><strong>Châssis</strong><span class="bind-chassis">WF0AXXWPMAFP82866</span></div>
-        </div>
-        <div class="custom-text-blocks" id="custom-text-police"></div>
-        <div class="doc-inner-attachments" id="inner-bottom-police"></div>
-      </div>
-
-      <div id="doc-quittance" class="official-sheet" style="display:none">
-        <div class="sonas-header"><div class="sonas-badge">Sonas</div><div class="sonas-meta"><strong>Société Nationale d'Assurances</strong></div></div>
-        <div class="doc-inner-attachments" id="inner-top-quittance"></div>
-        <div class="doc-title-bar">QUITTANCE AUTOMOBILE</div>
-        <div class="info-grid">
-          <div class="info-cell"><strong>Client</strong><span class="bind-assure">KASONGO NTAMBWE</span></div>
-          <div class="info-cell"><strong>Montant TTC</strong><span class="bind-ttc">122.67 USD</span></div>
-        </div>
-        <div class="custom-text-blocks" id="custom-text-quittance"></div>
-        <div class="doc-inner-attachments" id="inner-bottom-quittance"></div>
-      </div>
-
-      <div class="doc-outer-slot bottom-slot" id="outer-bottom-certificat"></div>
-      <div class="doc-outer-slot bottom-slot" id="outer-bottom-police" style="display:none"></div>
-      <div class="doc-outer-slot bottom-slot" id="outer-bottom-quittance" style="display:none"></div>
-    </div>
-  </section>
-
   <section id="panel-formulaire" class="panel">
     <div class="hero-verify-card">
-      <h1>Saisie & Cases à Cocher Synchronisées</h1>
+      <h1>Saisie &amp; Cases à Cocher Synchronisées</h1>
       <div class="grid-2">
         <div class="field-group"><label for="inAssure">Nom de l'assuré</label><input type="text" class="form-control" id="inAssure" value="KASONGO NTAMBWE" oninput="syncAll()"></div>
         <div class="field-group"><label for="inAdresse">Adresse</label><input type="text" class="form-control" id="inAdresse" value="Circulaire n°81, quartier KAMUBWE" oninput="syncAll()"></div>
@@ -1098,139 +923,7 @@
         <label><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
         <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked> RC</label>
       </div>
-      <button type="button" class="btn-primary" onclick="switchTab('documents')">Aperçu des 3 documents</button>
-    </div>
-  </section>
-
-  <section id="panel-jpg7" class="panel">
-    <div class="hero-verify-card">
-      <h1>Documents JPG Séparés (7 Emplacements)</h1>
-      <p class="lead">Chaque JPG est conservé <strong>intact</strong> dans son propre emplacement. Les rubriques et le QR généré se superposent sur le calque de sortie avec masquage automatique de l'ancien QR.</p>
-
-      <div class="pdf-slots-grid" id="jpgSlotsGrid"></div>
-
-      <div class="editor-toolbar">
-        <div class="toolbar-row">
-          <strong id="jpgActiveSlotLabel">Slot actif : JPG 1 (112964.jpg)</strong>
-          <button type="button" class="tool-btn" onclick="loadJpgSlotRecordIntoForm()">Charger dossier lié</button>
-          <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(activeJpgSlotIdx)">Exporter PNG actif</button>
-          <button type="button" class="tool-btn" onclick="exportAllJpgSlotsPng()">Exporter tous les JPG remplis</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgOverlayTextChk" checked onchange="syncJpgSlotFromInputs()"> Superposer identité
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgOverlayQrChk" checked onchange="syncJpgSlotFromInputs()"> Superposer QR
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgCoverOldQrChk" checked onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
-          </label>
-        </div>
-
-        <div class="pdf-coords-grid">
-          <div><label for="jpgQrX">QR X (px)</label><input type="number" class="form-control" id="jpgQrX" value="310" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgQrY">QR Y (px)</label><input type="number" class="form-control" id="jpgQrY" value="760" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgQrSize">QR Taille (px)</label><input type="number" min="40" max="400" class="form-control" id="jpgQrSize" value="130" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextX">Texte X (px)</label><input type="number" class="form-control" id="jpgTextX" value="40" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextY">Texte Y (px)</label><input type="number" class="form-control" id="jpgTextY" value="945" oninput="syncJpgSlotFromInputs()"></div>
-          <div><label for="jpgTextSize">Taille texte</label><input type="number" min="8" max="36" class="form-control" id="jpgTextSize" value="14" oninput="syncJpgSlotFromInputs()"></div>
-        </div>
-        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Astuce : cliquez sur l'aperçu pour positionner le QR. L'image source JPG n'est jamais modifiée.</div>
-      </div>
-
-      <div style="text-align:center;">
-        <div class="pdf-preview-wrap">
-          <canvas id="jpgPreviewCanvas" onclick="onJpgPreviewClick(event)"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-pdf3" class="panel">
-    <div class="hero-verify-card">
-      <h1>3 PDF Jointes — Synchro Identité &amp; QR Auto</h1>
-      <p class="lead">Joignez jusqu'à 3 fichiers PDF séparément. Toute modification d'identité ou du QR généré met à jour l'aperçu, masque l'ancien QR (optionnel), incruste le nouveau QR et exporte les PDF mis à jour.</p>
-
-      <div class="pdf-slots-grid">
-        <div class="pdf-slot-card">
-          <h3>PDF 1 (ex. Certificat)</h3>
-          <input type="file" accept="application/pdf" class="form-control" onchange="onPdfSlotFilePicked(0, this)">
-          <div class="pdf-slot-meta" id="pdfSlotMeta0">Aucun fichier chargé</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="tool-btn" onclick="selectPdfSlot(0)">Éditer</button>
-            <button type="button" class="tool-btn active" onclick="exportPdfSlot(0)">Exporter PDF 1</button>
-          </div>
-        </div>
-        <div class="pdf-slot-card">
-          <h3>PDF 2 (ex. Police)</h3>
-          <input type="file" accept="application/pdf" class="form-control" onchange="onPdfSlotFilePicked(1, this)">
-          <div class="pdf-slot-meta" id="pdfSlotMeta1">Aucun fichier chargé</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="tool-btn" onclick="selectPdfSlot(1)">Éditer</button>
-            <button type="button" class="tool-btn active" onclick="exportPdfSlot(1)">Exporter PDF 2</button>
-          </div>
-        </div>
-        <div class="pdf-slot-card">
-          <h3>PDF 3 (ex. Quittance)</h3>
-          <input type="file" accept="application/pdf" class="form-control" onchange="onPdfSlotFilePicked(2, this)">
-          <div class="pdf-slot-meta" id="pdfSlotMeta2">Aucun fichier chargé</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="tool-btn" onclick="selectPdfSlot(2)">Éditer</button>
-            <button type="button" class="tool-btn active" onclick="exportPdfSlot(2)">Exporter PDF 3</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="editor-toolbar">
-        <div class="toolbar-row">
-          <strong id="pdfActiveSlotLabel">Slot actif : PDF 1</strong>
-          <button type="button" class="tool-btn" onclick="detectOldQrOnActiveSlot()">Détecter ancien QR (auto)</button>
-          <button type="button" class="tool-btn active" onclick="exportAllPdfSlots()">Exporter les 3 PDF</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="pdfCoverOldQr" checked onchange="syncPdfSlotSettingsFromInputs()"> Masquer ancien QR (cache blanc)
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="pdfSyncTextOverlay" checked onchange="renderActivePdfSlotPreview()"> Incruster identité saisie
-          </label>
-        </div>
-
-        <div class="pdf-coords-grid">
-          <div><label for="pdfPageNum">Page</label><input type="number" min="1" value="1" class="form-control" id="pdfPageNum" onchange="syncPdfSlotSettingsFromInputs()"></div>
-          <div><label for="pdfQrX">QR X (pt)</label><input type="number" value="420" class="form-control" id="pdfQrX" oninput="syncPdfSlotSettingsFromInputs()"></div>
-          <div><label for="pdfQrY">QR Y bas (pt)</label><input type="number" value="70" class="form-control" id="pdfQrY" oninput="syncPdfSlotSettingsFromInputs()"></div>
-          <div><label for="pdfQrSize">QR Taille (pt)</label><input type="number" min="30" max="300" value="105" class="form-control" id="pdfQrSize" oninput="syncPdfSlotSettingsFromInputs()"></div>
-        </div>
-
-        <div class="pdf-overlay-grid">
-          <div><label for="pdfTextX">Texte X (pt)</label><input type="number" value="50" class="form-control" id="pdfTextX" oninput="syncPdfSlotSettingsFromInputs()"></div>
-          <div><label for="pdfTextY">Texte Y bas (pt)</label><input type="number" value="730" class="form-control" id="pdfTextY" oninput="syncPdfSlotSettingsFromInputs()"></div>
-          <div><label for="pdfTextSize">Taille texte</label><input type="number" min="7" max="24" value="10" class="form-control" id="pdfTextSize" oninput="syncPdfSlotSettingsFromInputs()"></div>
-        </div>
-        <div class="copy-status" id="pdfStudioStatus" style="margin-top:8px;">Astuce : cliquez directement sur l'aperçu pour positionner le QR.</div>
-      </div>
-
-      <div style="text-align:center;">
-        <div class="pdf-preview-wrap">
-          <canvas id="pdfPreviewCanvas" onclick="onPdfPreviewClick(event)"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-studio" class="panel">
-    <div class="hero-verify-card">
-      <h1>Studio Propriétaire</h1>
-      <div style="max-width:360px;margin:0 auto;display:flex;gap:10px;">
-        <input type="password" class="form-control" id="pinInput" placeholder="Code PIN (1234)" onkeydown="if(event.key==='Enter') unlockStudio()">
-        <button type="button" class="btn-primary" style="width:auto;" onclick="unlockStudio()">Valider</button>
-      </div>
-      <div id="studioErrorMsg" class="alert-box alert-error" style="max-width:360px;margin:12px auto 0;">Code PIN incorrect (1234).</div>
-      <div id="studioUnlockedBox" style="display:none;margin-top:18px;text-align:center;">
-        <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
-          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
-        </div>
-      </div>
+      <button type="button" class="btn-primary" onclick="switchTab('qr')">Générer / Vérifier le QR</button>
     </div>
   </section>
 </main>
@@ -1242,16 +935,13 @@
 <script>
   const ADM_PASSWORD = atob('MDYwOTE5OTY='); // 06091996
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
-  const ADMIN_PIN = '1234';
   const FALLBACK_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
-  const ADM_TABS = ['qr', 'scanner', 'registre', 'documents', 'formulaire', 'jpg7', 'pdf3', 'studio'];
+  const ADM_TABS = ['qr', 'scanner', 'registre', 'formulaire'];
   const STORAGE_KEY = 'docusign_sonas_portal_v16';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
-  let currentDocKey = 'certificat';
-  let freeTextEditEnabled = false;
   let cameraStream = null;
   let cameraScanTimer = null;
   let activeChassisKey = 'WF0AXXWPMAFP82866';
@@ -1322,17 +1012,6 @@
   let KNOWN_RECORDS = Object.fromEntries(
     Object.entries(DEFAULT_RECORDS).map(([k, v]) => [k, normalizeRecord(v, k)])
   );
-
-  const JPG_SLOTS = [
-    { fileName: '112964.jpg', chassis: 'MAT494051L7L00204', label: 'JPG 1 — THIERMAR', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112965.jpg', chassis: 'LZZ5EXSA9DN846724', label: 'JPG 2 — HUSSEIN NASSAR', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112959.jpg', chassis: 'GBH20-8045160', label: 'JPG 3 — KAYOMBO', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112960.jpg', chassis: 'MAT758102P3L00122', label: 'JPG 4 — CIC 6327AT05', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112961.jpg', chassis: 'MAT758102P3L0095', label: 'JPG 5 — CIC 6183AT05', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112962.jpg', chassis: 'WJMS3TSS50C295809', label: 'JPG 6 — CIC 0992AV05', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false },
-    { fileName: '112963.jpg', chassis: 'WJMS3TSS60C33386', label: 'JPG 7 — CIC 5302AB14', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 14, _qrDetectedOnce: false }
-  ];
-  let activeJpgSlotIdx = 0;
 
   function formatFrDate(dateObj) {
     const dd = String(dateObj.getDate()).padStart(2, '0');
@@ -1548,25 +1227,6 @@
     return { ok: true };
   }
 
-  function detectOldQrOnJpgSlot(slot, canvas) {
-    if (!slot || !canvas || !window.jsQR) return false;
-    try {
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = window.jsQR(imgData.data, canvas.width, canvas.height);
-      if (!code?.location) return false;
-      const xs = [code.location.topLeftCorner.x, code.location.topRightCorner.x, code.location.bottomRightCorner.x, code.location.bottomLeftCorner.x];
-      const ys = [code.location.topLeftCorner.y, code.location.topRightCorner.y, code.location.bottomRightCorner.y, code.location.bottomLeftCorner.y];
-      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-      slot.qrX = Math.max(0, Math.round(minX));
-      slot.qrY = Math.max(0, Math.round(minY));
-      slot.qrSize = Math.max(40, Math.round(Math.max(maxX - minX, maxY - minY)));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
   async function propagateGeneratedQrEverywhere(qrUrl) {
     await drawQr(4);
     const qrCanvas = document.getElementById('qrCanvas');
@@ -1575,28 +1235,6 @@
 
     const manualInput = document.getElementById('manualQrInput');
     if (manualInput && qrUrl) manualInput.value = qrUrl;
-
-    // 1. Met à jour tous les QR déjà insérés dans les 3 documents SONAS HTML
-    if (freshDataUrl) {
-      document.querySelectorAll('.placed-media-item img').forEach((img) => {
-        const src = img.getAttribute('src') || '';
-        if (src.startsWith('data:image/png') || img.dataset.isAutoQr === '1') {
-          img.src = freshDataUrl;
-          img.dataset.isAutoQr = '1';
-        }
-      });
-    }
-
-    // 2. Réinitialise la détection d'ancien QR sur les 7 slots JPG et rafraîchit l'aperçu
-    JPG_SLOTS.forEach((s) => { s._qrDetectedOnce = false; });
-    if (document.getElementById('panel-jpg7')?.classList.contains('active')) {
-      await renderActiveJpgSlotPreview();
-    }
-
-    // 3. Rafraîchit l'aperçu des 3 PDF si un slot est chargé
-    if (PDF_SLOTS.some((s) => s.bytes) && document.getElementById('panel-pdf3')?.classList.contains('active')) {
-      await renderActivePdfSlotPreview();
-    }
   }
 
   async function validateAndSaveClientOnline() {
@@ -1956,8 +1594,6 @@
   function lockAdmMode() {
     stopQrCamera();
     try { sessionStorage.removeItem(ADM_SESSION_KEY); } catch (e) {}
-    document.getElementById('studioUnlockedBox').style.display = 'none';
-    document.getElementById('pinInput').value = '';
     applyAccessMode();
     switchTab('accueil', true);
   }
@@ -1991,8 +1627,6 @@
     document.getElementById('panel-' + tabName)?.classList.add('active');
     if (tabName === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
     if (tabName === 'registre') renderRegistryTable();
-    if (tabName === 'jpg7') { renderJpgSlotsCards(); renderActiveJpgSlotPreview(); }
-    if (tabName === 'pdf3') renderActivePdfSlotPreview();
   }
 
   function getComposedQrUrl() {
@@ -2219,89 +1853,6 @@
     fb.style.color = '#229944'; fb.textContent = '✓ Message enregistré localement pour vérification.';
   }
 
-  function showDoc(docKey, btn) {
-    currentDocKey = docKey;
-    ['certificat', 'police', 'quittance'].forEach(k => {
-      document.getElementById('doc-' + k).style.display = (k === docKey) ? 'block' : 'none';
-      document.getElementById('outer-top-' + k).style.display = (k === docKey) ? 'flex' : 'none';
-      document.getElementById('outer-bottom-' + k).style.display = (k === docKey) ? 'flex' : 'none';
-    });
-    document.querySelectorAll('.doc-subtab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    document.getElementById('activeDocIndicator').textContent = 'Document actif : ' + docKey;
-  }
-
-  function getZoneContainer(zone) {
-    if (zone === 'outside-top') return document.getElementById('outer-top-' + currentDocKey);
-    if (zone === 'outside-bottom') return document.getElementById('outer-bottom-' + currentDocKey);
-    return document.getElementById('inner-top-' + currentDocKey);
-  }
-
-  function createMediaCard(dataUrl, widthPx, isAutoQr = false) {
-    const card = document.createElement('div'); card.className = 'placed-media-item';
-    const img = document.createElement('img'); img.src = dataUrl; img.style.width = (widthPx || 96) + 'px';
-    if (isAutoQr) img.dataset.isAutoQr = '1';
-    card.appendChild(img);
-    const ctrls = document.createElement('div'); ctrls.className = 'item-controls';
-    const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'mini-btn del'; delBtn.textContent = '×';
-    delBtn.onclick = () => card.remove();
-    ctrls.appendChild(delBtn); card.appendChild(ctrls);
-    return card;
-  }
-
-  function handleMediaUpload(input) {
-    const file = input.files?.[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => getZoneContainer(document.getElementById('targetZoneSelect').value)?.appendChild(createMediaCard(ev.target.result, 104, false));
-    reader.readAsDataURL(file); input.value = '';
-  }
-
-  function insertQrIntoActiveDoc() {
-    composeQrUrl();
-    getZoneContainer(document.getElementById('targetZoneSelect').value)?.appendChild(createMediaCard(document.getElementById('qrCanvas').toDataURL('image/png'), 96, true));
-  }
-
-  function addTextBlockToActiveDoc() {
-    const box = document.createElement('div'); box.className = 'custom-text-block';
-    const txt = document.createElement('div'); txt.className = 'custom-text-content'; txt.contentEditable = 'true'; txt.textContent = 'Note additionnelle';
-    box.appendChild(txt); document.getElementById('custom-text-' + currentDocKey)?.appendChild(box);
-  }
-
-  function toggleFreeTextEdit() {
-    freeTextEditEnabled = !freeTextEditEnabled;
-    document.getElementById('toggleEditModeBtn').textContent = 'Mode texte libre : ' + (freeTextEditEnabled ? 'ON' : 'OFF');
-    document.getElementById('doc-' + currentDocKey).querySelectorAll('.info-cell span, .doc-title-bar').forEach(el => { el.contentEditable = freeTextEditEnabled ? 'true' : 'false'; });
-  }
-
-  function clearCustomElementsOnActiveDoc() {
-    ['outer-top-', 'outer-bottom-', 'inner-top-', 'inner-bottom-', 'custom-text-'].forEach(p => { const el = document.getElementById(p + currentDocKey); if (el) el.innerHTML = ''; });
-  }
-
-  function applySheetStyle() {
-    const mode = document.getElementById('sheetStyleSelect').value;
-    const sheet = document.getElementById('doc-' + currentDocKey);
-    sheet.classList.remove('style-compact', 'style-classic-serif', 'style-bordered-frame');
-    if (mode !== 'default') sheet.classList.add('style-' + mode);
-  }
-
-  function applySheetColors() {
-    const sheet = document.getElementById('doc-' + currentDocKey);
-    sheet.style.backgroundColor = document.getElementById('sheetBgColor').value;
-    sheet.style.color = document.getElementById('sheetTextColor').value;
-  }
-
-  function resetSheetStyle() {
-    document.getElementById('sheetStyleSelect').value = 'default';
-    document.getElementById('sheetBgColor').value = '#ffffff';
-    document.getElementById('sheetTextColor').value = '#0f172a';
-    applySheetStyle(); applySheetColors();
-  }
-
-  function resetAllPortalData() {
-    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(REGISTRY_STORAGE_KEY); localStorage.removeItem(DB_QUEUE_STORAGE_KEY); } catch (e) {}
-    window.location.reload();
-  }
-
   function syncFromDates() { document.getElementById('inPeriode').value = `du ${document.getElementById('inDateEffet').value.trim()} au ${document.getElementById('inDateEcheance').value.trim()}`; syncAll(true); }
   function syncFromPeriode() {
     const dates = document.getElementById('inPeriode').value.match(/\d{2}\/\d{2}\/\d{4}/g);
@@ -2329,8 +1880,6 @@
     composeQrUrl();
     if (shouldAutoSave) saveCurrentFormToRegistry(false);
     saveState();
-    if (document.getElementById('panel-jpg7')?.classList.contains('active')) renderActiveJpgSlotPreview();
-    if (document.getElementById('panel-pdf3')?.classList.contains('active')) renderActivePdfSlotPreview();
   }
 
   function saveState() {
@@ -2457,12 +2006,6 @@
     setCopyStatus('Ouvert dans un nouvel onglet.', true);
   }
 
-  function unlockStudio() {
-    const ok = document.getElementById('pinInput').value.trim() === ADMIN_PIN;
-    document.getElementById('studioErrorMsg').style.display = ok ? 'none' : 'block';
-    document.getElementById('studioUnlockedBox').style.display = ok ? 'block' : 'none';
-  }
-
   function getDirectParamFromUrl() {
     try {
       const search = window.location?.search || '';
@@ -2488,343 +2031,6 @@
     return { record: null, mainPart, sigPart };
   }
 
-  function setJpgStatus(msg, isError = false) {
-    const el = document.getElementById('jpgStudioStatus');
-    if (!el) return;
-    el.style.color = isError ? '#b91c1c' : 'var(--success)';
-    el.textContent = msg;
-  }
-
-  function renderJpgSlotsCards() {
-    const grid = document.getElementById('jpgSlotsGrid');
-    if (!grid) return;
-    grid.innerHTML = JPG_SLOTS.map((slot, idx) => {
-      const rec = normalizeRecord(KNOWN_RECORDS[slot.chassis] || {}, slot.chassis);
-      const activeCls = idx === activeJpgSlotIdx ? 'active-slot' : '';
-      return `<div class="pdf-slot-card ${activeCls}">
-        <h3>${escapeHtml(slot.label)}</h3>
-        <div class="pdf-slot-meta">${escapeHtml(slot.fileName)} — ${escapeHtml(rec.immat || '')}</div>
-        <input type="file" accept="image/jpeg,image/jpg,image/*" class="form-control" style="font-size:11.5px;padding:6px;" onchange="onJpgSlotFilePicked(${idx}, this)">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="tool-btn" onclick="selectJpgSlot(${idx})">Sélectionner</button>
-          <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(${idx})">PNG</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  function selectJpgSlot(idx) {
-    activeJpgSlotIdx = idx;
-    const slot = JPG_SLOTS[idx];
-    document.getElementById('jpgActiveSlotLabel').textContent = `Slot actif : ${slot.label} (${slot.fileName})`;
-    document.getElementById('jpgQrX').value = slot.qrX;
-    document.getElementById('jpgQrY').value = slot.qrY;
-    document.getElementById('jpgQrSize').value = slot.qrSize;
-    document.getElementById('jpgTextX').value = slot.textX;
-    document.getElementById('jpgTextY').value = slot.textY;
-    document.getElementById('jpgTextSize').value = slot.textSize;
-    renderJpgSlotsCards();
-    renderActiveJpgSlotPreview();
-  }
-
-  function onJpgSlotFilePicked(idx, input) {
-    const file = input.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        JPG_SLOTS[idx].img = img;
-        JPG_SLOTS[idx].dataUrl = ev.target.result;
-        JPG_SLOTS[idx]._qrDetectedOnce = false;
-        selectJpgSlot(idx);
-        setJpgStatus(`✓ ${JPG_SLOTS[idx].fileName} chargé séparément (image source conservée intacte).`);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-    input.value = '';
-  }
-
-  function loadJpgSlotRecordIntoForm() {
-    const slot = JPG_SLOTS[activeJpgSlotIdx];
-    if (slot && KNOWN_RECORDS[slot.chassis]) loadRecordIntoForm(slot.chassis);
-  }
-
-  function syncJpgSlotFromInputs() {
-    const slot = JPG_SLOTS[activeJpgSlotIdx];
-    if (!slot) return;
-    slot.qrX = parseFloat(document.getElementById('jpgQrX')?.value) || 0;
-    slot.qrY = parseFloat(document.getElementById('jpgQrY')?.value) || 0;
-    slot.qrSize = Math.max(40, parseFloat(document.getElementById('jpgQrSize')?.value) || 130);
-    slot.textX = parseFloat(document.getElementById('jpgTextX')?.value) || 0;
-    slot.textY = parseFloat(document.getElementById('jpgTextY')?.value) || 0;
-    slot.textSize = Math.max(8, parseFloat(document.getElementById('jpgTextSize')?.value) || 14);
-    renderActiveJpgSlotPreview();
-  }
-
-  async function renderActiveJpgSlotPreview() {
-    const slot = JPG_SLOTS[activeJpgSlotIdx];
-    const canvas = document.getElementById('jpgPreviewCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!slot?.img) {
-      canvas.width = 560; canvas.height = 170;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#334155'; ctx.font = '14px Inter, sans-serif';
-      ctx.fillText(`Slot ${slot?.label || ''} : importez ${slot?.fileName || 'le JPG'} pour aperçu calque.`, 20, 90);
-      return;
-    }
-    const w = slot.img.naturalWidth || slot.img.width;
-    const h = slot.img.naturalHeight || slot.img.height;
-    canvas.width = w; canvas.height = h;
-    ctx.drawImage(slot.img, 0, 0, w, h);
-
-    const coverOld = document.getElementById('jpgCoverOldQrChk')?.checked !== false;
-    if (coverOld && !slot._qrDetectedOnce) {
-      slot._qrDetectedOnce = true;
-      if (detectOldQrOnJpgSlot(slot, canvas)) {
-        document.getElementById('jpgQrX').value = slot.qrX;
-        document.getElementById('jpgQrY').value = slot.qrY;
-        document.getElementById('jpgQrSize').value = slot.qrSize;
-      }
-    }
-
-    const rec = normalizeRecord(KNOWN_RECORDS[slot.chassis] || {}, slot.chassis);
-    if (document.getElementById('jpgOverlayTextChk')?.checked) {
-      ctx.save();
-      ctx.font = `700 ${slot.textSize}px Inter, sans-serif`;
-      ctx.fillStyle = '#0f172a';
-      const line = `${document.getElementById('inAssure')?.value || rec.assure} | ${document.getElementById('inImmat')?.value || rec.immat} | ${document.getElementById('inChassis')?.value || rec.chassis} | ${document.getElementById('inPeriode')?.value || ''}`;
-      ctx.fillText(line, slot.textX, slot.textY);
-      ctx.restore();
-    }
-
-    if (document.getElementById('jpgOverlayQrChk')?.checked) {
-      await drawQr(3);
-      const qrCanvas = document.getElementById('qrCanvas');
-      const pad = 6;
-      if (coverOld) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(slot.qrX - pad, slot.qrY - pad, slot.qrSize + pad * 2, slot.qrSize + pad * 2);
-      }
-      if (qrCanvas && qrCanvas.width > 0) {
-        ctx.drawImage(qrCanvas, slot.qrX, slot.qrY, slot.qrSize, slot.qrSize);
-      } else if (lastQrDataUrl) {
-        await new Promise((resolve) => {
-          const im = new Image();
-          im.onload = () => { ctx.drawImage(im, slot.qrX, slot.qrY, slot.qrSize, slot.qrSize); resolve(); };
-          im.onerror = resolve;
-          im.src = lastQrDataUrl;
-        });
-      }
-    }
-  }
-
-  function onJpgPreviewClick(ev) {
-    const slot = JPG_SLOTS[activeJpgSlotIdx];
-    const canvas = document.getElementById('jpgPreviewCanvas');
-    if (!slot?.img || !canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = Math.round(((ev.clientX - rect.left) / rect.width) * canvas.width - slot.qrSize / 2);
-    const y = Math.round(((ev.clientY - rect.top) / rect.height) * canvas.height - slot.qrSize / 2);
-    slot.qrX = Math.max(0, x);
-    slot.qrY = Math.max(0, y);
-    slot._qrDetectedOnce = true;
-    selectJpgSlot(activeJpgSlotIdx);
-    setJpgStatus(`✓ QR positionné sur ${slot.fileName} (X=${slot.qrX}, Y=${slot.qrY}).`);
-  }
-
-  async function exportJpgSlotPng(idx) {
-    const slot = JPG_SLOTS[idx];
-    if (!slot?.img) { setJpgStatus(`Importez d'abord ${slot?.fileName || 'le JPG'}.`, true); return; }
-    const prev = activeJpgSlotIdx;
-    activeJpgSlotIdx = idx;
-    await renderActiveJpgSlotPreview();
-    const canvas = document.getElementById('jpgPreviewCanvas');
-    const outName = slot.fileName.replace(/\.(jpe?g|png)$/i, '') + '-synchro.png';
-    canvas.toBlob((blob) => {
-      if (blob) triggerBlobDownload(blob, outName);
-      setJpgStatus(`✓ ${outName} exporté.`);
-    }, 'image/png');
-    activeJpgSlotIdx = prev;
-  }
-
-  async function exportAllJpgSlotsPng() {
-    for (let i = 0; i < JPG_SLOTS.length; i++) {
-      if (JPG_SLOTS[i].img) await exportJpgSlotPng(i);
-    }
-  }
-
-  const PDF_SLOTS = [0, 1, 2].map(idx => ({
-    id: idx + 1, name: `document-${idx + 1}-mis-a-jour.pdf`, bytes: null, pageCount: 0, page: 1,
-    qrX: 420, qrY: 70, qrSize: 105, coverOldQr: true, textX: 50, textY: 730, textSize: 10
-  }));
-  let activePdfSlotIdx = 0;
-
-  function setPdfStatus(msg, isError = false) {
-    const el = document.getElementById('pdfStudioStatus');
-    if (!el) return;
-    el.style.color = isError ? '#b91c1c' : 'var(--success)';
-    el.textContent = msg;
-  }
-
-  function getOverlayIdentityText() {
-    const assure = (document.getElementById('inAssure')?.value || '').trim();
-    const immat = (document.getElementById('inImmat')?.value || '').trim();
-    const chassis = (document.getElementById('inChassis')?.value || '').trim();
-    const periode = (document.getElementById('inPeriode')?.value || '').trim();
-    return `${assure} | ${immat} | ${chassis} | ${periode}`.replace(/^\s*\|\s*|\s*\|\s*$/g, '');
-  }
-
-  function loadSlotInputsFromState() {
-    const slot = PDF_SLOTS[activePdfSlotIdx];
-    if (!slot) return;
-    const lbl = document.getElementById('pdfActiveSlotLabel');
-    if (lbl) lbl.textContent = `Slot actif : PDF ${slot.id}`;
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-    setVal('pdfPageNum', slot.page); setVal('pdfQrX', slot.qrX); setVal('pdfQrY', slot.qrY);
-    setVal('pdfQrSize', slot.qrSize); setVal('pdfTextX', slot.textX); setVal('pdfTextY', slot.textY); setVal('pdfTextSize', slot.textSize);
-    const cov = document.getElementById('pdfCoverOldQr');
-    if (cov) cov.checked = slot.coverOldQr;
-  }
-
-  function syncPdfSlotSettingsFromInputs() {
-    const slot = PDF_SLOTS[activePdfSlotIdx];
-    if (!slot) return;
-    slot.page = Math.max(1, parseInt(document.getElementById('pdfPageNum')?.value, 10) || 1);
-    slot.qrX = parseFloat(document.getElementById('pdfQrX')?.value) || 0;
-    slot.qrY = parseFloat(document.getElementById('pdfQrY')?.value) || 0;
-    slot.qrSize = Math.max(24, parseFloat(document.getElementById('pdfQrSize')?.value) || 100);
-    slot.textX = parseFloat(document.getElementById('pdfTextX')?.value) || 0;
-    slot.textY = parseFloat(document.getElementById('pdfTextY')?.value) || 0;
-    slot.textSize = Math.max(6, parseFloat(document.getElementById('pdfTextSize')?.value) || 10);
-    slot.coverOldQr = Boolean(document.getElementById('pdfCoverOldQr')?.checked);
-    renderActivePdfSlotPreview();
-  }
-
-  function selectPdfSlot(idx) { activePdfSlotIdx = idx; loadSlotInputsFromState(); renderActivePdfSlotPreview(); }
-
-  async function onPdfSlotFilePicked(idx, input) {
-    const file = input.files?.[0];
-    if (!file) return;
-    const buf = await file.arrayBuffer();
-    const slot = PDF_SLOTS[idx];
-    slot.bytes = new Uint8Array(buf);
-    slot.name = file.name.replace(/\.pdf$/i, '') + '-synchro.pdf';
-    slot.page = 1;
-    let pages = 1;
-    if (window.PDFLib?.PDFDocument) { try { const doc = await window.PDFLib.PDFDocument.load(slot.bytes); pages = doc.getPageCount(); } catch (e) {} }
-    slot.pageCount = pages;
-    const meta = document.getElementById(`pdfSlotMeta${idx}`);
-    if (meta) meta.textContent = `${file.name} (${pages} page${pages > 1 ? 's' : ''})`;
-    activePdfSlotIdx = idx; loadSlotInputsFromState(); renderActivePdfSlotPreview();
-    setPdfStatus(`✓ PDF ${idx + 1} chargé.`);
-  }
-
-  async function getQrPngBytes() {
-    await drawQr(3);
-    const canvas = document.getElementById('qrCanvas');
-    let dataUrl = '';
-    if (canvas) { try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {} }
-    if (!dataUrl && lastQrDataUrl) dataUrl = lastQrDataUrl;
-    if (!dataUrl) {
-      const size = parseInt(document.getElementById('qrSizeSelect')?.value, 10) || 220;
-      const resp = await fetch(`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&ecc=L&data=${encodeURIComponent(getComposedQrUrl())}`);
-      return new Uint8Array(await (await resp.blob()).arrayBuffer());
-    }
-    return new Uint8Array(await (await fetch(dataUrl)).arrayBuffer());
-  }
-
-  async function buildUpdatedPdfBytes(slot) {
-    if (!slot.bytes || !window.PDFLib?.PDFDocument) return null;
-    const { PDFDocument, rgb, StandardFonts } = window.PDFLib;
-    const doc = await PDFDocument.load(slot.bytes);
-    const pageIdx = Math.min(Math.max(0, (slot.page || 1) - 1), doc.getPageCount() - 1);
-    const page = doc.getPage(pageIdx);
-    if (slot.coverOldQr) page.drawRectangle({ x: slot.qrX - 4, y: slot.qrY - 4, width: slot.qrSize + 8, height: slot.qrSize + 8, color: rgb(1, 1, 1) });
-    const qrImg = await doc.embedPng(await getQrPngBytes());
-    page.drawImage(qrImg, { x: slot.qrX, y: slot.qrY, width: slot.qrSize, height: slot.qrSize });
-    if (document.getElementById('pdfSyncTextOverlay')?.checked) {
-      const font = await doc.embedFont(StandardFonts.HelveticaBold);
-      const text = getOverlayIdentityText().replace(/[^\x20-\x7E]/g, ' ');
-      if (text) page.drawText(text, { x: slot.textX, y: slot.textY, size: slot.textSize, font, color: rgb(0.05, 0.12, 0.35) });
-    }
-    return await doc.save();
-  }
-
-  async function renderActivePdfSlotPreview() {
-    const slot = PDF_SLOTS[activePdfSlotIdx];
-    const canvas = document.getElementById('pdfPreviewCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!slot?.bytes) {
-      canvas.width = 520; canvas.height = 180;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#475569'; ctx.font = '14px Inter, sans-serif';
-      ctx.fillText('Chargez un PDF dans l’un des 3 emplacements ci-dessus.', 24, 95);
-      return;
-    }
-    const updatedBytes = await buildUpdatedPdfBytes(slot);
-    if (!updatedBytes || !window.pdfjsLib) return;
-    const pdfjs = window.pdfjsLib;
-    if (pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const pdf = await pdfjs.getDocument({ data: updatedBytes }).promise;
-    const page = await pdf.getPage(Math.min(Math.max(1, slot.page || 1), pdf.numPages));
-    const viewport = page.getViewport({ scale: 1.15 });
-    canvas.width = viewport.width; canvas.height = viewport.height;
-    await page.render({ canvasContext: ctx, viewport }).promise;
-    canvas.dataset.pdfWidth = String(page.view[2] || viewport.width / 1.15);
-    canvas.dataset.pdfHeight = String(page.view[3] || viewport.height / 1.15);
-  }
-
-  function onPdfPreviewClick(ev) {
-    const slot = PDF_SLOTS[activePdfSlotIdx];
-    const canvas = document.getElementById('pdfPreviewCanvas');
-    if (!slot?.bytes || !canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const rx = (ev.clientX - rect.left) / rect.width;
-    const ry = (ev.clientY - rect.top) / rect.height;
-    const pdfW = parseFloat(canvas.dataset.pdfWidth || canvas.width);
-    const pdfH = parseFloat(canvas.dataset.pdfHeight || canvas.height);
-    slot.qrX = Math.round(rx * pdfW - slot.qrSize / 2);
-    slot.qrY = Math.round((1 - ry) * pdfH - slot.qrSize / 2);
-    loadSlotInputsFromState(); renderActivePdfSlotPreview();
-    setPdfStatus(`✓ QR positionné sur PDF ${slot.id} (X=${slot.qrX}, Y=${slot.qrY}).`);
-  }
-
-  async function detectOldQrOnActiveSlot() {
-    const slot = PDF_SLOTS[activePdfSlotIdx];
-    const canvas = document.getElementById('pdfPreviewCanvas');
-    if (!slot?.bytes || !canvas || !window.jsQR) { setPdfStatus('Chargez un PDF avec jsQR disponible.', true); return; }
-    const ctx = canvas.getContext('2d');
-    const code = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-    if (!code?.location) { setPdfStatus('Aucun QR détecté automatiquement : ajustez X / Y / Taille.', true); return; }
-    const xs = [code.location.topLeftCorner.x, code.location.topRightCorner.x, code.location.bottomRightCorner.x, code.location.bottomLeftCorner.x];
-    const ys = [code.location.topLeftCorner.y, code.location.topRightCorner.y, code.location.bottomRightCorner.y, code.location.bottomLeftCorner.y];
-    const minX = Math.min(...xs), maxX = Math.max(...xs), maxY = Math.max(...ys);
-    const pdfW = parseFloat(canvas.dataset.pdfWidth || canvas.width);
-    const pdfH = parseFloat(canvas.dataset.pdfHeight || canvas.height);
-    slot.qrX = Math.round((minX / canvas.width) * pdfW);
-    slot.qrSize = Math.round(((maxX - minX) / canvas.width) * pdfW);
-    slot.qrY = Math.round((1 - maxY / canvas.height) * pdfH);
-    loadSlotInputsFromState(); renderActivePdfSlotPreview();
-    setPdfStatus(`✓ Ancien QR repéré sur PDF ${slot.id} et remplacé.`);
-  }
-
-  async function exportPdfSlot(idx) {
-    const slot = PDF_SLOTS[idx];
-    if (!slot?.bytes) { setPdfStatus(`PDF ${idx + 1} vide : choisissez d’abord un fichier.`, true); return; }
-    const bytes = await buildUpdatedPdfBytes(slot);
-    if (!bytes) { setPdfStatus('Erreur lors de la génération PDF.', true); return; }
-    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), slot.name);
-    setPdfStatus(`✓ ${slot.name} téléchargé.`);
-  }
-
-  async function exportAllPdfSlots() {
-    for (let i = 0; i < PDF_SLOTS.length; i++) { if (PDF_SLOTS[i].bytes) await exportPdfSlot(i); }
-  }
-
   async function initPortal() {
     loadStoredRegistry();
     loadState();
@@ -2832,7 +2038,6 @@
     renderRegistryTable();
     refreshClientSelector(activeChassisKey);
     updateRegistrySnippetBox();
-    renderJpgSlotsCards();
     applyAccessMode();
     syncAll(false);
 
