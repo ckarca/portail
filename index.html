@@ -1,3 +1,5 @@
+Oui, bien sûr — ce texte ne fait pas partie du code HTML, c’est juste la phrase d’introduction que j’ai écrite au-dessus du bloc html. Dans ton fichier index.html, tu n’as rien à toucher.
+Si tu veux copier-coller directement le code sans aucune phrase avant ou après :
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
 <style>
   :root {
     --primary: #0088e8;
@@ -56,73 +60,374 @@
     z-index: 100;
   }
 
-  .brand-logo { display: inline-flex; align-items: baseline; flex-shrink: 0; cursor: pointer; user-select: none; line-height: 1; }
-  .brand-logo .logo-docu { font-size: 23px; font-weight: 800; color: var(--navy); letter-spacing: -0.6px; }
-  .brand-logo .logo-sign { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 32px; color: #1f2937; margin-left: 1px; transform: translateY(3px); }
-  .brand-logo .logo-reg { font-size: 9px; color: #6b7280; margin-left: 2px; vertical-align: super; }
+  .brand-logo {
+    display: inline-flex;
+    align-items: baseline;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .brand-logo .logo-docu {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.6px;
+  }
+
+  .brand-logo .logo-sign {
+    font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: 32px;
+    color: #1f2937;
+    margin-left: 1px;
+    transform: translateY(3px);
+  }
+
+  .brand-logo .logo-reg {
+    font-size: 9px;
+    color: #6b7280;
+    margin-left: 2px;
+    vertical-align: super;
+  }
 
   .menu-wrapper { position: relative; flex-shrink: 0; }
-  .menu-btn { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 11px; font-size: 20px; line-height: 1; cursor: pointer; color: #111827; transition: all 0.15s ease; }
+
+  .menu-btn {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: #111827;
+    transition: all 0.15s ease;
+  }
+
   .menu-btn:hover { background: #eef2f6; border-color: #cbd5e1; }
 
-  .dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 196px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: var(--shadow-md); overflow: hidden; z-index: 200; }
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 196px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    z-index: 200;
+  }
+
   .dropdown-menu.open { display: block; }
-  .dropdown-item { display: block; width: 100%; text-align: left; padding: 12px 16px; border: none; background: #ffffff; color: #374151; font-size: 13.5px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
-  .dropdown-item:hover, .dropdown-item.active { background: var(--primary); color: #ffffff; }
 
-  .container { max-width: 1080px; width: 100%; margin: 22px auto; padding: 0 16px 40px; flex: 1; }
+  .dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    border: none;
+    background: #ffffff;
+    color: #374151;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
 
-  .adm-shell { display: none; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+  .dropdown-item:hover,
+  .dropdown-item.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .dropdown-item.adm-dot-item {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #9ca3af;
+    padding: 6px 16px 8px;
+    line-height: 1;
+  }
+
+  .dropdown-item.adm-dot-item:hover,
+  .dropdown-item.adm-dot-item.active {
+    color: #ffffff;
+  }
+
+  .container {
+    max-width: 1040px;
+    width: 100%;
+    margin: 22px auto;
+    padding: 0 16px 40px;
+    flex: 1;
+  }
+
+  .adm-shell {
+    display: none;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
   .adm-shell.open { display: block; }
-  .adm-shell-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
-  .adm-status-pill { font-size: 12px; font-weight: 700; color: var(--success); background: var(--success-bg); padding: 4px 12px; border-radius: 999px; border: 1px solid #bbf7d0; }
+
+  .adm-shell-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .adm-status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-bg);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+  }
+
   .adm-subnav { display: flex; flex-wrap: wrap; gap: 8px; }
-  .adm-subbtn { padding: 8px 13px; border: 1px solid var(--border); background: #f8fafc; color: #1f2937; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+
+  .adm-subbtn {
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: #1f2937;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
   .adm-subbtn:hover { border-color: #94a3b8; }
   .adm-subbtn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .hero-verify-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 28px 22px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
-  .hero-verify-card h1 { font-size: 27px; font-weight: 800; text-align: center; margin-bottom: 12px; color: var(--navy); letter-spacing: -0.4px; }
-  .hero-verify-card p.lead { text-align: center; color: var(--muted); font-size: 15px; max-width: 780px; margin: 0 auto 24px; }
+  .hero-verify-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
 
-  .verify-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 20px; background: #ffffff; max-width: 640px; margin: 0 auto; box-shadow: var(--shadow-sm); }
-  .verify-box h2 { font-size: 20px; font-weight: 700; color: #1f2937; text-align: center; margin-bottom: 18px; }
+  .hero-verify-card h1 {
+    font-size: 27px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 12px;
+    color: var(--navy);
+    letter-spacing: -0.4px;
+  }
 
-  .file-picker-row { display: flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #f8fafc; margin-bottom: 8px; }
-  .file-picker-label { flex: 1; padding: 10px 12px; color: #64748b; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-picker-btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  .hero-verify-card p.lead {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 740px;
+    margin: 0 auto 24px;
+  }
+
+  .verify-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 24px 20px;
+    background: #ffffff;
+    max-width: 640px;
+    margin: 0 auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .verify-box h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .file-picker-row {
+    display: flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    margin-bottom: 8px;
+  }
+
+  .file-picker-label {
+    flex: 1;
+    padding: 10px 12px;
+    color: #64748b;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-picker-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
   .file-hash-info { font-size: 12px; color: var(--muted); margin-bottom: 14px; word-break: break-all; }
 
-  .captcha-row { display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin-bottom: 14px; background: #ffffff; }
-  .captcha-refresh { border: none; border-right: 1px solid #cbd5e1; background: #f8fafc; padding: 10px 13px; cursor: pointer; font-size: 16px; color: #374151; }
-  .captcha-code { background: #f1f5f9; border-right: 1px solid #cbd5e1; padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-style: italic; font-weight: 700; letter-spacing: 3px; font-size: 16px; color: #0f172a; user-select: none; }
+  .captcha-row {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: #ffffff;
+  }
+
+  .captcha-refresh {
+    border: none;
+    border-right: 1px solid #cbd5e1;
+    background: #f8fafc;
+    padding: 10px 13px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #374151;
+  }
+
+  .captcha-code {
+    background: #f1f5f9;
+    border-right: 1px solid #cbd5e1;
+    padding: 10px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 16px;
+    color: #0f172a;
+    user-select: none;
+  }
+
   .captcha-input { flex: 1; border: none; padding: 10px 12px; font-size: 14px; outline: none; min-width: 0; }
 
-  .alert-box { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; text-align: center; }
+  .alert-box {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
   .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
 
-  .form-control { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: #1f2937; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-  .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.14); }
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: #1f2937;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
 
-  .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 11px 18px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.14);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
   .btn-primary:hover { background: var(--primary-dark); }
 
-  .btn-validate-online { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; border: none; border-radius: 9px; padding: 13px 28px; font-size: 15px; font-weight: 800; letter-spacing: 0.6px; cursor: pointer; box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+  .btn-validate-online {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 28px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
   .btn-validate-online:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(21, 128, 61, 0.32); }
   .btn-validate-online:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 
-  .auth-result-card { display: none; background: var(--success-bg); border: 1.5px solid var(--success); border-radius: 10px; padding: 20px 18px; max-width: 640px; margin: 20px auto 0; }
+  .auth-result-card {
+    display: none;
+    background: var(--success-bg);
+    border: 1.5px solid var(--success);
+    border-radius: 10px;
+    padding: 20px 18px;
+    max-width: 640px;
+    margin: 20px auto 0;
+  }
+
   .auth-result-card.expired { background: var(--warn-bg); border-color: var(--warn); }
   .auth-result-card.invalid { background: var(--error-bg); border-color: var(--error); }
-  .auth-banner { color: var(--success); font-weight: 700; font-size: 16px; text-align: center; padding-bottom: 14px; border-bottom: 1px solid #c8e6cf; margin-bottom: 10px; }
+
+  .auth-banner {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 16px;
+    text-align: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #c8e6cf;
+    margin-bottom: 10px;
+  }
+
   .auth-result-card.expired .auth-banner { color: var(--warn); border-bottom-color: #fde68a; }
   .auth-result-card.invalid .auth-banner { color: var(--error); border-bottom-color: #fecaca; }
   .auth-result-card.invalid .btn-success-solid { background: #dc2626; }
 
-  .decoded-qr-badge { background: #ffffff; border: 1px solid #a7d7b4; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #14532d; word-break: break-all; display: none; }
+  .decoded-qr-badge {
+    background: #ffffff;
+    border: 1px solid #a7d7b4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #14532d;
+    word-break: break-all;
+    display: none;
+  }
 
   .data-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .data-table td { padding: 10px 8px; border-bottom: 1px solid #d5e8da; font-size: 14px; vertical-align: top; overflow-wrap: anywhere; }
@@ -136,16 +441,39 @@
   .btn-success-solid { display: inline-block; background: var(--success); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
   .btn-secondary-outline { display: inline-block; background: #fff; color: #374151; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
 
-  .contact-box { max-width: 640px; margin: 28px auto 0; padding-top: 8px; }
-  .contact-box h3 { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 14px; }
+  .contact-box { max-width: 640px; margin: 32px auto 0; padding-top: 6px; }
+  .contact-box h3 { font-size: 21px; font-weight: 500; color: #374151; margin-bottom: 14px; }
   .contact-field { margin-bottom: 12px; }
+  .contact-input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+    color: #111827;
+    outline: none;
+  }
+  .contact-input::placeholder { color: #6b7280; }
+  .contact-input:focus { border-color: #0ea5e9; }
+  .contact-textarea { min-height: 155px; resize: vertical; }
   .contact-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
-  .btn-send-msg { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-send-msg {
+    background: #0ea5e9;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-send-msg:hover { background: #0284c7; }
   .msg-feedback { margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; display: none; }
 
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-  .field-note { font-size: 11.5px; color: var(--warn); margin-top: 4px; }
 
   .checkbox-grid { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
   .checkbox-grid label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
@@ -163,7 +491,11 @@
   .qr-json-side-box strong { color: #f8fafc; font-size: 13.5px; }
   .qr-json-side-box .hint { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px; line-height: 1.45; }
 
-  .json-snippet-textarea { width: 100%; min-height: 255px; background: #020617; color: #86efac; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.45; resize: vertical; }
+  .json-snippet-textarea {
+    width: 100%; min-height: 255px; background: #020617; color: #86efac; border: 1px solid #334155;
+    border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.45; resize: vertical;
+  }
+
   .qr-client-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
   .qr-validate-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
@@ -180,17 +512,28 @@
   .tool-btn { padding: 7px 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
   .tool-btn:hover, .tool-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
   .tool-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-  .tool-select { height: 32px; border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
+  .tool-select, .tool-color { height: 32px; border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff; font-size: 12.5px; padding: 0 6px; }
+
   .mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-weight: 600; }
   .mini-btn.del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-  .adm-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
+  .adm-modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px;
+  }
   .adm-modal-backdrop.open { display: flex; }
   .adm-modal-card { width: 100%; max-width: 360px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
   .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
   .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
-  .footer-bar { background: #0f172a; color: #cbd5e1; text-align: center; padding: 15px 20px; font-size: 12px; margin-top: 30px; }
+  .footer-bar {
+    background: #2b2f33;
+    color: #e5e7eb;
+    text-align: center;
+    padding: 15px 20px;
+    font-size: 13px;
+    margin-top: 30px;
+  }
 
   .pdf-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0 18px; }
   .pdf-slot-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: all 0.15s ease; }
@@ -201,13 +544,6 @@
   .pdf-preview-wrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
   .pdf-coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
   .pdf-coords-grid label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
-
-  .field-map-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-  .field-map-table th, .field-map-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
-  .field-map-table th { background: #f1f5f9; color: var(--navy); }
-  .field-map-table input[type="number"] { width: 74px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; }
-  .field-map-table input[type="text"] { width: 100%; min-width: 140px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; }
-  .coord-readout { font-size: 12px; font-family: ui-monospace, monospace; color: var(--navy); background: #eef2ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #c7d2fe; }
 </style>
 </head>
 <body>
@@ -221,14 +557,14 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
+      <button type="button" class="dropdown-item adm-dot-item" id="menuItemAdm" onclick="openAdmPrompt()" aria-label="Accès" title=".">.</button>
     </div>
   </div>
 </header>
 
 <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
   <div class="adm-modal-card">
-    <h3>Accès ADM</h3>
+    <h3>Accès</h3>
     <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
     <div class="adm-modal-actions">
       <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
@@ -241,10 +577,10 @@
   <div class="adm-shell no-print" id="admShell">
     <div class="adm-shell-header">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong>Espace ADM déverrouillé</strong>
+        <strong>Espace déverrouillé</strong>
         <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
       </div>
-      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
+      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
     </div>
     <div class="adm-subnav">
       <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
@@ -303,9 +639,9 @@
 
       <div class="contact-box" id="contactSection">
         <h3>Envoie-nous un message!</h3>
-        <div class="contact-field"><input type="email" class="form-control" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
-        <div class="contact-field"><input type="text" class="form-control" id="msgSubject" placeholder="Votre sujet..."></div>
-        <div class="contact-field"><textarea class="form-control" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
+        <div class="contact-field"><input type="email" class="contact-input" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
+        <div class="contact-field"><input type="text" class="contact-input" id="msgSubject" placeholder="Votre sujet..."></div>
+        <div class="contact-field"><textarea class="contact-input contact-textarea" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
         <div class="contact-submit-row"><button type="button" class="btn-send-msg" onclick="sendContactMessage()">Envoyer le message</button></div>
         <div class="msg-feedback" id="msgFeedback"></div>
       </div>
@@ -315,7 +651,7 @@
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR Automatique</h1>
-      <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant, les champs texte et le QR sur les 2 documents serveur.</p>
+      <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant + QR sur les 2 documents serveur.</p>
 
       <div class="qr-client-split">
         <div class="qr-client-box">
@@ -434,7 +770,7 @@
   <section id="panel-registre" class="panel">
     <div class="hero-verify-card">
       <h1>Registre &amp; Stockage En Ligne</h1>
-      <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, les champs texte, le QR et les 2 documents serveur.</p>
+      <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, le QR et les 2 documents serveur.</p>
       <div class="grid-2">
         <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
         <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
@@ -453,33 +789,10 @@
       <div class="editor-toolbar">
         <strong style="display:block;margin-bottom:8px;font-size:13px;">Synchronisation en ligne (GitHub Contents API — registre.json)</strong>
         <div class="grid-2">
-          <div class="field-group">
-            <label for="ghRepo">Dépôt (propriétaire/nom)</label>
-            <input type="text" class="form-control" id="ghRepo" value="ckarca/portail" placeholder="ex: ckarca/portail" oninput="saveState()">
-          </div>
-          <div class="field-group">
-            <label for="ghBranch">Branche (liste ou saisie libre)</label>
-            <input type="text" class="form-control" id="ghBranch" list="ghBranchSuggestions" value="main" placeholder="main, Automobile RC, Vie..." oninput="saveState()">
-            <datalist id="ghBranchSuggestions">
-              <option value="main"></option>
-              <option value="master"></option>
-              <option value="develop"></option>
-              <option value="staging"></option>
-              <option value="gh-pages"></option>
-              <option value="Automobile - Responsabilité Civile"></option>
-              <option value="Non-Vie / IARD"></option>
-              <option value="Vie / Capitalisation"></option>
-            </datalist>
-          </div>
-          <div class="field-group">
-            <label for="ghPath">Chemin fichier JSON</label>
-            <input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()">
-          </div>
-          <div class="field-group">
-            <label for="ghToken">Token GitHub (PAT)</label>
-            <input type="password" class="form-control" id="ghToken" placeholder="ghp_... ou fine-grained PAT" autocomplete="off" oninput="saveState()">
-            <div class="field-note">Conseil sécurité : n’injectez pas un PAT en clair dans un dépôt public ; chargez-le via une variable/configuration locale privée.</div>
-          </div>
+          <div class="field-group"><label for="ghRepo">Dépôt (propriétaire/nom)</label><input type="text" class="form-control" id="ghRepo" placeholder="ex: ckarca/portail" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghBranch">Branche</label><input type="text" class="form-control" id="ghBranch" value="main" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghPath">Chemin fichier JSON</label><input type="text" class="form-control" id="ghPath" value="registre.json" oninput="saveState()"></div>
+          <div class="field-group"><label for="ghToken">Token GitHub (PAT)</label><input type="password" class="form-control" id="ghToken" placeholder="ghp_..."></div>
         </div>
         <div class="toolbar-row">
           <button type="button" class="tool-btn active" onclick="publishRegistryToGitHub(false)">Publier en ligne (GitHub)</button>
@@ -517,10 +830,10 @@
         <div class="field-group"><label for="inTtc">Montant TTC</label><input type="text" class="form-control" id="inTtc" value="122.67 USD" oninput="syncAll()"></div>
       </div>
       <div class="checkbox-grid">
-        <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked onchange="syncAll()"> Privé</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel" onchange="syncAll()"> Professionnel</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkTransport" onchange="syncAll()"> Transport</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked onchange="syncAll()"> RC</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked> Privé</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel"> Professionnel</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked> RC</label>
       </div>
       <button type="button" class="btn-primary" onclick="switchTab('jpg2')">Voir les 2 documents serveur</button>
     </div>
@@ -528,24 +841,15 @@
 
   <section id="panel-jpg2" class="panel">
     <div class="hero-verify-card">
-      <h1>Documents Serveur (2) — Champs Auto, Identifiant &amp; QR</h1>
-      <p class="lead">Les images <strong>112964_2.jpg</strong> et <strong>112959_2.jpg</strong> (avec repli automatique sur <strong>112964.jpg</strong> / <strong>112959.jpg</strong>) chargées depuis le serveur restent intactes. Le rendu Canvas applique en temps réel les champs texte, l’identifiant et le QR à l’export PNG.</p>
+      <h1>Documents Serveur (2) — Identifiant &amp; QR Auto</h1>
+      <p class="lead">Les images <strong>112964.jpg</strong> et <strong>112959.jpg</strong> chargées depuis le serveur restent intactes. Seuls l’identifiant généré et le QR s’appliquent automatiquement.</p>
       <div class="pdf-slots-grid" id="jpgSlotsGrid"></div>
       <div class="editor-toolbar">
         <div class="toolbar-row">
-          <strong id="jpgActiveSlotLabel">Slot actif : Papier 1 (112964_2.jpg)</strong>
+          <strong id="jpgActiveSlotLabel">Slot actif : Papier 1 (112964.jpg)</strong>
           <button type="button" class="tool-btn" onclick="loadServerJpgSlots()">Recharger serveur</button>
           <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(activeJpgSlotIdx)">Exporter PNG actif</button>
           <button type="button" class="tool-btn" onclick="exportAllJpgSlotsPng()">Exporter les 2 PNG</button>
-          <button type="button" class="tool-btn" onclick="exportFieldMapJson()">Exporter coords JSON</button>
-          <button type="button" class="tool-btn" onclick="document.getElementById('importFieldMapInput').click()">Importer coords</button>
-          <input type="file" id="importFieldMapInput" accept=".json,application/json" style="display:none" onchange="importFieldMapJson(this)">
-          <button type="button" class="tool-btn danger" onclick="resetActiveSlotFieldMap()">Réinitialiser coords</button>
-        </div>
-        <div class="toolbar-row">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgOverlayFieldsChk" checked onchange="syncJpgSlotFromInputs()"> Champs texte auto
-          </label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="jpgOverlayTextChk" checked onchange="syncJpgSlotFromInputs()"> Identifiant auto
           </label>
@@ -553,12 +857,8 @@
             <input type="checkbox" id="jpgOverlayQrChk" checked onchange="syncJpgSlotFromInputs()"> QR auto
           </label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgCoverOldQrChk" checked onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
+            <input type="checkbox" id="jpgCoverOldQrChk" onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
           </label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgShowGuidesChk" onchange="renderActiveJpgSlotPreview()"> Repères
-          </label>
-          <span class="coord-readout" id="jpgClickCoordReadout">Clic aperçu : X=—, Y=—</span>
         </div>
         <div class="pdf-coords-grid">
           <div><label for="jpgQrX">QR X (px)</label><input type="number" class="form-control" id="jpgQrX" value="310" oninput="syncJpgSlotFromInputs()"></div>
@@ -568,30 +868,7 @@
           <div><label for="jpgTextY">ID Y (px)</label><input type="number" class="form-control" id="jpgTextY" value="945" oninput="syncJpgSlotFromInputs()"></div>
           <div><label for="jpgTextSize">Taille ID</label><input type="number" min="8" max="36" class="form-control" id="jpgTextSize" value="13" oninput="syncJpgSlotFromInputs()"></div>
         </div>
-
-        <details style="margin-top:12px;">
-          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--navy);">Calibrage précis des champs texte (X, Y, Police, Masque) — cliquez sur une ligne puis sur l’aperçu</summary>
-          <div style="overflow-x:auto;">
-            <table class="field-map-table">
-              <thead>
-                <tr>
-                  <th>Cible</th>
-                  <th>Champ</th>
-                  <th>Actif</th>
-                  <th>X</th>
-                  <th>Y</th>
-                  <th>Taille</th>
-                  <th>Largeur masque</th>
-                  <th>Hauteur masque</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="fieldMapTableBody"></tbody>
-            </table>
-          </div>
-        </details>
-
-        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le champ sélectionné ou le QR. Les fichiers serveur ne sont jamais modifiés.</div>
+        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le QR. Les fichiers serveur ne sont jamais modifiés.</div>
       </div>
       <div style="text-align:center;"><div class="pdf-preview-wrap"><canvas id="jpgPreviewCanvas" onclick="onJpgPreviewClick(event)"></canvas></div></div>
     </div>
@@ -609,42 +886,29 @@
         <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
-          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
+          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer-bar">2020 - 2026 © Contrôle signature. — DocuSign.</footer>
+<footer class="footer-bar">2020 - 2026 &copy; Contr&ocirc;le signature.</footer>
 
 <script>
   const ADM_PASSWORD = atob('MDYwOTE5OTY=');
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const ADMIN_PIN = '1234';
-  const DEFAULT_GH_REPO = 'ckarca/portail';
-  const DEFAULT_GH_BRANCH = 'main';
   const FALLBACK_QR_BASE_URL = 'https://ckarca.github.io/portail/?q=';
   const ADM_TABS = ['qr', 'scanner', 'registre', 'formulaire', 'jpg2', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v17';
+  const STORAGE_KEY = 'docusign_sonas_portal_v16';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
-  const FIELDMAP_STORAGE_KEY = 'docusign_sonas_fieldmap_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
   let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
   let qrFallbackTimer = null, lastQrDataUrl = '';
-  let selectedFieldKey = 'qr';
-
-  function hydrateTokenFromPageConfig() {
-    const tokenInput = document.getElementById('ghToken');
-    if (!tokenInput || tokenInput.value.trim()) return;
-    const metaToken = document.querySelector('meta[name="github-pat"]')?.getAttribute('content')?.trim() || '';
-    const globalToken = (typeof window.DOCUSIGN_GITHUB_TOKEN === 'string') ? window.DOCUSIGN_GITHUB_TOKEN.trim() : '';
-    const injected = globalToken || metaToken;
-    if (injected) tokenInput.value = injected;
-  }
 
   const EMPTY_RECORD = {
     autorite: 'Certificat de responsabilité civile automobile', assure: '', adresse: '', profession: '', immat: '', chassis: '',
@@ -655,7 +919,6 @@
   };
 
   function normalizeChassisKey(key) { return String(key || '').trim().toUpperCase(); }
-
   function normalizeRecord(record = {}, fallbackKey = '') {
     const clean = (record && typeof record === 'object') ? record : {};
     const merged = { ...EMPTY_RECORD, ...clean };
@@ -668,50 +931,17 @@
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': normalizeRecord({ autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' }, 'WF0AXXWPMAFP82866'),
-    'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourceJpg: '112964_2.jpg' }, 'MAT494051L7L00204'),
-    'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourceJpg: '112959_2.jpg' }, 'GBH20-8045160')
+    'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourceJpg: '112964.jpg' }, 'MAT494051L7L00204'),
+    'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourceJpg: '112959.jpg' }, 'GBH20-8045160')
   };
 
   let KNOWN_RECORDS = Object.fromEntries(Object.entries(DEFAULT_RECORDS).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
 
-  const FIELD_DEFS = [
-    { key: 'assure', label: 'Nom assuré' },
-    { key: 'adresse', label: 'Adresse' },
-    { key: 'immat', label: 'Immatriculation' },
-    { key: 'chassis', label: 'Châssis' },
-    { key: 'marque', label: 'Marque' },
-    { key: 'modele', label: 'Modèle' },
-    { key: 'police', label: 'Police' },
-    { key: 'certificat', label: 'Certificat' },
-    { key: 'dateEmission', label: 'Date émission' },
-    { key: 'periode', label: 'Période' },
-    { key: 'montantTotal', label: 'Montant TTC' },
-    { key: 'places', label: 'Places' }
-  ];
-
-  function createDefaultFieldMap() {
-    return {
-      assure:       { enabled: false, x: 240, y: 540, size: 22, maskW: 540, maskH: 30 },
-      adresse:      { enabled: false, x: 240, y: 635, size: 20, maskW: 680, maskH: 28 },
-      immat:        { enabled: false, x: 240, y: 720, size: 20, maskW: 260, maskH: 28 },
-      chassis:      { enabled: false, x: 240, y: 760, size: 20, maskW: 320, maskH: 28 },
-      marque:       { enabled: false, x: 240, y: 800, size: 20, maskW: 220, maskH: 28 },
-      modele:       { enabled: false, x: 520, y: 800, size: 20, maskW: 220, maskH: 28 },
-      police:       { enabled: false, x: 560, y: 455, size: 20, maskW: 360, maskH: 28 },
-      certificat:   { enabled: false, x: 860, y: 455, size: 20, maskW: 280, maskH: 28 },
-      dateEmission: { enabled: false, x: 240, y: 455, size: 20, maskW: 220, maskH: 28 },
-      periode:      { enabled: false, x: 240, y: 680, size: 19, maskW: 420, maskH: 28 },
-      montantTotal: { enabled: false, x: 240, y: 900, size: 20, maskW: 220, maskH: 28 },
-      places:       { enabled: false, x: 860, y: 900, size: 20, maskW: 120, maskH: 28 }
-    };
-  }
-
   const JPG_SLOTS = [
-    { fileName: 'assurance-fond.png', fallbackFiles: ['112964.jpg', 'image1.png'], label: 'Modèle DOCX 1 — Certificat (fond + logos)', docMode: 'certificat', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
-    { fileName: 'assurance-fond.png', fallbackFiles: ['112959.jpg', 'image1.png'], label: 'Modèle DOCX 2 — Attestation / Cachet', docMode: 'attestation', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
+    { fileName: '112964.jpg', label: 'Papier 1 (112964.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
+    { fileName: '112959.jpg', label: 'Papier 2 (112959.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
   ];
   let activeJpgSlotIdx = 0;
-  const DOCX_ASSETS = { sonasLogo: null, arcaLogo: null, cachet: null };
 
   function formatFrDate(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
   function addOneYearFrDate(s) {
@@ -742,25 +972,6 @@
     b.style.background = state === 'err' ? '#fef2f2' : state === 'busy' ? '#fffbeb' : 'var(--success-bg)';
   }
   function setQrValidateStatus(msg, isErr = false) { const el = document.getElementById('qrValidateStatus'); if (!el) return; el.style.color = isErr ? '#b91c1c' : 'var(--success)'; el.textContent = msg; }
-
-  function getCurrentDocumentValues() {
-    const effet = (document.getElementById('inDateEffet')?.value || document.getElementById('qrClientEffet')?.value || '').trim();
-    const echeance = (document.getElementById('inDateEcheance')?.value || document.getElementById('qrClientEcheance')?.value || '').trim();
-    return {
-      assure: (document.getElementById('inAssure')?.value || document.getElementById('qrClientAssure')?.value || '').trim(),
-      adresse: (document.getElementById('inAdresse')?.value || document.getElementById('qrClientAdresse')?.value || '').trim(),
-      immat: (document.getElementById('inImmat')?.value || document.getElementById('qrClientImmat')?.value || '').trim(),
-      chassis: normalizeChassisKey(document.getElementById('inChassis')?.value || document.getElementById('qrClientChassis')?.value || ''),
-      marque: (document.getElementById('inMarque')?.value || '').trim(),
-      modele: (document.getElementById('inModele')?.value || '').trim(),
-      police: (document.getElementById('inPolice')?.value || '').trim(),
-      certificat: (document.getElementById('inCertificat')?.value || '').trim(),
-      dateEmission: effet || formatFrDate(new Date()),
-      periode: (document.getElementById('inPeriode')?.value || `du ${effet} au ${echeance}`).trim(),
-      montantTotal: (document.getElementById('inTtc')?.value || '').trim(),
-      places: (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || '4').trim()
-    };
-  }
 
   function buildDraftRecordFromQrInputs() {
     const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || 'NOUVEAU_CHASSIS') || 'NOUVEAU_CHASSIS';
@@ -924,7 +1135,7 @@
 
     await propagateGeneratedQrEverywhere(qrUrl);
     if (btn) btn.disabled = false;
-    setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant, champs & QR propagés.`);
+    setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant & QR propagés.`);
   }
 
   function loadStoredRegistry() {
@@ -1037,12 +1248,9 @@
   function utf8ToBase64(s) { const b = new TextEncoder().encode(s); let out = ''; for (let i = 0; i < b.length; i++) out += String.fromCharCode(b[i]); return btoa(out); }
 
   async function loadRemoteRegistry(showMsg = false) {
-    const repo = (document.getElementById('ghRepo')?.value || '').trim() || DEFAULT_GH_REPO;
-    const br = (document.getElementById('ghBranch')?.value || '').trim() || DEFAULT_GH_BRANCH;
-    const p = (document.getElementById('ghPath')?.value || 'registre.json').trim();
-    const bust = 't=' + Date.now();
+    const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), bust = 't=' + Date.now();
     const urls = [((window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) ? new URL('registre.json', window.location.href).toString() : 'registre.json') + '?' + bust];
-    if (repo) urls.push(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(br)}/${p}?${bust}`);
+    if (repo) urls.push(`https://raw.githubusercontent.com/${repo}/${br}/${p}?${bust}`);
     for (const u of urls) {
       try {
         const resp = await fetch(u, { cache: 'no-store' }); if (!resp.ok) continue;
@@ -1060,23 +1268,19 @@
   async function publishRegistryToGitHub(silent = false) {
     if (!silent) saveCurrentFormToRegistry(true);
     if (isPublishingGitHub) { pendingGitHubPublish = true; return false; }
-    const repo = (document.getElementById('ghRepo')?.value || '').trim();
-    const br = (document.getElementById('ghBranch')?.value || '').trim() || DEFAULT_GH_BRANCH;
-    const p = (document.getElementById('ghPath')?.value || 'registre.json').trim();
-    const tok = (document.getElementById('ghToken')?.value || '').trim();
+    const repo = (document.getElementById('ghRepo')?.value || '').trim(), br = (document.getElementById('ghBranch')?.value || 'main').trim(), p = (document.getElementById('ghPath')?.value || 'registre.json').trim(), tok = (document.getElementById('ghToken')?.value || '').trim();
     if (!repo || !tok) { if (!silent) setRegistryStatus('✗ Renseignez dépôt et token GitHub.'); return false; }
     isPublishingGitHub = true; pendingGitHubPublish = false; setAutoSyncBadge('Publication GitHub...', 'busy');
-    const api = `https://api.github.com/repos/${repo}/contents/${p}`;
-    const headers = { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+    const api = `https://api.github.com/repos/${repo}/contents/${p}`, headers = { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
     try {
       const b64 = utf8ToBase64(JSON.stringify(KNOWN_RECORDS, null, 2));
       let sha = '';
       const g = await fetch(`${api}?ref=${encodeURIComponent(br)}&_=${Date.now()}`, { headers, cache: 'no-store' });
       if (g.ok) sha = (await g.json()).sha || '';
-      const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: `Mise à jour auto registre QR (${br})`, content: b64, branch: br, ...(sha ? { sha } : {}) }) });
+      const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: 'Mise à jour auto registre QR', content: b64, branch: br, ...(sha ? { sha } : {}) }) });
       if (!put.ok) throw new Error('HTTP ' + put.status);
       const stamp = new Date().toLocaleTimeString('fr-FR');
-      setRegistryStatus(`✓ Publié sur GitHub (${br} — ${stamp}).`); setAutoSyncBadge(`Publié : ${stamp}`, 'ok');
+      setRegistryStatus(`✓ Publié sur GitHub (${stamp}).`); setAutoSyncBadge(`Publié : ${stamp}`, 'ok');
       return true;
     } catch (e) {
       setRegistryStatus('✗ Échec GitHub : ' + e.message); setAutoSyncBadge('Erreur GitHub', 'err');
@@ -1112,7 +1316,7 @@
     document.getElementById('panel-' + tab)?.classList.add('active');
     if (tab === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
     if (tab === 'registre') renderRegistryTable();
-    if (tab === 'jpg2') { renderJpgSlotsCards(); renderFieldMapTable(); renderActiveJpgSlotPreview(); }
+    if (tab === 'jpg2') { renderJpgSlotsCards(); renderActiveJpgSlotPreview(); }
   }
 
   function getComposedQrUrl() {
@@ -1281,60 +1485,25 @@
     if (document.getElementById('panel-jpg2')?.classList.contains('active')) renderActiveJpgSlotPreview();
   }
 
-  function saveFieldMapsToStorage() {
-    try {
-      const payload = JPG_SLOTS.map(s => ({
-        fileName: s.fileName,
-        qrX: s.qrX, qrY: s.qrY, qrSize: s.qrSize,
-        textX: s.textX, textY: s.textY, textSize: s.textSize,
-        fields: s.fields
-      }));
-      localStorage.setItem(FIELDMAP_STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) {}
-  }
-  function loadFieldMapsFromStorage() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(FIELDMAP_STORAGE_KEY) || 'null');
-      if (!Array.isArray(raw)) return;
-      raw.forEach((saved, idx) => {
-        const slot = JPG_SLOTS[idx]; if (!slot || !saved) return;
-        ['qrX','qrY','qrSize','textX','textY','textSize'].forEach(k => { if (typeof saved[k] === 'number') slot[k] = saved[k]; });
-        if (saved.fields && typeof saved.fields === 'object') {
-          const base = createDefaultFieldMap();
-          Object.keys(base).forEach(fk => { slot.fields[fk] = { ...base[fk], ...(saved.fields[fk] || {}) }; });
-        }
-      });
-    } catch (e) {}
-  }
-
   function saveState() {
     try {
       const fields = Object.fromEntries(['inAssure','inAdresse','inImmat','inChassis','inMarque','inModele','inPolice','inCertificat','inDateEffet','inDateEcheance','inPeriode','inTtc'].map(id => [id, document.getElementById(id).value]));
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         fields,
-        gh: {
-          repo: (document.getElementById('ghRepo').value || '').trim() || DEFAULT_GH_REPO,
-          branch: (document.getElementById('ghBranch').value || '').trim() || DEFAULT_GH_BRANCH,
-          path: document.getElementById('ghPath').value || 'registre.json',
-          autoPublish: document.getElementById('ghAutoPublish').checked
-        },
+        gh: { repo: document.getElementById('ghRepo').value, branch: document.getElementById('ghBranch').value, path: document.getElementById('ghPath').value, autoPublish: document.getElementById('ghAutoPublish').checked },
         api: { endpoint: document.getElementById('apiEndpointUrl').value },
         qrBase: document.getElementById('qrBaseUrl').value
       }));
-      saveFieldMapsToStorage();
     } catch (e) {}
   }
   function loadState() {
     try {
       const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
-      document.getElementById('ghBranch').value = DEFAULT_GH_BRANCH;
-      loadFieldMapsFromStorage();
       if (!d) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); return; }
       if (d.fields) Object.entries(d.fields).forEach(([id, v]) => { const el = document.getElementById(id); if (el && typeof v === 'string') el.value = v; });
       if (d.gh) {
-        document.getElementById('ghRepo').value = (d.gh.repo && d.gh.repo.trim()) ? d.gh.repo.trim() : DEFAULT_GH_REPO;
-        document.getElementById('ghBranch').value = (d.gh.branch && d.gh.branch.trim()) ? d.gh.branch.trim() : DEFAULT_GH_BRANCH;
+        document.getElementById('ghRepo').value = d.gh.repo || '';
+        document.getElementById('ghBranch').value = d.gh.branch || 'main';
         document.getElementById('ghPath').value = d.gh.path || 'registre.json';
         document.getElementById('ghAutoPublish').checked = !!d.gh.autoPublish;
       }
@@ -1348,11 +1517,7 @@
       document.getElementById('qrClientAdresse').value = document.getElementById('inAdresse').value;
       document.getElementById('qrClientEffet').value = document.getElementById('inDateEffet').value;
       document.getElementById('qrClientEcheance').value = document.getElementById('inDateEcheance').value;
-    } catch (e) {
-      document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
-      document.getElementById('ghBranch').value = DEFAULT_GH_BRANCH;
-      document.getElementById('qrBaseUrl').value = getCurrentPageQrBase();
-    }
+    } catch (e) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); }
   }
 
   function drawQr(retries = 6) {
@@ -1401,61 +1566,28 @@
     el.style.color = err ? '#b91c1c' : 'var(--success)';
     el.textContent = m;
   }
-  function loadSingleSlotWithFallback(slot, idx, candidates, cIdx = 0) {
-    if (cIdx >= candidates.length) {
-      setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
-      return;
-    }
+  function loadServerJpgSlots() {
     const base = (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
       ? new URL('./', window.location.href).toString()
       : '';
-    const candidate = candidates[cIdx];
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      slot.img = img;
-      slot.activeFile = candidate;
-      renderJpgSlotsCards();
-      if (idx === activeJpgSlotIdx) renderActiveJpgSlotPreview();
-    };
-    img.onerror = () => loadSingleSlotWithFallback(slot, idx, candidates, cIdx + 1);
-    img.src = `${base}${candidate}?t=${Date.now()}`;
-  }
-  function loadAssetImage(candidates, onLoaded) {
-    const base = (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
-      ? new URL('./', window.location.href).toString()
-      : '';
-    const list = Array.isArray(candidates) ? candidates : [candidates];
-    let i = 0;
-    const tryNext = () => {
-      if (i >= list.length) return;
-      const name = list[i++];
+    JPG_SLOTS.forEach((slot, idx) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => onLoaded(img, name);
-      img.onerror = tryNext;
-      img.src = `${base}${name}?t=${Date.now()}`;
-    };
-    tryNext();
-  }
-  function loadServerJpgSlots() {
-    loadAssetImage(['sonas-logo.png', 'docx_extracted/word/media/image3.png'], img => { DOCX_ASSETS.sonasLogo = img; renderActiveJpgSlotPreview(); });
-    loadAssetImage(['arca-logo.png', 'docx_extracted/word/media/image6.png'], img => { DOCX_ASSETS.arcaLogo = img; renderActiveJpgSlotPreview(); });
-    loadAssetImage(['sonas-cachet.png', 'docx_extracted/word/media/image5.png'], img => { DOCX_ASSETS.cachet = img; renderActiveJpgSlotPreview(); });
-    JPG_SLOTS.forEach((slot, idx) => {
-      const candidates = [slot.fileName, ...(slot.fallbackFiles || [])];
-      loadAssetImage(candidates, (img, loadedName) => {
+      img.onload = () => {
         slot.img = img;
-        slot.loadedFrom = loadedName;
         renderJpgSlotsCards();
         if (idx === activeJpgSlotIdx) renderActiveJpgSlotPreview();
-      });
+      };
+      img.onerror = () => {
+        setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
+      };
+      img.src = `${base}${slot.fileName}?t=${Date.now()}`;
     });
   }
   function renderJpgSlotsCards() {
     const grid = document.getElementById('jpgSlotsGrid'); if (!grid) return;
     grid.innerHTML = JPG_SLOTS.map((s, i) => {
-      const statusTxt = s.img ? `Chargé (${s.activeFile || s.fileName})` : 'En attente serveur';
+      const statusTxt = s.img ? 'Chargé depuis serveur' : 'En attente serveur';
       return `<div class="pdf-slot-card ${i===activeJpgSlotIdx?'active-slot':''}"><h3>${escapeHtml(s.label)}</h3><div class="pdf-slot-meta">${escapeHtml(s.fileName)} — ${escapeHtml(statusTxt)}</div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="tool-btn" onclick="selectJpgSlot(${i})">Sélectionner</button><button type="button" class="tool-btn active" onclick="exportJpgSlotPng(${i})">Exporter PNG</button></div></div>`;
     }).join('');
   }
@@ -1470,96 +1602,7 @@
     document.getElementById('jpgTextY').value = s.textY;
     document.getElementById('jpgTextSize').value = s.textSize;
     renderJpgSlotsCards();
-    renderFieldMapTable();
     renderActiveJpgSlotPreview();
-  }
-  function renderFieldMapTable() {
-    const tb = document.getElementById('fieldMapTableBody'); if (!tb) return;
-    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
-    const qrRow = `
-      <tr style="${selectedFieldKey === 'qr' ? 'background:#eff6ff;' : ''}">
-        <td><input type="radio" name="targetCoordField" ${selectedFieldKey === 'qr' ? 'checked' : ''} onchange="selectedFieldKey='qr';renderFieldMapTable();"></td>
-        <td><strong>QR Code</strong></td>
-        <td>—</td>
-        <td>${s.qrX}</td>
-        <td>${s.qrY}</td>
-        <td>${s.qrSize}</td>
-        <td>—</td>
-        <td>—</td>
-        <td><button type="button" class="mini-btn" onclick="selectedFieldKey='qr';renderFieldMapTable();">Cibler</button></td>
-      </tr>`;
-    const idRow = `
-      <tr style="${selectedFieldKey === 'id' ? 'background:#eff6ff;' : ''}">
-        <td><input type="radio" name="targetCoordField" ${selectedFieldKey === 'id' ? 'checked' : ''} onchange="selectedFieldKey='id';renderFieldMapTable();"></td>
-        <td><strong>Identifiant ID</strong></td>
-        <td>—</td>
-        <td>${s.textX}</td>
-        <td>${s.textY}</td>
-        <td>${s.textSize}</td>
-        <td>—</td>
-        <td>—</td>
-        <td><button type="button" class="mini-btn" onclick="selectedFieldKey='id';renderFieldMapTable();">Cibler</button></td>
-      </tr>`;
-    const fieldRows = FIELD_DEFS.map(def => {
-      const cfg = s.fields[def.key] || { enabled: false, x: 200, y: 500, size: 20, maskW: 300, maskH: 28 };
-      const sel = selectedFieldKey === def.key;
-      return `
-        <tr style="${sel ? 'background:#eff6ff;' : ''}">
-          <td><input type="radio" name="targetCoordField" ${sel ? 'checked' : ''} onchange="selectedFieldKey='${def.key}';renderFieldMapTable();"></td>
-          <td>${escapeHtml(def.label)}</td>
-          <td><input type="checkbox" ${cfg.enabled ? 'checked' : ''} onchange="updateFieldCfg('${def.key}','enabled',this.checked)"></td>
-          <td><input type="number" value="${cfg.x}" oninput="updateFieldCfg('${def.key}','x',+this.value||0)"></td>
-          <td><input type="number" value="${cfg.y}" oninput="updateFieldCfg('${def.key}','y',+this.value||0)"></td>
-          <td><input type="number" min="8" max="64" value="${cfg.size}" oninput="updateFieldCfg('${def.key}','size',+this.value||18)"></td>
-          <td><input type="number" min="20" max="1400" value="${cfg.maskW}" oninput="updateFieldCfg('${def.key}','maskW',+this.value||120)"></td>
-          <td><input type="number" min="10" max="140" value="${cfg.maskH}" oninput="updateFieldCfg('${def.key}','maskH',+this.value||26)"></td>
-          <td><button type="button" class="mini-btn" onclick="selectedFieldKey='${def.key}';renderFieldMapTable();">Cibler</button></td>
-        </tr>`;
-    }).join('');
-    tb.innerHTML = qrRow + idRow + fieldRows;
-  }
-  function updateFieldCfg(key, prop, val) {
-    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.fields?.[key]) return;
-    s.fields[key][prop] = val;
-    saveFieldMapsToStorage();
-    renderActiveJpgSlotPreview();
-  }
-  function resetActiveSlotFieldMap() {
-    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
-    s.fields = createDefaultFieldMap();
-    saveFieldMapsToStorage();
-    renderFieldMapTable();
-    renderActiveJpgSlotPreview();
-    setJpgStatus(`✓ Coordonnées des champs réinitialisées pour ${s.label}.`);
-  }
-  function exportFieldMapJson() {
-    const payload = JPG_SLOTS.map(s => ({
-      fileName: s.fileName,
-      qrX: s.qrX, qrY: s.qrY, qrSize: s.qrSize,
-      textX: s.textX, textY: s.textY, textSize: s.textSize,
-      fields: s.fields
-    }));
-    triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'coords-documents-serveur.json');
-  }
-  function importFieldMapJson(input) {
-    const f = input.files?.[0]; if (!f) return;
-    const r = new FileReader(); r.onload = ev => {
-      try {
-        const arr = JSON.parse(ev.target.result);
-        if (!Array.isArray(arr)) throw new Error('Format attendu : tableau');
-        arr.forEach((item, idx) => {
-          const s = JPG_SLOTS[idx]; if (!s || !item) return;
-          ['qrX','qrY','qrSize','textX','textY','textSize'].forEach(k => { if (typeof item[k] === 'number') s[k] = item[k]; });
-          if (item.fields && typeof item.fields === 'object') {
-            const base = createDefaultFieldMap();
-            Object.keys(base).forEach(fk => { s.fields[fk] = { ...base[fk], ...(item.fields[fk] || {}) }; });
-          }
-        });
-        saveFieldMapsToStorage();
-        selectJpgSlot(activeJpgSlotIdx);
-        setJpgStatus('✓ Coordonnées importées.');
-      } catch (e) { setJpgStatus('✗ Import coords invalide : ' + e.message, true); }
-    }; r.readAsText(f); input.value = '';
   }
   function syncJpgSlotFromInputs() {
     const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
@@ -1569,82 +1612,21 @@
     s.textX = +document.getElementById('jpgTextX').value || 0;
     s.textY = +document.getElementById('jpgTextY').value || 0;
     s.textSize = Math.max(8, +document.getElementById('jpgTextSize').value || 13);
-    saveFieldMapsToStorage();
-    renderFieldMapTable();
     renderActiveJpgSlotPreview();
   }
   async function renderActiveJpgSlotPreview() {
     const s = JPG_SLOTS[activeJpgSlotIdx], c = document.getElementById('jpgPreviewCanvas'); if (!c) return;
     const ctx = c.getContext('2d');
-    const w = 794, h = 1123;
+    if (!s?.img) {
+      c.width = 560; c.height = 170;
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 560, 170);
+      ctx.fillStyle = '#334155'; ctx.font = '14px Inter,sans-serif';
+      ctx.fillText(`Chargement serveur de ${s?.fileName || 'la document'}...`, 20, 90);
+      return;
+    }
+    const w = s.img.naturalWidth || s.img.width, h = s.img.naturalHeight || s.img.height;
     c.width = w; c.height = h;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
-    if (s?.img) {
-      ctx.save();
-      ctx.globalAlpha = 0.22;
-      ctx.drawImage(s.img, 0, 0, w, h);
-      ctx.restore();
-    }
-    // En-tête SONAS / ARCA issu de ASSURANCE.docx
-    ctx.fillStyle = '#0b2d6b';
-    ctx.fillRect(0, 0, w, 12);
-    if (DOCX_ASSETS.sonasLogo) ctx.drawImage(DOCX_ASSETS.sonasLogo, 36, 26, 230, 68);
-    if (DOCX_ASSETS.arcaLogo) ctx.drawImage(DOCX_ASSETS.arcaLogo, w - 210, 24, 174, 74);
-
-    const assure = (document.getElementById('inAssure')?.value || '').trim();
-    const adresse = (document.getElementById('inAdresse')?.value || '').trim();
-    const immat = (document.getElementById('inImmat')?.value || '').trim();
-    const chassis = normalizeChassisKey(document.getElementById('inChassis')?.value || '');
-    const marque = (document.getElementById('inMarque')?.value || '').trim();
-    const modele = (document.getElementById('inModele')?.value || '').trim();
-    const police = (document.getElementById('inPolice')?.value || '').trim();
-    const cert = (document.getElementById('inCertificat')?.value || '').trim();
-    const effet = (document.getElementById('inDateEffet')?.value || '').trim();
-    const echeance = (document.getElementById('inDateEcheance')?.value || '').trim();
-    const ttc = (document.getElementById('inTtc')?.value || '').trim();
-    const places = (document.getElementById('qrClientPlaces')?.value || '4').trim();
-    const remorque = (document.getElementById('qrClientRemorque')?.value || 'Non').trim();
-
-    ctx.fillStyle = '#0b2d6b';
-    ctx.font = '800 20px Inter,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(s?.docMode === 'attestation' ? 'ATTESTATION D’ASSURANCE AUTOMOBILE' : 'CERTIFICAT D’ASSURANCE D’UN VEHICULE TERRESTRE A MOTEUR', w / 2, 132);
-    ctx.textAlign = 'left';
-
-    const rows = [
-      ['Société d’assurance', 'SOCIETE NATIONALE D’ASSURANCE SA (SONAS) — Agrément ARCA 12007'],
-      ['N° Certificat', cert],
-      ['N° Police', police],
-      ['Nom de l’assuré', assure],
-      ['Adresse', adresse],
-      ['Immatriculation', immat],
-      ['N° Châssis', chassis],
-      ['Marque / Modèle', `${marque} ${modele}`.trim()],
-      ['Places / Remorque', `${places} places — Remorque : ${remorque}`],
-      ['Période de couverture', `du ${effet} au ${echeance}`],
-      ['Montant TTC', ttc]
-    ];
-
-    let y = 180;
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1;
-    rows.forEach(([label, val]) => {
-      ctx.strokeRect(36, y, w - 72, 46);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(37, y + 1, 250, 44);
-      ctx.fillStyle = '#0b2d6b';
-      ctx.font = '700 13px Inter,sans-serif';
-      ctx.fillText(label, 48, y + 28);
-      ctx.fillStyle = '#111827';
-      ctx.font = '600 13.5px Inter,sans-serif';
-      ctx.fillText(val || '-', 298, y + 28);
-      y += 46;
-    });
-
-    if (DOCX_ASSETS.cachet) {
-      ctx.drawImage(DOCX_ASSETS.cachet, 56, y + 26, 175, 135);
-    }
+    ctx.drawImage(s.img, 0, 0, w, h);
 
     buildIdsFromDocument();
     const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
@@ -1669,23 +1651,8 @@
     const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.img) return;
     const c = document.getElementById('jpgPreviewCanvas');
     const r = c.getBoundingClientRect();
-    const clickX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width));
-    const clickY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height));
-    const readout = document.getElementById('jpgClickCoordReadout');
-    if (readout) readout.textContent = `Clic aperçu : X=${clickX}, Y=${clickY}`;
-
-    if (selectedFieldKey === 'qr') {
-      s.qrX = Math.max(0, Math.round(clickX - s.qrSize / 2));
-      s.qrY = Math.max(0, Math.round(clickY - s.qrSize / 2));
-    } else if (selectedFieldKey === 'id') {
-      s.textX = clickX;
-      s.textY = clickY;
-    } else if (s.fields?.[selectedFieldKey]) {
-      s.fields[selectedFieldKey].x = clickX;
-      s.fields[selectedFieldKey].y = clickY;
-      s.fields[selectedFieldKey].enabled = true;
-    }
-    saveFieldMapsToStorage();
+    s.qrX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width - s.qrSize / 2));
+    s.qrY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height - s.qrSize / 2));
     selectJpgSlot(activeJpgSlotIdx);
   }
   async function exportJpgSlotPng(i) {
@@ -1695,7 +1662,7 @@
     const c = document.getElementById('jpgPreviewCanvas');
     c.toBlob(b => {
       if (b) triggerBlobDownload(b, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
-      setJpgStatus(`✓ ${s.fileName} exporté avec champs, identifiant & QR.`);
+      setJpgStatus(`✓ ${s.fileName} exporté avec identifiant & QR.`);
     }, 'image/png');
     activeJpgSlotIdx = prev;
   }
@@ -1706,13 +1673,11 @@
   async function initPortal() {
     loadStoredRegistry();
     loadState();
-    hydrateTokenFromPageConfig();
     applyTodayAndPlusOneYearDates(false);
     renderRegistryTable();
     refreshClientSelector(activeChassisKey);
     updateRegistrySnippetBox();
     renderJpgSlotsCards();
-    renderFieldMapTable();
     loadServerJpgSlots();
     applyAccessMode();
     syncAll(false);
@@ -1723,3 +1688,4 @@
 </script>
 </body>
 </html>
+
