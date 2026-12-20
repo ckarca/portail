@@ -200,6 +200,16 @@
     border-color: var(--primary);
   }
 
+  .adm-subbtn.danger-cta {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #b91c1c;
+  }
+
+  .adm-subbtn.danger-cta:hover {
+    background: #b91c1c;
+  }
+
   .tab-icon-saisie {
     display: inline-flex;
     align-items: center;
@@ -401,29 +411,28 @@
     color: #1f2937;
   }
 
-  /* Champs obligatoires : rouge UNIQUEMENT pendant la saisie (focus ou frappe active) */
+  /* Champs obligatoires : rouge visible en permanence (avant et pendant la saisie) */
+  .field-group.required-field label {
+    color: var(--req-red);
+  }
+
   .field-group.required-field .req-star {
     color: var(--req-red);
     font-weight: 700;
     margin-left: 2px;
-    display: none;
-  }
-
-  .field-group.required-field.is-typing label,
-  .field-group.required-field:focus-within label {
-    color: var(--req-red);
-  }
-
-  .field-group.required-field.is-typing .req-star,
-  .field-group.required-field:focus-within .req-star {
     display: inline;
+  }
+
+  .field-group.required-field .form-control {
+    border-color: var(--req-red);
+    background: var(--req-red-bg);
   }
 
   .field-group.required-field.is-typing .form-control,
   .field-group.required-field .form-control:focus {
-    border-color: var(--req-red);
-    background: var(--req-red-bg);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    border-color: #991b1b;
+    background: #fee2e2;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
     outline: none;
   }
 
@@ -749,6 +758,7 @@
         </span>
         NOUVEAU CLIENT
       </button>
+      <button type="button" class="adm-subbtn danger-cta" id="btnSaisirNouveauClient" onclick="clearClientFieldsForNewEntry()">SAISIR UN NOUVEAU CLIENT</button>
     </div>
   </div>
 
@@ -1232,6 +1242,51 @@
     });
   }
 
+  function clearClientFieldsForNewEntry() {
+    if (!isAdmUnlocked()) return;
+
+    // Conserver explicitement : Dépôt (propriétaire/nom), Branche et Chemin fichier JSON
+    const preservedGh = {
+      repo: document.getElementById('ghRepo')?.value ?? '',
+      branch: document.getElementById('ghBranch')?.value ?? 'main',
+      path: document.getElementById('ghPath')?.value ?? 'registre.json'
+    };
+
+    const fieldsToClear = [
+      'qrClientAssure', 'qrClientChassis', 'qrClientImmat', 'qrClientAdresse', 'qrClientPlaces',
+      'inAssure', 'inAdresse', 'inImmat', 'inChassis', 'inMarque', 'inModele',
+      'inPolice', 'inCertificat', 'inTtc',
+      'regAssure', 'regImmat', 'regChassis', 'regPlaces'
+    ];
+    fieldsToClear.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    const remorqueSel = document.getElementById('qrClientRemorque');
+    if (remorqueSel) remorqueSel.value = 'Non';
+    const qrClientSelect = document.getElementById('qrClientSelect');
+    if (qrClientSelect) qrClientSelect.value = '';
+
+    // Régénérer automatiquement Date effet (aujourd'hui) et Date échéance (+1 an)
+    applyTodayAndPlusOneYearDates(true);
+
+    // Restaurer les champs GitHub conservés
+    if (document.getElementById('ghRepo')) document.getElementById('ghRepo').value = preservedGh.repo;
+    if (document.getElementById('ghBranch')) document.getElementById('ghBranch').value = preservedGh.branch;
+    if (document.getElementById('ghPath')) document.getElementById('ghPath').value = preservedGh.path;
+
+    activeChassisKey = '';
+    updateRegistrySnippetBox();
+    composeQrUrl();
+    saveState();
+
+    switchTab('nouveau-client');
+    setRegistryStatus('✓ Champs client libérés (dates auto-générées ; Dépôt, Branche et Chemin JSON conservés).');
+    setQrValidateStatus('Nouveau client prêt : saisissez les champs rouges obligatoires.');
+    document.getElementById('inAssure')?.focus();
+  }
+
   function onOcrFilePicked(input) {
     const file = input.files?.[0];
     if (!file) return;
@@ -1497,18 +1552,8 @@
   }
 
   function startNewClientInQrEditor() {
-    document.getElementById('qrClientSelect').value = '';
-    document.getElementById('qrClientAssure').value = '';
-    document.getElementById('qrClientChassis').value = '';
-    document.getElementById('qrClientImmat').value = '';
-    document.getElementById('qrClientAdresse').value = '';
-    document.getElementById('qrClientPlaces').value = '4';
-    document.getElementById('qrClientRemorque').value = 'Non';
-    applyTodayAndPlusOneYearDates(true);
-    updateRegistrySnippetBox();
-    syncQrClientToMainForm();
-    document.getElementById('qrClientChassis').focus();
-    setQrValidateStatus('Nouveau client prêt : dates du jour et +1 an appliquées.');
+    clearClientFieldsForNewEntry();
+    switchTab('qr');
   }
 
   function syncQrClientToMainForm() {
