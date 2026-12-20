@@ -1,3 +1,4 @@
+Voici le script HTML complet et propre, avec la modification de l'onglet ADM remplacé par un petit point ., le formulaire de contact « Envoie-nous un message! » et le pied de page 2020 - 2026 © Contrôle signature. :
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -139,6 +140,20 @@
   .dropdown-item:hover,
   .dropdown-item.active {
     background: var(--primary);
+    color: #ffffff;
+  }
+
+  .dropdown-item.adm-dot-item {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #9ca3af;
+    padding: 6px 16px 8px;
+    line-height: 1;
+  }
+
+  .dropdown-item.adm-dot-item:hover,
+  .dropdown-item.adm-dot-item.active {
     color: #ffffff;
   }
 
@@ -425,11 +440,35 @@
   .btn-success-solid { display: inline-block; background: var(--success); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
   .btn-secondary-outline { display: inline-block; background: #fff; color: #374151; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
 
-  .contact-box { max-width: 640px; margin: 28px auto 0; padding-top: 8px; }
-  .contact-box h3 { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 14px; }
+  .contact-box { max-width: 640px; margin: 32px auto 0; padding-top: 6px; }
+  .contact-box h3 { font-size: 21px; font-weight: 500; color: #374151; margin-bottom: 14px; }
   .contact-field { margin-bottom: 12px; }
+  .contact-input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+    color: #111827;
+    outline: none;
+  }
+  .contact-input::placeholder { color: #6b7280; }
+  .contact-input:focus { border-color: #0ea5e9; }
+  .contact-textarea { min-height: 155px; resize: vertical; }
   .contact-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
-  .btn-send-msg { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-send-msg {
+    background: #0ea5e9;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-send-msg:hover { background: #0284c7; }
   .msg-feedback { margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; display: none; }
 
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -486,7 +525,14 @@
   .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
   .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
-  .footer-bar { background: #0f172a; color: #cbd5e1; text-align: center; padding: 15px 20px; font-size: 12px; margin-top: 30px; }
+  .footer-bar {
+    background: #2b2f33;
+    color: #e5e7eb;
+    text-align: center;
+    padding: 15px 20px;
+    font-size: 13px;
+    margin-top: 30px;
+  }
 
   .pdf-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0 18px; }
   .pdf-slot-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: all 0.15s ease; }
@@ -510,14 +556,14 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
+      <button type="button" class="dropdown-item adm-dot-item" id="menuItemAdm" onclick="openAdmPrompt()" aria-label="Accès" title=".">.</button>
     </div>
   </div>
 </header>
 
 <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
   <div class="adm-modal-card">
-    <h3>Accès ADM</h3>
+    <h3>Accès</h3>
     <input type="password" class="form-control" id="admPasswordInput" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdmPassword()">
     <div class="adm-modal-actions">
       <button type="button" class="btn-secondary-outline" onclick="closeAdmPrompt()">Annuler</button>
@@ -530,10 +576,10 @@
   <div class="adm-shell no-print" id="admShell">
     <div class="adm-shell-header">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong>Espace ADM déverrouillé</strong>
+        <strong>Espace déverrouillé</strong>
         <span class="adm-status-pill" id="autoSyncBadge">Synchro auto active</span>
       </div>
-      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
+      <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
     </div>
     <div class="adm-subnav">
       <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
@@ -592,9 +638,9 @@
 
       <div class="contact-box" id="contactSection">
         <h3>Envoie-nous un message!</h3>
-        <div class="contact-field"><input type="email" class="form-control" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
-        <div class="contact-field"><input type="text" class="form-control" id="msgSubject" placeholder="Votre sujet..."></div>
-        <div class="contact-field"><textarea class="form-control" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
+        <div class="contact-field"><input type="email" class="contact-input" id="msgEmail" placeholder="Votre adresse e-mail*..."></div>
+        <div class="contact-field"><input type="text" class="contact-input" id="msgSubject" placeholder="Votre sujet..."></div>
+        <div class="contact-field"><textarea class="contact-input contact-textarea" id="msgBody" rows="5" placeholder="Votre message*..."></textarea></div>
         <div class="contact-submit-row"><button type="button" class="btn-send-msg" onclick="sendContactMessage()">Envoyer le message</button></div>
         <div class="msg-feedback" id="msgFeedback"></div>
       </div>
@@ -839,14 +885,14 @@
         <p style="color:var(--success);font-weight:700;margin-bottom:12px;">✓ Studio déverrouillé.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button type="button" class="btn-success-solid" onclick="window.print()">Imprimer</button>
-          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller ADM</button>
+          <button type="button" class="btn-secondary-outline" onclick="lockAdmMode()">Verrouiller</button>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer-bar">2020 - 2026 © Contrôle signature. — DocuSign.</footer>
+<footer class="footer-bar">2020 - 2026 &copy; Contr&ocirc;le signature.</footer>
 
 <script>
   const ADM_PASSWORD = atob('MDYwOTE5OTY=');
@@ -858,7 +904,7 @@
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
-  let captchaIdx = 0, freeTextEditEnabled = false;
+  let captchaIdx = 0;
   let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
   let qrFallbackTimer = null, lastQrDataUrl = '';
@@ -871,10 +917,7 @@
     immatRemorque: '', usageVehicule: '', typeGarantie: '', numMoteur: '', montantHT: '', montantTVA: '', exonere: '', montantTotal: '', sourceJpg: ''
   };
 
-  function normalizeChassisKey(key) {
-    return String(key || '').trim().toUpperCase();
-  }
-
+  function normalizeChassisKey(key) { return String(key || '').trim().toUpperCase(); }
   function normalizeRecord(record = {}, fallbackKey = '') {
     const clean = (record && typeof record === 'object') ? record : {};
     const merged = { ...EMPTY_RECORD, ...clean };
@@ -1644,3 +1687,4 @@
 </script>
 </body>
 </html>
+
