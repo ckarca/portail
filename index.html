@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 <style>
   :root {
     --primary: #0088e8;
@@ -569,6 +570,57 @@
   .scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .scanner-status { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 10px; }
 
+  .ocr-split {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.15fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .ocr-split { grid-template-columns: 1fr; }
+  }
+
+  .ocr-preview-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ocr-preview-box img {
+    max-width: 100%;
+    max-height: 360px;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+
+  .ocr-text-area {
+    width: 100%;
+    min-height: 260px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #0f172a;
+    background: #ffffff;
+    resize: vertical;
+  }
+
+  .ocr-inject-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
   .editor-toolbar { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
   .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .toolbar-row:last-child { margin-bottom: 0; }
@@ -659,6 +711,7 @@
     <div class="adm-subnav">
       <button type="button" class="adm-subbtn active" data-tab="qr" onclick="switchTab('qr')">Générateur QR</button>
       <button type="button" class="adm-subbtn" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
+      <button type="button" class="adm-subbtn" data-tab="scanner-doc" onclick="switchTab('scanner-doc')">Scanner Doc (OCR)</button>
       <button type="button" class="adm-subbtn" data-tab="nouveau-client" onclick="switchTab('nouveau-client')">
         <span class="tab-icon-saisie" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -897,6 +950,52 @@
     </div>
   </section>
 
+  <section id="panel-scanner-doc" class="panel">
+    <div class="hero-verify-card">
+      <h1>Scanner de Document (OCR)</h1>
+      <p class="lead">Importez une photo ou capturez un document (imprimé ou manuscrit lisible), sélectionnez le texte reconnu puis copiez-le ou injectez-le directement dans les champs.</p>
+
+      <div class="toolbar-row" style="justify-content:center;margin-bottom:14px;">
+        <button type="button" class="tool-btn active" onclick="document.getElementById('ocrFileInput').click()">Importer image / photo</button>
+        <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="onOcrFilePicked(this)">
+        <button type="button" class="tool-btn" onclick="document.getElementById('ocrCameraInput').click()">Prendre photo</button>
+        <input type="file" id="ocrCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onOcrFilePicked(this)">
+        <select id="ocrLangSelect" class="tool-select">
+          <option value="fra" selected>Français (fra)</option>
+          <option value="eng">Anglais (eng)</option>
+          <option value="fra+eng">Français + Anglais</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="ocrEnhanceContrast" checked> Contraste manuscrit
+        </label>
+        <button type="button" class="btn-primary" style="width:auto;" id="btnRunOcr" onclick="runDocumentOcr()">Extraire le texte</button>
+      </div>
+
+      <div class="copy-status" id="ocrStatus" style="text-align:center;">Prêt : importez ou prenez une photo de document.</div>
+
+      <div class="ocr-split">
+        <div class="ocr-preview-box" id="ocrPreviewBox">
+          <span style="color:#6b7280;font-size:13.5px;">Aperçu du document ici</span>
+        </div>
+
+        <div>
+          <label for="ocrTextOutput" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Texte reconnu (sélectionnable)</label>
+          <textarea id="ocrTextOutput" class="ocr-text-area" placeholder="Le texte extrait apparaîtra ici. Sélectionnez un extrait et copiez-le (Ctrl+C), ou utilisez les boutons ci-dessous."></textarea>
+
+          <div class="ocr-inject-bar">
+            <button type="button" class="tool-btn" onclick="copyOcrSelectionOrAll()">Copier sélection / tout</button>
+            <button type="button" class="tool-btn" onclick="injectOcrTextToField('assure')">→ Assuré</button>
+            <button type="button" class="tool-btn" onclick="injectOcrTextToField('chassis')">→ Châssis</button>
+            <button type="button" class="tool-btn" onclick="injectOcrTextToField('immat')">→ Immat</button>
+            <button type="button" class="tool-btn" onclick="injectOcrTextToField('adresse')">→ Adresse</button>
+            <button type="button" class="tool-btn" onclick="injectOcrTextToField('effet')">→ Date effet</button>
+          </div>
+          <div class="copy-status" id="ocrInjectFeedback" style="margin-top:8px;margin-bottom:0;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="panel-nouveau-client" class="panel">
     <div class="hero-verify-card">
       <h1 class="title-nouveau-client">
@@ -1006,7 +1105,7 @@
   const ADM_PASSWORD = atob('MDYwOTE5OTY='); // 06091996
   const ADM_SESSION_KEY = 'docusign_adm_unlocked_v1';
   const FALLBACK_QR_BASE_URL = 'https://ck.arca.cd.github.io/portail/?q=';
-  const ADM_TABS = ['qr', 'scanner', 'nouveau-client'];
+  const ADM_TABS = ['qr', 'scanner', 'scanner-doc', 'nouveau-client'];
   const STORAGE_KEY = 'docusign_sonas_portal_v16';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
@@ -1019,6 +1118,7 @@
   let autoPublishTimer = null;
   let isPublishingGitHub = false;
   let pendingGitHubPublish = false;
+  let ocrImageSrc = '';
 
   const EMPTY_RECORD = {
     autorite: 'Certificat de responsabilité civile automobile',
@@ -1082,6 +1182,121 @@
   let KNOWN_RECORDS = Object.fromEntries(
     Object.entries(DEFAULT_RECORDS).map(([k, v]) => [k, normalizeRecord(v, k)])
   );
+
+  function onOcrFilePicked(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      ocrImageSrc = String(ev.target.result || '');
+      const box = document.getElementById('ocrPreviewBox');
+      if (box) box.innerHTML = `<img src="${ocrImageSrc}" alt="Aperçu document">`;
+      document.getElementById('ocrStatus').textContent = 'Image chargée — cliquez sur "Extraire le texte".';
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  function buildOcrSourceCanvas(img, enhanceContrast) {
+    const maxW = 1600;
+    const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    if (enhanceContrast) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const boosted = Math.max(0, Math.min(255, (gray - 128) * 1.45 + 128));
+        d[i] = d[i + 1] = d[i + 2] = boosted;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    return canvas;
+  }
+
+  async function runDocumentOcr() {
+    const statusEl = document.getElementById('ocrStatus');
+    const outputEl = document.getElementById('ocrTextOutput');
+    const btn = document.getElementById('btnRunOcr');
+    if (!ocrImageSrc) { statusEl.textContent = '✗ Importez ou prenez une photo d’abord.'; return; }
+    if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
+      statusEl.textContent = '✗ Moteur OCR non chargé (vérifiez la connexion internet).';
+      return;
+    }
+    const lang = document.getElementById('ocrLangSelect')?.value || 'fra';
+    const enhance = !!document.getElementById('ocrEnhanceContrast')?.checked;
+    if (btn) btn.disabled = true;
+    statusEl.textContent = 'Préparation de l’image...';
+
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = ocrImageSrc;
+      });
+      const canvas = buildOcrSourceCanvas(img, enhance);
+      const res = await Tesseract.recognize(canvas, lang, {
+        logger: (m) => {
+          if (m?.status === 'recognizing text' && typeof m.progress === 'number') {
+            statusEl.textContent = `Reconnaissance en cours... ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+      const text = (res?.data?.text || '').trim();
+      outputEl.value = text;
+      statusEl.textContent = text ? '✓ Texte extrait — sélectionnez la partie voulue pour copier ou injecter.' : '⚠ Aucun texte détecté.';
+    } catch (err) {
+      statusEl.textContent = '✗ Erreur OCR : ' + err.message;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function getSelectedOrFullOcrText() {
+    const el = document.getElementById('ocrTextOutput');
+    if (!el) return '';
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    const selected = el.value.slice(start, end).trim();
+    return selected || el.value.trim();
+  }
+
+  function copyOcrSelectionOrAll() {
+    const text = getSelectedOrFullOcrText();
+    const fb = document.getElementById('ocrInjectFeedback');
+    if (!text) { if (fb) fb.textContent = 'Aucun texte à copier.'; return; }
+    const done = () => {
+      if (fb) fb.textContent = '✓ Texte copié dans le presse-papiers.';
+      setTimeout(() => { if (fb) fb.textContent = ''; }, 2500);
+    };
+    navigator.clipboard?.writeText(text).then(done).catch(() => { document.getElementById('ocrTextOutput')?.select(); document.execCommand('copy'); done(); });
+  }
+
+  function injectOcrTextToField(target) {
+    const text = getSelectedOrFullOcrText();
+    const fb = document.getElementById('ocrInjectFeedback');
+    if (!text) { if (fb) fb.textContent = 'Sélectionnez d’abord un texte.'; return; }
+    const singleLine = text.replace(/\s+/g, ' ').trim();
+    const map = {
+      assure: ['qrClientAssure', 'inAssure', 'regAssure'],
+      chassis: ['qrClientChassis', 'inChassis', 'regChassis'],
+      immat: ['qrClientImmat', 'inImmat', 'regImmat'],
+      adresse: ['qrClientAdresse', 'inAdresse'],
+      effet: ['qrClientEffet', 'inDateEffet', 'regDateEffet']
+    };
+    (map[target] || []).forEach((id) => { const el = document.getElementById(id); if (el) el.value = singleLine; });
+    if (target === 'chassis') onChassisInput();
+    else if (target === 'effet') autoSyncEcheanceFromEffet();
+    else syncQrClientToMainForm();
+    if (fb) fb.textContent = `✓ Injecté dans ${target} : "${singleLine}"`;
+  }
 
   function formatFrDate(dateObj) {
     const dd = String(dateObj.getDate()).padStart(2, '0');
