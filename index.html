@@ -1410,7 +1410,6 @@
       applyAccessMode();
       syncAll(false);
       await loadRemoteRegistry(false);
-      if (window.location?.search && /[?&](q|doc|chassis|vin)=/.test(window.location.search)) applyAutoQrVerification(window.location.href);
     }
     initPortal();
   </script>
