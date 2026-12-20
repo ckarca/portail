@@ -70,7 +70,7 @@
   .dropdown-item { display: block; width: 100%; text-align: left; padding: 12px 16px; border: none; background: #ffffff; color: #374151; font-size: 13.5px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
   .dropdown-item:hover, .dropdown-item.active { background: var(--primary); color: #ffffff; }
 
-  .container { max-width: 1040px; width: 100%; margin: 22px auto; padding: 0 16px 40px; flex: 1; }
+  .container { max-width: 1080px; width: 100%; margin: 22px auto; padding: 0 16px 40px; flex: 1; }
 
   .adm-shell { display: none; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
   .adm-shell.open { display: block; }
@@ -86,7 +86,7 @@
 
   .hero-verify-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 28px 22px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
   .hero-verify-card h1 { font-size: 27px; font-weight: 800; text-align: center; margin-bottom: 12px; color: var(--navy); letter-spacing: -0.4px; }
-  .hero-verify-card p.lead { text-align: center; color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 auto 24px; }
+  .hero-verify-card p.lead { text-align: center; color: var(--muted); font-size: 15px; max-width: 780px; margin: 0 auto 24px; }
 
   .verify-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 20px; background: #ffffff; max-width: 640px; margin: 0 auto; box-shadow: var(--shadow-sm); }
   .verify-box h2 { font-size: 20px; font-weight: 700; color: #1f2937; text-align: center; margin-bottom: 18px; }
@@ -186,7 +186,7 @@
 
   .adm-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
   .adm-modal-backdrop.open { display: flex; }
-  .adm-modal-card { width: 100%; max-width: 380px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
+  .adm-modal-card { width: 100%; max-width: 360px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
   .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
   .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
@@ -201,12 +201,19 @@
   .pdf-preview-wrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
   .pdf-coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
   .pdf-coords-grid label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
+
+  .field-map-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  .field-map-table th, .field-map-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .field-map-table th { background: #f1f5f9; color: var(--navy); }
+  .field-map-table input[type="number"] { width: 74px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; }
+  .field-map-table input[type="text"] { width: 100%; min-width: 140px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; }
+  .coord-readout { font-size: 12px; font-family: ui-monospace, monospace; color: var(--navy); background: #eef2ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #c7d2fe; }
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <div class="brand-logo" onclick="goMenuAccueil()" title="Accueil (double-clic : accès ADM)">
+  <div class="brand-logo" onclick="goMenuAccueil()">
     <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
   </div>
   <div class="menu-wrapper" id="menuWrapper">
@@ -214,22 +221,10 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item" id="menuItemHelp" onclick="openHelpModal()" title="Aide">?</button>
+      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
     </div>
   </div>
 </header>
-
-<div class="adm-modal-backdrop" id="helpModalBackdrop" onclick="if(event.target===this) closeHelpModal()">
-  <div class="adm-modal-card">
-    <h3>Aide — Vérification</h3>
-    <p style="font-size:13.5px;color:#4b5563;margin-bottom:12px;">
-      Choisissez un fichier PDF, saisissez le code anti-robot puis cliquez sur <strong>Vérifier</strong>, ou scannez le QR code du document.
-    </p>
-    <div class="adm-modal-actions">
-      <button type="button" class="btn-primary" style="width:auto;" onclick="closeHelpModal()">Fermer</button>
-    </div>
-  </div>
-</div>
 
 <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
   <div class="adm-modal-card">
@@ -320,7 +315,7 @@
   <section id="panel-qr" class="panel">
     <div class="hero-verify-card">
       <h1>Générateur de Code QR Automatique</h1>
-      <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant + QR sur les 2 documents serveur.</p>
+      <p class="lead">Créez ou modifiez un client, générez son QR et cliquez sur <strong>VALIDER</strong> pour enregistrer, publier et propager l’identifiant, les champs texte et le QR sur les 2 documents serveur.</p>
 
       <div class="qr-client-split">
         <div class="qr-client-box">
@@ -395,7 +390,7 @@
         <div class="url-preview-box" id="qrPayloadPreview"></div>
         <div class="copy-status" id="copyStatus"></div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); syncAllJpgSlotsAutoQr();">Synchroniser identifiant &amp; QR</button>
+          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); renderActiveJpgSlotPreview();">Synchroniser identifiant &amp; QR</button>
           <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
           <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
           <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
@@ -439,7 +434,7 @@
   <section id="panel-registre" class="panel">
     <div class="hero-verify-card">
       <h1>Registre &amp; Stockage En Ligne</h1>
-      <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, le QR et les 2 documents serveur.</p>
+      <p class="lead">Chaque modification est normalisée et synchronisée automatiquement avec l’identifiant, les champs texte, le QR et les 2 documents serveur.</p>
       <div class="grid-2">
         <div class="field-group"><label for="regAssure">Assuré</label><input type="text" class="form-control" id="regAssure"></div>
         <div class="field-group"><label for="regImmat">Immatriculation</label><input type="text" class="form-control" id="regImmat"></div>
@@ -522,10 +517,10 @@
         <div class="field-group"><label for="inTtc">Montant TTC</label><input type="text" class="form-control" id="inTtc" value="122.67 USD" oninput="syncAll()"></div>
       </div>
       <div class="checkbox-grid">
-        <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked> Privé</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel"> Professionnel</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkTransport"> Transport</label>
-        <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked> RC</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkPrive" checked onchange="syncAll()"> Privé</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkProfessionnel" onchange="syncAll()"> Professionnel</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkTransport" onchange="syncAll()"> Transport</label>
+        <label><input type="checkbox" class="sync-chk" data-key="chkRC" checked onchange="syncAll()"> RC</label>
       </div>
       <button type="button" class="btn-primary" onclick="switchTab('jpg2')">Voir les 2 documents serveur</button>
     </div>
@@ -533,8 +528,8 @@
 
   <section id="panel-jpg2" class="panel">
     <div class="hero-verify-card">
-      <h1>Documents Serveur (2) — Identifiant &amp; QR Auto</h1>
-      <p class="lead">Les images <strong>112964_2.jpg</strong> et <strong>112959_2.jpg</strong> chargées depuis le serveur restent intactes. L’identifiant généré et le QR sont pré-rendus automatiquement sur les 2 documents.</p>
+      <h1>Documents Serveur (2) — Champs Auto, Identifiant &amp; QR</h1>
+      <p class="lead">Les images <strong>112964_2.jpg</strong> et <strong>112959_2.jpg</strong> (avec repli automatique sur <strong>112964.jpg</strong> / <strong>112959.jpg</strong>) chargées depuis le serveur restent intactes. Le rendu Canvas applique en temps réel les champs texte, l’identifiant et le QR à l’export PNG.</p>
       <div class="pdf-slots-grid" id="jpgSlotsGrid"></div>
       <div class="editor-toolbar">
         <div class="toolbar-row">
@@ -542,6 +537,15 @@
           <button type="button" class="tool-btn" onclick="loadServerJpgSlots()">Recharger serveur</button>
           <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(activeJpgSlotIdx)">Exporter PNG actif</button>
           <button type="button" class="tool-btn" onclick="exportAllJpgSlotsPng()">Exporter les 2 PNG</button>
+          <button type="button" class="tool-btn" onclick="exportFieldMapJson()">Exporter coords JSON</button>
+          <button type="button" class="tool-btn" onclick="document.getElementById('importFieldMapInput').click()">Importer coords</button>
+          <input type="file" id="importFieldMapInput" accept=".json,application/json" style="display:none" onchange="importFieldMapJson(this)">
+          <button type="button" class="tool-btn danger" onclick="resetActiveSlotFieldMap()">Réinitialiser coords</button>
+        </div>
+        <div class="toolbar-row">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="jpgOverlayFieldsChk" checked onchange="syncJpgSlotFromInputs()"> Champs texte auto
+          </label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="jpgOverlayTextChk" checked onchange="syncJpgSlotFromInputs()"> Identifiant auto
           </label>
@@ -549,8 +553,12 @@
             <input type="checkbox" id="jpgOverlayQrChk" checked onchange="syncJpgSlotFromInputs()"> QR auto
           </label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="jpgCoverOldQrChk" onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
+            <input type="checkbox" id="jpgCoverOldQrChk" checked onchange="syncJpgSlotFromInputs()"> Masquer ancien QR
           </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="jpgShowGuidesChk" onchange="renderActiveJpgSlotPreview()"> Repères
+          </label>
+          <span class="coord-readout" id="jpgClickCoordReadout">Clic aperçu : X=—, Y=—</span>
         </div>
         <div class="pdf-coords-grid">
           <div><label for="jpgQrX">QR X (px)</label><input type="number" class="form-control" id="jpgQrX" value="310" oninput="syncJpgSlotFromInputs()"></div>
@@ -560,7 +568,30 @@
           <div><label for="jpgTextY">ID Y (px)</label><input type="number" class="form-control" id="jpgTextY" value="945" oninput="syncJpgSlotFromInputs()"></div>
           <div><label for="jpgTextSize">Taille ID</label><input type="number" min="8" max="36" class="form-control" id="jpgTextSize" value="13" oninput="syncJpgSlotFromInputs()"></div>
         </div>
-        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le QR. Les fichiers serveur ne sont jamais modifiés.</div>
+
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--navy);">Calibrage précis des champs texte (X, Y, Police, Masque) — cliquez sur une ligne puis sur l’aperçu</summary>
+          <div style="overflow-x:auto;">
+            <table class="field-map-table">
+              <thead>
+                <tr>
+                  <th>Cible</th>
+                  <th>Champ</th>
+                  <th>Actif</th>
+                  <th>X</th>
+                  <th>Y</th>
+                  <th>Taille</th>
+                  <th>Largeur masque</th>
+                  <th>Hauteur masque</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fieldMapTableBody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="copy-status" id="jpgStudioStatus" style="margin-top:8px;">Cliquez sur l’aperçu pour positionner le champ sélectionné ou le QR. Les fichiers serveur ne sont jamais modifiés.</div>
       </div>
       <div style="text-align:center;"><div class="pdf-preview-wrap"><canvas id="jpgPreviewCanvas" onclick="onJpgPreviewClick(event)"></canvas></div></div>
     </div>
@@ -595,16 +626,17 @@
   const DEFAULT_GH_BRANCH = 'main';
   const FALLBACK_QR_BASE_URL = 'https://ckarca.github.io/portail/?q=';
   const ADM_TABS = ['qr', 'scanner', 'registre', 'formulaire', 'jpg2', 'studio'];
-  const STORAGE_KEY = 'docusign_sonas_portal_v16';
+  const STORAGE_KEY = 'docusign_sonas_portal_v17';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
+  const FIELDMAP_STORAGE_KEY = 'docusign_sonas_fieldmap_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
   let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
-  let qrFallbackTimer = null, lastQrDataUrl = '', jpgSyncTimer = null;
+  let qrFallbackTimer = null, lastQrDataUrl = '';
+  let selectedFieldKey = 'qr';
 
-  /* Optionnel (usage local/privé uniquement) : window.DOCUSIGN_GITHUB_TOKEN = '...'; */
   function hydrateTokenFromPageConfig() {
     const tokenInput = document.getElementById('ghToken');
     if (!tokenInput || tokenInput.value.trim()) return;
@@ -642,9 +674,41 @@
 
   let KNOWN_RECORDS = Object.fromEntries(Object.entries(DEFAULT_RECORDS).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
 
+  const FIELD_DEFS = [
+    { key: 'assure', label: 'Nom assuré' },
+    { key: 'adresse', label: 'Adresse' },
+    { key: 'immat', label: 'Immatriculation' },
+    { key: 'chassis', label: 'Châssis' },
+    { key: 'marque', label: 'Marque' },
+    { key: 'modele', label: 'Modèle' },
+    { key: 'police', label: 'Police' },
+    { key: 'certificat', label: 'Certificat' },
+    { key: 'dateEmission', label: 'Date émission' },
+    { key: 'periode', label: 'Période' },
+    { key: 'montantTotal', label: 'Montant TTC' },
+    { key: 'places', label: 'Places' }
+  ];
+
+  function createDefaultFieldMap() {
+    return {
+      assure:       { enabled: false, x: 240, y: 540, size: 22, maskW: 540, maskH: 30 },
+      adresse:      { enabled: false, x: 240, y: 635, size: 20, maskW: 680, maskH: 28 },
+      immat:        { enabled: false, x: 240, y: 720, size: 20, maskW: 260, maskH: 28 },
+      chassis:      { enabled: false, x: 240, y: 760, size: 20, maskW: 320, maskH: 28 },
+      marque:       { enabled: false, x: 240, y: 800, size: 20, maskW: 220, maskH: 28 },
+      modele:       { enabled: false, x: 520, y: 800, size: 20, maskW: 220, maskH: 28 },
+      police:       { enabled: false, x: 560, y: 455, size: 20, maskW: 360, maskH: 28 },
+      certificat:   { enabled: false, x: 860, y: 455, size: 20, maskW: 280, maskH: 28 },
+      dateEmission: { enabled: false, x: 240, y: 455, size: 20, maskW: 220, maskH: 28 },
+      periode:      { enabled: false, x: 240, y: 680, size: 19, maskW: 420, maskH: 28 },
+      montantTotal: { enabled: false, x: 240, y: 900, size: 20, maskW: 220, maskH: 28 },
+      places:       { enabled: false, x: 860, y: 900, size: 20, maskW: 120, maskH: 28 }
+    };
+  }
+
   const JPG_SLOTS = [
-    { fileName: '112964_2.jpg', fallbackFileName: '112964.jpg', label: 'Papier 1 (112964_2.jpg)', img: null, dataUrl: '', previewDataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
-    { fileName: '112959_2.jpg', fallbackFileName: '112959.jpg', label: 'Papier 2 (112959_2.jpg)', img: null, dataUrl: '', previewDataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
+    { fileName: '112964_2.jpg', fallbackFiles: ['112964.jpg'], label: 'Papier 1 (112964_2.jpg)', img: null, activeFile: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13, fields: createDefaultFieldMap() },
+    { fileName: '112959_2.jpg', fallbackFiles: ['112959.jpg'], label: 'Papier 2 (112959_2.jpg)', img: null, activeFile: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13, fields: createDefaultFieldMap() }
   ];
   let activeJpgSlotIdx = 0;
 
@@ -677,6 +741,25 @@
     b.style.background = state === 'err' ? '#fef2f2' : state === 'busy' ? '#fffbeb' : 'var(--success-bg)';
   }
   function setQrValidateStatus(msg, isErr = false) { const el = document.getElementById('qrValidateStatus'); if (!el) return; el.style.color = isErr ? '#b91c1c' : 'var(--success)'; el.textContent = msg; }
+
+  function getCurrentDocumentValues() {
+    const effet = (document.getElementById('inDateEffet')?.value || document.getElementById('qrClientEffet')?.value || '').trim();
+    const echeance = (document.getElementById('inDateEcheance')?.value || document.getElementById('qrClientEcheance')?.value || '').trim();
+    return {
+      assure: (document.getElementById('inAssure')?.value || document.getElementById('qrClientAssure')?.value || '').trim(),
+      adresse: (document.getElementById('inAdresse')?.value || document.getElementById('qrClientAdresse')?.value || '').trim(),
+      immat: (document.getElementById('inImmat')?.value || document.getElementById('qrClientImmat')?.value || '').trim(),
+      chassis: normalizeChassisKey(document.getElementById('inChassis')?.value || document.getElementById('qrClientChassis')?.value || ''),
+      marque: (document.getElementById('inMarque')?.value || '').trim(),
+      modele: (document.getElementById('inModele')?.value || '').trim(),
+      police: (document.getElementById('inPolice')?.value || '').trim(),
+      certificat: (document.getElementById('inCertificat')?.value || '').trim(),
+      dateEmission: effet || formatFrDate(new Date()),
+      periode: (document.getElementById('inPeriode')?.value || `du ${effet} au ${echeance}`).trim(),
+      montantTotal: (document.getElementById('inTtc')?.value || '').trim(),
+      places: (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || '4').trim()
+    };
+  }
 
   function buildDraftRecordFromQrInputs() {
     const chassis = normalizeChassisKey(document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || 'NOUVEAU_CHASSIS') || 'NOUVEAU_CHASSIS';
@@ -793,7 +876,7 @@
     if (freshDataUrl) lastQrDataUrl = freshDataUrl;
     const manualInput = document.getElementById('manualQrInput');
     if (manualInput && qrUrl) manualInput.value = qrUrl;
-    await syncAllJpgSlotsAutoQr();
+    await renderActiveJpgSlotPreview();
   }
 
   async function validateAndSaveClientOnline() {
@@ -840,7 +923,7 @@
 
     await propagateGeneratedQrEverywhere(qrUrl);
     if (btn) btn.disabled = false;
-    setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant & QR propagés.`);
+    setQrValidateStatus(`✓ ${msgs.join(' • ')} • Identifiant, champs & QR propagés.`);
   }
 
   function loadStoredRegistry() {
@@ -1007,11 +1090,9 @@
   function applyAccessMode() {
     const ok = isAdmUnlocked();
     document.getElementById('admShell').classList.toggle('open', ok);
-    document.getElementById('menuItemHelp')?.classList.toggle('active', ok);
+    document.getElementById('menuItemAdm').classList.toggle('active', ok);
     if (!ok) { stopQrCamera(); const ap = document.querySelector('.panel.active'); if (ap && ADM_TABS.some(t => ap.id === 'panel-' + t)) switchTab('accueil', true); }
   }
-  function openHelpModal() { closeTopMenu(); document.getElementById('helpModalBackdrop')?.classList.add('open'); }
-  function closeHelpModal() { document.getElementById('helpModalBackdrop')?.classList.remove('open'); }
   function openAdmPrompt() { closeTopMenu(); if (isAdmUnlocked()) { switchTab('qr'); return; } const i = document.getElementById('admPasswordInput'); i.value = ''; document.getElementById('admModalBackdrop').classList.add('open'); setTimeout(() => i.focus(), 40); }
   function closeAdmPrompt() { document.getElementById('admPasswordInput').value = ''; document.getElementById('admModalBackdrop').classList.remove('open'); }
   function submitAdmPassword() { const i = document.getElementById('admPasswordInput'); if (i.value === ADM_PASSWORD) { try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {} closeAdmPrompt(); applyAccessMode(); switchTab('qr'); } else i.value = ''; }
@@ -1021,8 +1102,6 @@
   function goMenuAccueil() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.add('active'); document.getElementById('menuItemContact').classList.remove('active'); closeTopMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function goMenuContact() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.remove('active'); document.getElementById('menuItemContact').classList.add('active'); closeTopMenu(); document.getElementById('contactSection')?.scrollIntoView({ behavior: 'smooth' }); }
   document.addEventListener('click', e => { if (!document.getElementById('menuWrapper')?.contains(e.target)) closeTopMenu(); });
-  document.addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'a') openAdmPrompt(); });
-  document.querySelector('.brand-logo')?.addEventListener('dblclick', () => openAdmPrompt());
 
   function switchTab(tab, bypass = false) {
     if (!bypass && !isAdmUnlocked() && ADM_TABS.includes(tab)) return;
@@ -1032,7 +1111,7 @@
     document.getElementById('panel-' + tab)?.classList.add('active');
     if (tab === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
     if (tab === 'registre') renderRegistryTable();
-    if (tab === 'jpg2') { renderJpgSlotsCards(); syncAllJpgSlotsAutoQr(); }
+    if (tab === 'jpg2') { renderJpgSlotsCards(); renderFieldMapTable(); renderActiveJpgSlotPreview(); }
   }
 
   function getComposedQrUrl() {
@@ -1198,8 +1277,33 @@
     composeQrUrl();
     if (autoSave) saveCurrentFormToRegistry(false);
     saveState();
-    clearTimeout(jpgSyncTimer);
-    jpgSyncTimer = setTimeout(() => { syncAllJpgSlotsAutoQr(); }, 180);
+    if (document.getElementById('panel-jpg2')?.classList.contains('active')) renderActiveJpgSlotPreview();
+  }
+
+  function saveFieldMapsToStorage() {
+    try {
+      const payload = JPG_SLOTS.map(s => ({
+        fileName: s.fileName,
+        qrX: s.qrX, qrY: s.qrY, qrSize: s.qrSize,
+        textX: s.textX, textY: s.textY, textSize: s.textSize,
+        fields: s.fields
+      }));
+      localStorage.setItem(FIELDMAP_STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+  function loadFieldMapsFromStorage() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FIELDMAP_STORAGE_KEY) || 'null');
+      if (!Array.isArray(raw)) return;
+      raw.forEach((saved, idx) => {
+        const slot = JPG_SLOTS[idx]; if (!slot || !saved) return;
+        ['qrX','qrY','qrSize','textX','textY','textSize'].forEach(k => { if (typeof saved[k] === 'number') slot[k] = saved[k]; });
+        if (saved.fields && typeof saved.fields === 'object') {
+          const base = createDefaultFieldMap();
+          Object.keys(base).forEach(fk => { slot.fields[fk] = { ...base[fk], ...(saved.fields[fk] || {}) }; });
+        }
+      });
+    } catch (e) {}
   }
 
   function saveState() {
@@ -1216,6 +1320,7 @@
         api: { endpoint: document.getElementById('apiEndpointUrl').value },
         qrBase: document.getElementById('qrBaseUrl').value
       }));
+      saveFieldMapsToStorage();
     } catch (e) {}
   }
   function loadState() {
@@ -1223,6 +1328,7 @@
       const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
       document.getElementById('ghBranch').value = DEFAULT_GH_BRANCH;
+      loadFieldMapsFromStorage();
       if (!d) { document.getElementById('qrBaseUrl').value = getCurrentPageQrBase(); return; }
       if (d.fields) Object.entries(d.fields).forEach(([id, v]) => { const el = document.getElementById(id); if (el && typeof v === 'string') el.value = v; });
       if (d.gh) {
@@ -1294,33 +1400,36 @@
     el.style.color = err ? '#b91c1c' : 'var(--success)';
     el.textContent = m;
   }
-  function loadServerJpgSlots() {
+  function loadSingleSlotWithFallback(slot, idx, candidates, cIdx = 0) {
+    if (cIdx >= candidates.length) {
+      setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
+      return;
+    }
     const base = (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:'))
       ? new URL('./', window.location.href).toString()
       : '';
+    const candidate = candidates[cIdx];
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      slot.img = img;
+      slot.activeFile = candidate;
+      renderJpgSlotsCards();
+      if (idx === activeJpgSlotIdx) renderActiveJpgSlotPreview();
+    };
+    img.onerror = () => loadSingleSlotWithFallback(slot, idx, candidates, cIdx + 1);
+    img.src = `${base}${candidate}?t=${Date.now()}`;
+  }
+  function loadServerJpgSlots() {
     JPG_SLOTS.forEach((slot, idx) => {
-      const tryLoad = (name, triedFallback = false) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          slot.img = img;
-          slot.fileName = name;
-          renderJpgSlotsCards();
-          syncAllJpgSlotsAutoQr();
-        };
-        img.onerror = () => {
-          if (!triedFallback && slot.fallbackFileName) { tryLoad(slot.fallbackFileName, true); return; }
-          setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
-        };
-        img.src = `${base}${name}?t=${Date.now()}`;
-      };
-      tryLoad(slot.fileName, false);
+      const candidates = [slot.fileName, ...(slot.fallbackFiles || [])];
+      loadSingleSlotWithFallback(slot, idx, candidates, 0);
     });
   }
   function renderJpgSlotsCards() {
     const grid = document.getElementById('jpgSlotsGrid'); if (!grid) return;
     grid.innerHTML = JPG_SLOTS.map((s, i) => {
-      const statusTxt = s.img ? (s.previewDataUrl ? 'QR pré-rendu auto' : 'Chargé depuis serveur') : 'En attente serveur';
+      const statusTxt = s.img ? `Chargé (${s.activeFile || s.fileName})` : 'En attente serveur';
       return `<div class="pdf-slot-card ${i===activeJpgSlotIdx?'active-slot':''}"><h3>${escapeHtml(s.label)}</h3><div class="pdf-slot-meta">${escapeHtml(s.fileName)} — ${escapeHtml(statusTxt)}</div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="tool-btn" onclick="selectJpgSlot(${i})">Sélectionner</button><button type="button" class="tool-btn active" onclick="exportJpgSlotPng(${i})">Exporter PNG</button></div></div>`;
     }).join('');
   }
@@ -1335,7 +1444,96 @@
     document.getElementById('jpgTextY').value = s.textY;
     document.getElementById('jpgTextSize').value = s.textSize;
     renderJpgSlotsCards();
+    renderFieldMapTable();
     renderActiveJpgSlotPreview();
+  }
+  function renderFieldMapTable() {
+    const tb = document.getElementById('fieldMapTableBody'); if (!tb) return;
+    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
+    const qrRow = `
+      <tr style="${selectedFieldKey === 'qr' ? 'background:#eff6ff;' : ''}">
+        <td><input type="radio" name="targetCoordField" ${selectedFieldKey === 'qr' ? 'checked' : ''} onchange="selectedFieldKey='qr';renderFieldMapTable();"></td>
+        <td><strong>QR Code</strong></td>
+        <td>—</td>
+        <td>${s.qrX}</td>
+        <td>${s.qrY}</td>
+        <td>${s.qrSize}</td>
+        <td>—</td>
+        <td>—</td>
+        <td><button type="button" class="mini-btn" onclick="selectedFieldKey='qr';renderFieldMapTable();">Cibler</button></td>
+      </tr>`;
+    const idRow = `
+      <tr style="${selectedFieldKey === 'id' ? 'background:#eff6ff;' : ''}">
+        <td><input type="radio" name="targetCoordField" ${selectedFieldKey === 'id' ? 'checked' : ''} onchange="selectedFieldKey='id';renderFieldMapTable();"></td>
+        <td><strong>Identifiant ID</strong></td>
+        <td>—</td>
+        <td>${s.textX}</td>
+        <td>${s.textY}</td>
+        <td>${s.textSize}</td>
+        <td>—</td>
+        <td>—</td>
+        <td><button type="button" class="mini-btn" onclick="selectedFieldKey='id';renderFieldMapTable();">Cibler</button></td>
+      </tr>`;
+    const fieldRows = FIELD_DEFS.map(def => {
+      const cfg = s.fields[def.key] || { enabled: false, x: 200, y: 500, size: 20, maskW: 300, maskH: 28 };
+      const sel = selectedFieldKey === def.key;
+      return `
+        <tr style="${sel ? 'background:#eff6ff;' : ''}">
+          <td><input type="radio" name="targetCoordField" ${sel ? 'checked' : ''} onchange="selectedFieldKey='${def.key}';renderFieldMapTable();"></td>
+          <td>${escapeHtml(def.label)}</td>
+          <td><input type="checkbox" ${cfg.enabled ? 'checked' : ''} onchange="updateFieldCfg('${def.key}','enabled',this.checked)"></td>
+          <td><input type="number" value="${cfg.x}" oninput="updateFieldCfg('${def.key}','x',+this.value||0)"></td>
+          <td><input type="number" value="${cfg.y}" oninput="updateFieldCfg('${def.key}','y',+this.value||0)"></td>
+          <td><input type="number" min="8" max="64" value="${cfg.size}" oninput="updateFieldCfg('${def.key}','size',+this.value||18)"></td>
+          <td><input type="number" min="20" max="1400" value="${cfg.maskW}" oninput="updateFieldCfg('${def.key}','maskW',+this.value||120)"></td>
+          <td><input type="number" min="10" max="140" value="${cfg.maskH}" oninput="updateFieldCfg('${def.key}','maskH',+this.value||26)"></td>
+          <td><button type="button" class="mini-btn" onclick="selectedFieldKey='${def.key}';renderFieldMapTable();">Cibler</button></td>
+        </tr>`;
+    }).join('');
+    tb.innerHTML = qrRow + idRow + fieldRows;
+  }
+  function updateFieldCfg(key, prop, val) {
+    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.fields?.[key]) return;
+    s.fields[key][prop] = val;
+    saveFieldMapsToStorage();
+    renderActiveJpgSlotPreview();
+  }
+  function resetActiveSlotFieldMap() {
+    const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
+    s.fields = createDefaultFieldMap();
+    saveFieldMapsToStorage();
+    renderFieldMapTable();
+    renderActiveJpgSlotPreview();
+    setJpgStatus(`✓ Coordonnées des champs réinitialisées pour ${s.label}.`);
+  }
+  function exportFieldMapJson() {
+    const payload = JPG_SLOTS.map(s => ({
+      fileName: s.fileName,
+      qrX: s.qrX, qrY: s.qrY, qrSize: s.qrSize,
+      textX: s.textX, textY: s.textY, textSize: s.textSize,
+      fields: s.fields
+    }));
+    triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'coords-documents-serveur.json');
+  }
+  function importFieldMapJson(input) {
+    const f = input.files?.[0]; if (!f) return;
+    const r = new FileReader(); r.onload = ev => {
+      try {
+        const arr = JSON.parse(ev.target.result);
+        if (!Array.isArray(arr)) throw new Error('Format attendu : tableau');
+        arr.forEach((item, idx) => {
+          const s = JPG_SLOTS[idx]; if (!s || !item) return;
+          ['qrX','qrY','qrSize','textX','textY','textSize'].forEach(k => { if (typeof item[k] === 'number') s[k] = item[k]; });
+          if (item.fields && typeof item.fields === 'object') {
+            const base = createDefaultFieldMap();
+            Object.keys(base).forEach(fk => { s.fields[fk] = { ...base[fk], ...(item.fields[fk] || {}) }; });
+          }
+        });
+        saveFieldMapsToStorage();
+        selectJpgSlot(activeJpgSlotIdx);
+        setJpgStatus('✓ Coordonnées importées.');
+      } catch (e) { setJpgStatus('✗ Import coords invalide : ' + e.message, true); }
+    }; r.readAsText(f); input.value = '';
   }
   function syncJpgSlotFromInputs() {
     const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s) return;
@@ -1345,35 +1543,9 @@
     s.textX = +document.getElementById('jpgTextX').value || 0;
     s.textY = +document.getElementById('jpgTextY').value || 0;
     s.textSize = Math.max(8, +document.getElementById('jpgTextSize').value || 13);
-    syncAllJpgSlotsAutoQr();
-  }
-  async function renderSlotToOffscreen(slot, qrCanvas, idsText, overlayText, overlayQr, coverOldQr) {
-    if (!slot?.img) return '';
-    const w = slot.img.naturalWidth || slot.img.width, h = slot.img.naturalHeight || slot.img.height;
-    const off = document.createElement('canvas'); off.width = w; off.height = h;
-    const ctx = off.getContext('2d');
-    ctx.drawImage(slot.img, 0, 0, w, h);
-    if (overlayText && idsText) {
-      ctx.save(); ctx.font = `700 ${slot.textSize}px Inter,sans-serif`; ctx.fillStyle = '#0f172a'; ctx.fillText(idsText, slot.textX, slot.textY); ctx.restore();
-    }
-    if (overlayQr && qrCanvas && qrCanvas.width > 0) {
-      if (coverOldQr) { ctx.fillStyle = '#ffffff'; ctx.fillRect(slot.qrX - 6, slot.qrY - 6, slot.qrSize + 12, slot.qrSize + 12); }
-      ctx.drawImage(qrCanvas, slot.qrX, slot.qrY, slot.qrSize, slot.qrSize);
-    }
-    try { slot.previewDataUrl = off.toDataURL('image/png'); } catch (e) { slot.previewDataUrl = ''; }
-    return slot.previewDataUrl;
-  }
-  async function syncAllJpgSlotsAutoQr() {
-    buildIdsFromDocument();
-    await drawQr(3);
-    const qrCanvas = document.getElementById('qrCanvas');
-    const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
-    const overlayText = document.getElementById('jpgOverlayTextChk')?.checked ?? true;
-    const overlayQr = document.getElementById('jpgOverlayQrChk')?.checked ?? true;
-    const coverOldQr = document.getElementById('jpgCoverOldQrChk')?.checked ?? false;
-    for (const slot of JPG_SLOTS) await renderSlotToOffscreen(slot, qrCanvas, idsText, overlayText, overlayQr, coverOldQr);
-    renderJpgSlotsCards();
-    await renderActiveJpgSlotPreview();
+    saveFieldMapsToStorage();
+    renderFieldMapTable();
+    renderActiveJpgSlotPreview();
   }
   async function renderActiveJpgSlotPreview() {
     const s = JPG_SLOTS[activeJpgSlotIdx], c = document.getElementById('jpgPreviewCanvas'); if (!c) return;
@@ -1382,38 +1554,109 @@
       c.width = 560; c.height = 170;
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 560, 170);
       ctx.fillStyle = '#334155'; ctx.font = '14px Inter,sans-serif';
-      ctx.fillText(`Chargement serveur de ${s?.fileName || 'la document'}...`, 20, 90);
+      ctx.fillText(`Chargement serveur de ${s?.fileName || 'le document'}...`, 20, 90);
       return;
     }
     const w = s.img.naturalWidth || s.img.width, h = s.img.naturalHeight || s.img.height;
     c.width = w; c.height = h;
-    if (s.previewDataUrl) {
-      const pre = new Image();
-      pre.onload = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(pre, 0, 0, w, h); };
-      pre.src = s.previewDataUrl;
-      return;
-    }
     ctx.drawImage(s.img, 0, 0, w, h);
+
+    const docVals = getCurrentDocumentValues();
+    const showGuides = Boolean(document.getElementById('jpgShowGuidesChk')?.checked);
+
+    // 1. Champs texte dynamiques (si activé)
+    if (document.getElementById('jpgOverlayFieldsChk')?.checked) {
+      FIELD_DEFS.forEach(def => {
+        const cfg = s.fields?.[def.key];
+        if (!cfg?.enabled) return;
+        const val = docVals[def.key] || '';
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cfg.x - 2, cfg.y - cfg.size + 2, cfg.maskW, cfg.maskH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 ${cfg.size}px Inter,sans-serif`;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(val, cfg.x, cfg.y);
+        if (showGuides) {
+          ctx.strokeStyle = selectedFieldKey === def.key ? '#0088e8' : 'rgba(15,23,42,0.35)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cfg.x - 2, cfg.y - cfg.size + 2, cfg.maskW, cfg.maskH);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 2. Identifiant sous / sur le document
+    buildIdsFromDocument();
+    const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
+    if (document.getElementById('jpgOverlayTextChk')?.checked && idsText) {
+      ctx.save();
+      ctx.font = `700 ${s.textSize}px Inter,sans-serif`;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(idsText, s.textX, s.textY);
+      if (showGuides) {
+        ctx.strokeStyle = selectedFieldKey === 'id' ? '#0088e8' : 'rgba(21,128,61,0.45)';
+        ctx.strokeRect(s.textX - 2, s.textY - s.textSize, Math.max(160, idsText.length * s.textSize * 0.55), s.textSize + 6);
+      }
+      ctx.restore();
+    }
+
+    // 3. Masquage ancien QR + QR automatique
+    if (document.getElementById('jpgCoverOldQrChk')?.checked) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(s.qrX - 6, s.qrY - 6, s.qrSize + 12, s.qrSize + 12);
+      ctx.restore();
+    }
+    if (document.getElementById('jpgOverlayQrChk')?.checked) {
+      await drawQr(3);
+      const qrCanvas = document.getElementById('qrCanvas');
+      if (qrCanvas && qrCanvas.width > 0) ctx.drawImage(qrCanvas, s.qrX, s.qrY, s.qrSize, s.qrSize);
+      if (showGuides) {
+        ctx.save();
+        ctx.strokeStyle = selectedFieldKey === 'qr' ? '#0088e8' : 'rgba(185,28,28,0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(s.qrX, s.qrY, s.qrSize, s.qrSize);
+        ctx.restore();
+      }
+    }
   }
   function onJpgPreviewClick(ev) {
     const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.img) return;
     const c = document.getElementById('jpgPreviewCanvas');
     const r = c.getBoundingClientRect();
-    s.qrX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width - s.qrSize / 2));
-    s.qrY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height - s.qrSize / 2));
+    const clickX = Math.max(0, Math.round(((ev.clientX - r.left) / r.width) * c.width));
+    const clickY = Math.max(0, Math.round(((ev.clientY - r.top) / r.height) * c.height));
+    const readout = document.getElementById('jpgClickCoordReadout');
+    if (readout) readout.textContent = `Clic aperçu : X=${clickX}, Y=${clickY}`;
+
+    if (selectedFieldKey === 'qr') {
+      s.qrX = Math.max(0, Math.round(clickX - s.qrSize / 2));
+      s.qrY = Math.max(0, Math.round(clickY - s.qrSize / 2));
+    } else if (selectedFieldKey === 'id') {
+      s.textX = clickX;
+      s.textY = clickY;
+    } else if (s.fields?.[selectedFieldKey]) {
+      s.fields[selectedFieldKey].x = clickX;
+      s.fields[selectedFieldKey].y = clickY;
+      s.fields[selectedFieldKey].enabled = true;
+    }
+    saveFieldMapsToStorage();
     selectJpgSlot(activeJpgSlotIdx);
   }
   async function exportJpgSlotPng(i) {
     const s = JPG_SLOTS[i]; if (!s?.img) return setJpgStatus(`${s.fileName} non chargé depuis le serveur.`, true);
-    await syncAllJpgSlotsAutoQr();
-    if (s.previewDataUrl) {
-      triggerBlobDownload(s.previewDataUrl, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
-      setJpgStatus(`✓ ${s.fileName} exporté avec identifiant & QR.`);
-    }
+    const prev = activeJpgSlotIdx; activeJpgSlotIdx = i;
+    await renderActiveJpgSlotPreview();
+    const c = document.getElementById('jpgPreviewCanvas');
+    c.toBlob(b => {
+      if (b) triggerBlobDownload(b, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
+      setJpgStatus(`✓ ${s.fileName} exporté avec champs, identifiant & QR.`);
+    }, 'image/png');
+    activeJpgSlotIdx = prev;
   }
   async function exportAllJpgSlotsPng() {
-    await syncAllJpgSlotsAutoQr();
-    for (let i = 0; i < JPG_SLOTS.length; i++) if (JPG_SLOTS[i].previewDataUrl) triggerBlobDownload(JPG_SLOTS[i].previewDataUrl, JPG_SLOTS[i].fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
+    for (let i = 0; i < JPG_SLOTS.length; i++) if (JPG_SLOTS[i].img) await exportJpgSlotPng(i);
   }
 
   async function initPortal() {
@@ -1425,6 +1668,7 @@
     refreshClientSelector(activeChassisKey);
     updateRegistrySnippetBox();
     renderJpgSlotsCards();
+    renderFieldMapTable();
     loadServerJpgSlots();
     applyAccessMode();
     syncAll(false);
@@ -1435,3 +1679,9 @@
 </script>
 </body>
 </html>
+'''
+
+with open('portail-docusign-sonas-complet.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("Saved portail-docusign-sonas-complet.html, size:", len(html_content))
