@@ -10,6 +10,17 @@
     button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; }
     button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
     button.active { outline: 2px solid #2563eb; font-weight: bold; }
+    .adm-dot-tab {
+      margin-left: auto;
+      padding: 4px 10px;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #64748b;
+    }
+    .adm-dot-tab:hover { border-color: #cbd5e1; color: #0f172a; background: #fff; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
@@ -20,6 +31,98 @@
     .coords input { width: 72px; margin-left: 4px; }
     canvas { max-width: 100%; height: auto; border: 1px solid #cbd5e1; background: #fff; display: block; margin-top: 10px; }
     .status { font-size: 13px; color: #0f766e; margin-top: 8px; min-height: 18px; }
+
+    /* Bloc contact + pied de page inspirés de la capture */
+    .contact-section {
+      max-width: 560px;
+      margin: 28px auto 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px 18px 22px;
+    }
+    .contact-section h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 500;
+      color: #374151;
+    }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      color: #111827;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      outline: none;
+    }
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder {
+      color: #6b7280;
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: #0ea5e9;
+    }
+    .contact-form textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+    .contact-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .btn-send {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-send:hover {
+      background: #0284c7;
+    }
+    .contact-feedback {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .site-footer {
+      max-width: 560px;
+      margin: 18px auto 0;
+      background: #2b2f33;
+      color: #e5e7eb;
+      text-align: center;
+      padding: 14px 12px;
+      font-size: 13px;
+      border-radius: 4px;
+      position: relative;
+    }
+    .footer-dot {
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      padding: 0 4px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .footer-dot:hover { color: #ffffff; }
   </style>
 </head>
 <body>
@@ -31,6 +134,20 @@
     <button id="btnNewId">Nouvel identifiant unique</button>
     <button id="btnExportActive" class="primary">Exporter PNG actif</button>
     <button id="btnExportBoth">Exporter les 2 PNG</button>
+    <button id="btnAdmDot" class="adm-dot-tab" title="Option" aria-label="Option">.</button>
+  </div>
+
+  <div class="card" id="admPanel" style="display:none; margin-bottom:16px;">
+    <strong>Réglages avancés</strong>
+    <div class="coords">
+      <label><input type="checkbox" id="chkMaskQr" checked /> Masquer ancien QR</label>
+      <label><input type="checkbox" id="chkDrawFields" checked /> Dessiner les champs texte</label>
+      <label>QR X <input id="qrX" type="number" value="310" /></label>
+      <label>QR Y <input id="qrY" type="number" value="760" /></label>
+      <label>QR Taille <input id="qrSize" type="number" value="130" /></label>
+      <label>ID X <input id="idX" type="number" value="310" /></label>
+      <label>ID Y <input id="idY" type="number" value="910" /></label>
+    </div>
   </div>
 
   <div class="card" style="margin-bottom:16px;">
@@ -46,16 +163,6 @@
   </div>
 
   <div class="card">
-    <div class="coords">
-      <label><input type="checkbox" id="chkMaskQr" checked /> Masquer ancien QR</label>
-      <label><input type="checkbox" id="chkDrawFields" checked /> Dessiner les champs texte</label>
-      <label>QR X <input id="qrX" type="number" value="310" /></label>
-      <label>QR Y <input id="qrY" type="number" value="760" /></label>
-      <label>QR Taille <input id="qrSize" type="number" value="130" /></label>
-      <label>ID X <input id="idX" type="number" value="310" /></label>
-      <label>ID Y <input id="idY" type="number" value="910" /></label>
-    </div>
-
     <div class="grid-2">
       <div>
         <strong>Aperçu actif : <span id="activeTitle"></span></strong>
@@ -70,6 +177,24 @@
     <div id="status" class="status"></div>
   </div>
 
+  <section class="contact-section" aria-label="Formulaire de contact">
+    <h3>Envoie-nous un message!</h3>
+    <form id="contactForm" class="contact-form">
+      <input id="c_email" type="email" placeholder="Votre adresse e-mail*..." required />
+      <input id="c_subject" type="text" placeholder="Votre sujet..." />
+      <textarea id="c_message" placeholder="Votre message*..." required></textarea>
+      <div class="contact-actions">
+        <button type="submit" class="btn-send">Envoyer le message</button>
+      </div>
+      <div id="contactFeedback" class="contact-feedback"></div>
+    </form>
+  </section>
+
+  <footer class="site-footer">
+    2020 - 2026 &copy; Contr&ocirc;le signature.
+    <button id="btnFooterDot" class="footer-dot" type="button" title="Option" aria-label="Option">.</button>
+  </footer>
+
   <!-- Librairie QR légère via CDN (à remplacer par ta librairie locale si hors ligne) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script>
@@ -82,7 +207,6 @@
         drawFields: true,
         qrX: 310, qrY: 760, qrSize: 130,
         idX: 310, idY: 910,
-        // Coordonnées à ajuster selon la résolution réelle de tes images
         fieldsPos: {
           nom:      { x: 260, y: 540, size: 24 },
           police:   { x: 560, y: 455, size: 22 },
@@ -191,13 +315,11 @@
 
       const data = getFormData();
 
-      // 1. Masquer l'ancien QR (rectangle blanc à l'emplacement configuré)
       if (slot.maskQr) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(slot.qrX - 4, slot.qrY - 4, slot.qrSize + 8, slot.qrSize + 36);
       }
 
-      // 2. Dessiner les champs dynamiques (si activé)
       if (slot.drawFields) {
         const p = slot.fieldsPos;
         ctx.fillStyle = "#111827";
@@ -219,7 +341,6 @@
         drawMaskedText(data.immat, p.immat, 240, 30);
       }
 
-      // 3. Générer et coller le nouveau QR + identifiant unique
       const payload = JSON.stringify({ id: slot.docId, police: data.police, cert: data.cert, nom: data.nom });
       const qrCanvas = await buildQrCanvas(payload, slot.qrSize);
       ctx.drawImage(qrCanvas, slot.qrX, slot.qrY, slot.qrSize, slot.qrSize);
@@ -253,9 +374,16 @@
       });
     }
 
+    function toggleAdmPanel() {
+      const panel = document.getElementById("admPanel");
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    }
+
     // Événements
     document.getElementById("btnSlot0").addEventListener("click", () => { activeIndex = 0; syncControlsFromActive(); renderAll(); });
     document.getElementById("btnSlot1").addEventListener("click", () => { activeIndex = 1; syncControlsFromActive(); renderAll(); });
+    document.getElementById("btnAdmDot").addEventListener("click", toggleAdmPanel);
+    document.getElementById("btnFooterDot").addEventListener("click", toggleAdmPanel);
     document.getElementById("btnNewId").addEventListener("click", () => {
       slots[0].docId = generateUniqueId();
       slots[1].docId = generateUniqueId();
@@ -265,9 +393,26 @@
     document.getElementById("btnExportActive").addEventListener("click", () => exportSlot(activeIndex));
     document.getElementById("btnExportBoth").addEventListener("click", () => { exportSlot(0); exportSlot(1); });
 
-    document.querySelectorAll("input").forEach((el) => {
+    document.querySelectorAll(".card input, .topbar input").forEach((el) => {
       el.addEventListener("input", renderAll);
       el.addEventListener("change", renderAll);
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("c_email").value.trim();
+      const message = document.getElementById("c_message").value.trim();
+      const feedback = document.getElementById("contactFeedback");
+
+      if (!email || !message) {
+        feedback.style.color = "#b91c1c";
+        feedback.textContent = "Veuillez renseigner votre adresse e-mail et votre message.";
+        return;
+      }
+
+      feedback.style.color = "#0f766e";
+      feedback.textContent = `Message préparé pour ${email} (aucun serveur d'envoi configuré : branche un fetch() vers ton API/PHP pour l'expédition réelle).`;
+      e.target.reset();
     });
 
     // Chargement des images serveur (sans jamais les modifier)
