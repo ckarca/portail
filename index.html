@@ -186,7 +186,7 @@
 
   .adm-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
   .adm-modal-backdrop.open { display: flex; }
-  .adm-modal-card { width: 100%; max-width: 360px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
+  .adm-modal-card { width: 100%; max-width: 380px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-md); }
   .adm-modal-card h3 { font-size: 17px; margin-bottom: 12px; color: var(--navy); }
   .adm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
@@ -206,7 +206,7 @@
 <body>
 
 <header class="topbar">
-  <div class="brand-logo" onclick="goMenuAccueil()">
+  <div class="brand-logo" onclick="goMenuAccueil()" title="Accueil (double-clic : accès ADM)">
     <span class="logo-docu">Docu</span><span class="logo-sign">Sign</span><span class="logo-reg">®</span>
   </div>
   <div class="menu-wrapper" id="menuWrapper">
@@ -214,10 +214,22 @@
     <div class="dropdown-menu" id="topDropdownMenu">
       <button type="button" class="dropdown-item active" id="menuItemAccueil" onclick="goMenuAccueil()">ACCUEIL</button>
       <button type="button" class="dropdown-item" id="menuItemContact" onclick="goMenuContact()">CONTACT</button>
-      <button type="button" class="dropdown-item" id="menuItemAdm" onclick="openAdmPrompt()">ADM</button>
+      <button type="button" class="dropdown-item" id="menuItemHelp" onclick="openHelpModal()" title="Aide">?</button>
     </div>
   </div>
 </header>
+
+<div class="adm-modal-backdrop" id="helpModalBackdrop" onclick="if(event.target===this) closeHelpModal()">
+  <div class="adm-modal-card">
+    <h3>Aide — Vérification</h3>
+    <p style="font-size:13.5px;color:#4b5563;margin-bottom:12px;">
+      Choisissez un fichier PDF, saisissez le code anti-robot puis cliquez sur <strong>Vérifier</strong>, ou scannez le QR code du document.
+    </p>
+    <div class="adm-modal-actions">
+      <button type="button" class="btn-primary" style="width:auto;" onclick="closeHelpModal()">Fermer</button>
+    </div>
+  </div>
+</div>
 
 <div class="adm-modal-backdrop" id="admModalBackdrop" onclick="if(event.target===this) closeAdmPrompt()">
   <div class="adm-modal-card">
@@ -383,7 +395,7 @@
         <div class="url-preview-box" id="qrPayloadPreview"></div>
         <div class="copy-status" id="copyStatus"></div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); renderActiveJpgSlotPreview();">Synchroniser identifiant &amp; QR</button>
+          <button type="button" class="tool-btn" onclick="buildIdsFromDocument(); composeQrUrl(); syncAllJpgSlotsAutoQr();">Synchroniser identifiant &amp; QR</button>
           <button type="button" class="tool-btn" onclick="copyQrUrl()">Copier le lien</button>
           <button type="button" class="tool-btn" onclick="openInVerificationPortal(getComposedQrUrl())">Authentifier maintenant</button>
           <button type="button" class="btn-primary" style="max-width:240px;" onclick="downloadQrPng()">Télécharger QR PNG HD</button>
@@ -522,11 +534,11 @@
   <section id="panel-jpg2" class="panel">
     <div class="hero-verify-card">
       <h1>Documents Serveur (2) — Identifiant &amp; QR Auto</h1>
-      <p class="lead">Les images <strong>112964.jpg</strong> et <strong>112959.jpg</strong> chargées depuis le serveur restent intactes. Seuls l’identifiant généré et le QR s’appliquent automatiquement.</p>
+      <p class="lead">Les images <strong>112964_2.jpg</strong> et <strong>112959_2.jpg</strong> chargées depuis le serveur restent intactes. L’identifiant généré et le QR sont pré-rendus automatiquement sur les 2 documents.</p>
       <div class="pdf-slots-grid" id="jpgSlotsGrid"></div>
       <div class="editor-toolbar">
         <div class="toolbar-row">
-          <strong id="jpgActiveSlotLabel">Slot actif : Papier 1 (112964.jpg)</strong>
+          <strong id="jpgActiveSlotLabel">Slot actif : Papier 1 (112964_2.jpg)</strong>
           <button type="button" class="tool-btn" onclick="loadServerJpgSlots()">Recharger serveur</button>
           <button type="button" class="tool-btn active" onclick="exportJpgSlotPng(activeJpgSlotIdx)">Exporter PNG actif</button>
           <button type="button" class="tool-btn" onclick="exportAllJpgSlotsPng()">Exporter les 2 PNG</button>
@@ -590,10 +602,9 @@
   let captchaIdx = 0;
   let cameraStream = null, cameraScanTimer = null, activeChassisKey = 'WF0AXXWPMAFP82866';
   let autoSaveTimer = null, autoPublishTimer = null, isPublishingGitHub = false, pendingGitHubPublish = false;
-  let qrFallbackTimer = null, lastQrDataUrl = '';
+  let qrFallbackTimer = null, lastQrDataUrl = '', jpgSyncTimer = null;
 
-  /* Optionnel (usage local/privé uniquement) :
-     window.DOCUSIGN_GITHUB_TOKEN = '...'; */
+  /* Optionnel (usage local/privé uniquement) : window.DOCUSIGN_GITHUB_TOKEN = '...'; */
   function hydrateTokenFromPageConfig() {
     const tokenInput = document.getElementById('ghToken');
     if (!tokenInput || tokenInput.value.trim()) return;
@@ -625,15 +636,15 @@
 
   const DEFAULT_RECORDS = {
     'WF0AXXWPMAFP82866': normalizeRecord({ autorite: 'Certificat de responsabilité civile automobile', assure: 'KASONGO NTAMBWE', immat: '5023AZ05', chassis: 'WF0AXXWPMAFP82866', remorque: 'Non', places: '4', dateEffet: '06/10/2026', dateEcheance: '03/04/2027' }, 'WF0AXXWPMAFP82866'),
-    'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourceJpg: '112964.jpg' }, 'MAT494051L7L00204'),
-    'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourceJpg: '112959.jpg' }, 'GBH20-8045160')
+    'MAT494051L7L00204': normalizeRecord({ assure: 'THIERMAR COMPANY SARL', adresse: '861, AV LDK, C/MANIKA, V/KOLWEZI', immat: '5044AC22', chassis: 'MAT494051L7L00204', places: '40', dateEffet: '13/05/2024', dateEcheance: '12/11/2024', sourceJpg: '112964_2.jpg' }, 'MAT494051L7L00204'),
+    'GBH20-8045160': normalizeRecord({ assure: 'KAYOMBO MAURICE CEDRICK', adresse: '25, AV GREVELIA Q/ BEL-AIR, C/ KAMPEMBA, V/LUBUMBASHI', immat: '7699AB04', chassis: 'GBH20-8045160', places: '7', dateEffet: '02/04/2026', dateEcheance: '01/04/2027', sourceJpg: '112959_2.jpg' }, 'GBH20-8045160')
   };
 
   let KNOWN_RECORDS = Object.fromEntries(Object.entries(DEFAULT_RECORDS).map(([k, v]) => [normalizeChassisKey(k), normalizeRecord(v, k)]));
 
   const JPG_SLOTS = [
-    { fileName: '112964.jpg', label: 'Papier 1 (112964.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
-    { fileName: '112959.jpg', label: 'Papier 2 (112959.jpg)', img: null, dataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
+    { fileName: '112964_2.jpg', fallbackFileName: '112964.jpg', label: 'Papier 1 (112964_2.jpg)', img: null, dataUrl: '', previewDataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 },
+    { fileName: '112959_2.jpg', fallbackFileName: '112959.jpg', label: 'Papier 2 (112959_2.jpg)', img: null, dataUrl: '', previewDataUrl: '', qrX: 310, qrY: 760, qrSize: 130, textX: 40, textY: 945, textSize: 13 }
   ];
   let activeJpgSlotIdx = 0;
 
@@ -782,7 +793,7 @@
     if (freshDataUrl) lastQrDataUrl = freshDataUrl;
     const manualInput = document.getElementById('manualQrInput');
     if (manualInput && qrUrl) manualInput.value = qrUrl;
-    await renderActiveJpgSlotPreview();
+    await syncAllJpgSlotsAutoQr();
   }
 
   async function validateAndSaveClientOnline() {
@@ -996,9 +1007,11 @@
   function applyAccessMode() {
     const ok = isAdmUnlocked();
     document.getElementById('admShell').classList.toggle('open', ok);
-    document.getElementById('menuItemAdm').classList.toggle('active', ok);
+    document.getElementById('menuItemHelp')?.classList.toggle('active', ok);
     if (!ok) { stopQrCamera(); const ap = document.querySelector('.panel.active'); if (ap && ADM_TABS.some(t => ap.id === 'panel-' + t)) switchTab('accueil', true); }
   }
+  function openHelpModal() { closeTopMenu(); document.getElementById('helpModalBackdrop')?.classList.add('open'); }
+  function closeHelpModal() { document.getElementById('helpModalBackdrop')?.classList.remove('open'); }
   function openAdmPrompt() { closeTopMenu(); if (isAdmUnlocked()) { switchTab('qr'); return; } const i = document.getElementById('admPasswordInput'); i.value = ''; document.getElementById('admModalBackdrop').classList.add('open'); setTimeout(() => i.focus(), 40); }
   function closeAdmPrompt() { document.getElementById('admPasswordInput').value = ''; document.getElementById('admModalBackdrop').classList.remove('open'); }
   function submitAdmPassword() { const i = document.getElementById('admPasswordInput'); if (i.value === ADM_PASSWORD) { try { sessionStorage.setItem(ADM_SESSION_KEY, 'true'); } catch (e) {} closeAdmPrompt(); applyAccessMode(); switchTab('qr'); } else i.value = ''; }
@@ -1008,6 +1021,8 @@
   function goMenuAccueil() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.add('active'); document.getElementById('menuItemContact').classList.remove('active'); closeTopMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function goMenuContact() { switchTab('accueil', true); document.getElementById('menuItemAccueil').classList.remove('active'); document.getElementById('menuItemContact').classList.add('active'); closeTopMenu(); document.getElementById('contactSection')?.scrollIntoView({ behavior: 'smooth' }); }
   document.addEventListener('click', e => { if (!document.getElementById('menuWrapper')?.contains(e.target)) closeTopMenu(); });
+  document.addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'a') openAdmPrompt(); });
+  document.querySelector('.brand-logo')?.addEventListener('dblclick', () => openAdmPrompt());
 
   function switchTab(tab, bypass = false) {
     if (!bypass && !isAdmUnlocked() && ADM_TABS.includes(tab)) return;
@@ -1017,7 +1032,7 @@
     document.getElementById('panel-' + tab)?.classList.add('active');
     if (tab === 'qr') { refreshClientSelector(activeChassisKey); updateRegistrySnippetBox(); composeQrUrl(); }
     if (tab === 'registre') renderRegistryTable();
-    if (tab === 'jpg2') { renderJpgSlotsCards(); renderActiveJpgSlotPreview(); }
+    if (tab === 'jpg2') { renderJpgSlotsCards(); syncAllJpgSlotsAutoQr(); }
   }
 
   function getComposedQrUrl() {
@@ -1183,7 +1198,8 @@
     composeQrUrl();
     if (autoSave) saveCurrentFormToRegistry(false);
     saveState();
-    if (document.getElementById('panel-jpg2')?.classList.contains('active')) renderActiveJpgSlotPreview();
+    clearTimeout(jpgSyncTimer);
+    jpgSyncTimer = setTimeout(() => { syncAllJpgSlotsAutoQr(); }, 180);
   }
 
   function saveState() {
@@ -1283,21 +1299,28 @@
       ? new URL('./', window.location.href).toString()
       : '';
     JPG_SLOTS.forEach((slot, idx) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        slot.img = img;
-        renderJpgSlotsCards();
-        if (idx === activeJpgSlotIdx) renderActiveJpgSlotPreview();
+      const tryLoad = (name, triedFallback = false) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          slot.img = img;
+          slot.fileName = name;
+          renderJpgSlotsCards();
+          syncAllJpgSlotsAutoQr();
+        };
+        img.onerror = () => {
+          if (!triedFallback && slot.fallbackFileName) { tryLoad(slot.fallbackFileName, true); return; }
+          setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true);
+        };
+        img.src = `${base}${name}?t=${Date.now()}`;
       };
-      img.onerror = () => { setJpgStatus(`Fichier serveur introuvable : ${slot.fileName}`, true); };
-      img.src = `${base}${slot.fileName}?t=${Date.now()}`;
+      tryLoad(slot.fileName, false);
     });
   }
   function renderJpgSlotsCards() {
     const grid = document.getElementById('jpgSlotsGrid'); if (!grid) return;
     grid.innerHTML = JPG_SLOTS.map((s, i) => {
-      const statusTxt = s.img ? 'Chargé depuis serveur' : 'En attente serveur';
+      const statusTxt = s.img ? (s.previewDataUrl ? 'QR pré-rendu auto' : 'Chargé depuis serveur') : 'En attente serveur';
       return `<div class="pdf-slot-card ${i===activeJpgSlotIdx?'active-slot':''}"><h3>${escapeHtml(s.label)}</h3><div class="pdf-slot-meta">${escapeHtml(s.fileName)} — ${escapeHtml(statusTxt)}</div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="tool-btn" onclick="selectJpgSlot(${i})">Sélectionner</button><button type="button" class="tool-btn active" onclick="exportJpgSlotPng(${i})">Exporter PNG</button></div></div>`;
     }).join('');
   }
@@ -1322,7 +1345,35 @@
     s.textX = +document.getElementById('jpgTextX').value || 0;
     s.textY = +document.getElementById('jpgTextY').value || 0;
     s.textSize = Math.max(8, +document.getElementById('jpgTextSize').value || 13);
-    renderActiveJpgSlotPreview();
+    syncAllJpgSlotsAutoQr();
+  }
+  async function renderSlotToOffscreen(slot, qrCanvas, idsText, overlayText, overlayQr, coverOldQr) {
+    if (!slot?.img) return '';
+    const w = slot.img.naturalWidth || slot.img.width, h = slot.img.naturalHeight || slot.img.height;
+    const off = document.createElement('canvas'); off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+    ctx.drawImage(slot.img, 0, 0, w, h);
+    if (overlayText && idsText) {
+      ctx.save(); ctx.font = `700 ${slot.textSize}px Inter,sans-serif`; ctx.fillStyle = '#0f172a'; ctx.fillText(idsText, slot.textX, slot.textY); ctx.restore();
+    }
+    if (overlayQr && qrCanvas && qrCanvas.width > 0) {
+      if (coverOldQr) { ctx.fillStyle = '#ffffff'; ctx.fillRect(slot.qrX - 6, slot.qrY - 6, slot.qrSize + 12, slot.qrSize + 12); }
+      ctx.drawImage(qrCanvas, slot.qrX, slot.qrY, slot.qrSize, slot.qrSize);
+    }
+    try { slot.previewDataUrl = off.toDataURL('image/png'); } catch (e) { slot.previewDataUrl = ''; }
+    return slot.previewDataUrl;
+  }
+  async function syncAllJpgSlotsAutoQr() {
+    buildIdsFromDocument();
+    await drawQr(3);
+    const qrCanvas = document.getElementById('qrCanvas');
+    const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
+    const overlayText = document.getElementById('jpgOverlayTextChk')?.checked ?? true;
+    const overlayQr = document.getElementById('jpgOverlayQrChk')?.checked ?? true;
+    const coverOldQr = document.getElementById('jpgCoverOldQrChk')?.checked ?? false;
+    for (const slot of JPG_SLOTS) await renderSlotToOffscreen(slot, qrCanvas, idsText, overlayText, overlayQr, coverOldQr);
+    renderJpgSlotsCards();
+    await renderActiveJpgSlotPreview();
   }
   async function renderActiveJpgSlotPreview() {
     const s = JPG_SLOTS[activeJpgSlotIdx], c = document.getElementById('jpgPreviewCanvas'); if (!c) return;
@@ -1336,26 +1387,13 @@
     }
     const w = s.img.naturalWidth || s.img.width, h = s.img.naturalHeight || s.img.height;
     c.width = w; c.height = h;
+    if (s.previewDataUrl) {
+      const pre = new Image();
+      pre.onload = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(pre, 0, 0, w, h); };
+      pre.src = s.previewDataUrl;
+      return;
+    }
     ctx.drawImage(s.img, 0, 0, w, h);
-
-    buildIdsFromDocument();
-    const idsText = (document.getElementById('qrIdsInput')?.value || '').trim();
-    if (document.getElementById('jpgOverlayTextChk')?.checked && idsText) {
-      ctx.save();
-      ctx.font = `700 ${s.textSize}px Inter,sans-serif`;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText(idsText, s.textX, s.textY);
-      ctx.restore();
-    }
-    if (document.getElementById('jpgOverlayQrChk')?.checked) {
-      await drawQr(3);
-      const qrCanvas = document.getElementById('qrCanvas');
-      if (document.getElementById('jpgCoverOldQrChk')?.checked) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(s.qrX - 6, s.qrY - 6, s.qrSize + 12, s.qrSize + 12);
-      }
-      if (qrCanvas && qrCanvas.width > 0) ctx.drawImage(qrCanvas, s.qrX, s.qrY, s.qrSize, s.qrSize);
-    }
   }
   function onJpgPreviewClick(ev) {
     const s = JPG_SLOTS[activeJpgSlotIdx]; if (!s?.img) return;
@@ -1367,17 +1405,15 @@
   }
   async function exportJpgSlotPng(i) {
     const s = JPG_SLOTS[i]; if (!s?.img) return setJpgStatus(`${s.fileName} non chargé depuis le serveur.`, true);
-    const prev = activeJpgSlotIdx; activeJpgSlotIdx = i;
-    await renderActiveJpgSlotPreview();
-    const c = document.getElementById('jpgPreviewCanvas');
-    c.toBlob(b => {
-      if (b) triggerBlobDownload(b, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
+    await syncAllJpgSlotsAutoQr();
+    if (s.previewDataUrl) {
+      triggerBlobDownload(s.previewDataUrl, s.fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
       setJpgStatus(`✓ ${s.fileName} exporté avec identifiant & QR.`);
-    }, 'image/png');
-    activeJpgSlotIdx = prev;
+    }
   }
   async function exportAllJpgSlotsPng() {
-    for (let i = 0; i < JPG_SLOTS.length; i++) if (JPG_SLOTS[i].img) await exportJpgSlotPng(i);
+    await syncAllJpgSlotsAutoQr();
+    for (let i = 0; i < JPG_SLOTS.length; i++) if (JPG_SLOTS[i].previewDataUrl) triggerBlobDownload(JPG_SLOTS[i].previewDataUrl, JPG_SLOTS[i].fileName.replace(/\.(jpe?g|png)$/i, '') + '-qr-auto.png');
   }
 
   async function initPortal() {
