@@ -411,23 +411,9 @@
     color: #1f2937;
   }
 
-  /* Champs obligatoires : rouge visible en permanence (avant et pendant la saisie) */
-  .field-group.required-field label {
-    color: var(--req-red);
-  }
-
-  .field-group.required-field .req-star {
-    color: var(--req-red);
-    font-weight: 700;
-    margin-left: 2px;
-    display: inline;
-  }
-
-  .field-group.required-field .form-control {
-    border-color: var(--req-red);
-    background: var(--req-red-bg);
-  }
-
+  .field-group.required-field label { color: var(--req-red); }
+  .field-group.required-field .req-star { color: var(--req-red); font-weight: 700; margin-left: 2px; display: inline; }
+  .field-group.required-field .form-control { border-color: var(--req-red); background: var(--req-red-bg); }
   .field-group.required-field.is-typing .form-control,
   .field-group.required-field .form-control:focus {
     border-color: #991b1b;
@@ -1157,6 +1143,7 @@
   let isPublishingGitHub = false;
   let pendingGitHubPublish = false;
   let ocrImageSrc = '';
+  let isSyncingForms = false;
 
   const EMPTY_RECORD = {
     autorite: 'Certificat de responsabilité civile automobile',
@@ -1245,7 +1232,6 @@
   function clearClientFieldsForNewEntry() {
     if (!isAdmUnlocked()) return;
 
-    // Conserver explicitement : Dépôt (propriétaire/nom), Branche et Chemin fichier JSON
     const preservedGh = {
       repo: document.getElementById('ghRepo')?.value ?? '',
       branch: document.getElementById('ghBranch')?.value ?? 'main',
@@ -1268,10 +1254,8 @@
     const qrClientSelect = document.getElementById('qrClientSelect');
     if (qrClientSelect) qrClientSelect.value = '';
 
-    // Régénérer automatiquement Date effet (aujourd'hui) et Date échéance (+1 an)
     applyTodayAndPlusOneYearDates(true);
 
-    // Restaurer les champs GitHub conservés
     if (document.getElementById('ghRepo')) document.getElementById('ghRepo').value = preservedGh.repo;
     if (document.getElementById('ghBranch')) document.getElementById('ghBranch').value = preservedGh.branch;
     if (document.getElementById('ghPath')) document.getElementById('ghPath').value = preservedGh.path;
@@ -1494,7 +1478,7 @@
         chassis,
         adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
         remorque: (document.getElementById('qrClientRemorque')?.value || 'Non').trim(),
-        places: (document.getElementById('qrClientPlaces')?.value || '4').trim(),
+        places: (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || '4').trim(),
         dateEffet: (document.getElementById('qrClientEffet')?.value || document.getElementById('inDateEffet')?.value || '').trim(),
         dateEcheance: (document.getElementById('qrClientEcheance')?.value || document.getElementById('inDateEcheance')?.value || '').trim()
       }, chassis)
@@ -1539,14 +1523,14 @@
     if (!chassis || !KNOWN_RECORDS[chassis]) return;
     const r = normalizeRecord(KNOWN_RECORDS[chassis], chassis);
     activeChassisKey = chassis;
-    document.getElementById('qrClientAssure').value = r.assure || '';
-    document.getElementById('qrClientChassis').value = r.chassis || chassis;
-    document.getElementById('qrClientImmat').value = r.immat || '';
-    document.getElementById('qrClientAdresse').value = r.adresse || '';
-    document.getElementById('qrClientEffet').value = r.dateEffet || '';
-    document.getElementById('qrClientEcheance').value = r.dateEcheance || '';
-    document.getElementById('qrClientPlaces').value = r.places || '4';
-    document.getElementById('qrClientRemorque').value = r.remorque || 'Non';
+    if (r.assure) document.getElementById('qrClientAssure').value = r.assure;
+    if (r.chassis || chassis) document.getElementById('qrClientChassis').value = r.chassis || chassis;
+    if (r.immat) document.getElementById('qrClientImmat').value = r.immat;
+    if (r.adresse) document.getElementById('qrClientAdresse').value = r.adresse;
+    if (r.dateEffet) document.getElementById('qrClientEffet').value = r.dateEffet;
+    if (r.dateEcheance) document.getElementById('qrClientEcheance').value = r.dateEcheance;
+    if (r.places) document.getElementById('qrClientPlaces').value = r.places;
+    if (r.remorque) document.getElementById('qrClientRemorque').value = r.remorque;
     syncQrClientToMainForm();
     setQrValidateStatus(`Client "${r.assure || chassis}" chargé pour modification.`);
   }
@@ -1557,27 +1541,41 @@
   }
 
   function syncQrClientToMainForm() {
-    const assure = document.getElementById('qrClientAssure')?.value ?? '';
-    const chassis = document.getElementById('qrClientChassis')?.value ?? '';
-    const immat = document.getElementById('qrClientImmat')?.value ?? '';
-    const adresse = document.getElementById('qrClientAdresse')?.value ?? '';
-    const effet = document.getElementById('qrClientEffet')?.value ?? '';
-    const echeance = document.getElementById('qrClientEcheance')?.value ?? '';
-    const places = document.getElementById('qrClientPlaces')?.value ?? '4';
-    const remorque = document.getElementById('qrClientRemorque')?.value ?? 'Non';
+    if (isSyncingForms) return;
+    isSyncingForms = true;
+    try {
+      const assure = document.getElementById('qrClientAssure')?.value ?? '';
+      const chassis = document.getElementById('qrClientChassis')?.value ?? '';
+      const immat = document.getElementById('qrClientImmat')?.value ?? '';
+      const adresse = document.getElementById('qrClientAdresse')?.value ?? '';
+      const effet = document.getElementById('qrClientEffet')?.value ?? '';
+      const echeance = document.getElementById('qrClientEcheance')?.value ?? '';
+      const places = document.getElementById('qrClientPlaces')?.value ?? '4';
+      const remorque = document.getElementById('qrClientRemorque')?.value ?? 'Non';
 
-    if (document.getElementById('inAssure')) document.getElementById('inAssure').value = assure;
-    if (document.getElementById('inChassis')) document.getElementById('inChassis').value = chassis;
-    if (document.getElementById('inImmat')) document.getElementById('inImmat').value = immat;
-    if (document.getElementById('inAdresse')) document.getElementById('inAdresse').value = adresse;
-    if (document.getElementById('inDateEffet')) document.getElementById('inDateEffet').value = effet;
-    if (document.getElementById('inDateEcheance')) document.getElementById('inDateEcheance').value = echeance;
-    if (document.getElementById('inPeriode')) document.getElementById('inPeriode').value = `du ${effet.trim()} au ${echeance.trim()}`;
-    if (document.getElementById('resPlaces')) document.getElementById('resPlaces').textContent = places || '4';
-    if (document.getElementById('resRemorque')) document.getElementById('resRemorque').textContent = remorque || 'Non';
+      if (document.getElementById('inAssure')) document.getElementById('inAssure').value = assure;
+      if (document.getElementById('inChassis')) document.getElementById('inChassis').value = chassis;
+      if (document.getElementById('inImmat')) document.getElementById('inImmat').value = immat;
+      if (document.getElementById('inAdresse')) document.getElementById('inAdresse').value = adresse;
+      if (document.getElementById('inDateEffet')) document.getElementById('inDateEffet').value = effet;
+      if (document.getElementById('inDateEcheance')) document.getElementById('inDateEcheance').value = echeance;
+      if (document.getElementById('inPeriode')) document.getElementById('inPeriode').value = `du ${effet.trim()} au ${echeance.trim()}`;
 
-    updateRegistrySnippetBox();
-    syncAll(false);
+      if (document.getElementById('regAssure')) document.getElementById('regAssure').value = assure;
+      if (document.getElementById('regImmat')) document.getElementById('regImmat').value = immat;
+      if (document.getElementById('regChassis')) document.getElementById('regChassis').value = chassis;
+      if (document.getElementById('regPlaces')) document.getElementById('regPlaces').value = places;
+      if (document.getElementById('regDateEffet')) document.getElementById('regDateEffet').value = effet;
+      if (document.getElementById('regDateEcheance')) document.getElementById('regDateEcheance').value = echeance;
+
+      if (document.getElementById('resPlaces')) document.getElementById('resPlaces').textContent = places || '4';
+      if (document.getElementById('resRemorque')) document.getElementById('resRemorque').textContent = remorque || 'Non';
+
+      updateRegistrySnippetBox();
+      syncAll(false);
+    } finally {
+      isSyncingForms = false;
+    }
   }
 
   function saveClientToDatabaseQueue(record, qrUrl) {
@@ -1607,10 +1605,12 @@
   }
 
   async function propagateGeneratedQrEverywhere(qrUrl) {
-    await drawQr(4);
-    const qrCanvas = document.getElementById('qrCanvas');
-    const freshDataUrl = (qrCanvas && qrCanvas.toDataURL('image/png')) || lastQrDataUrl;
-    if (freshDataUrl) lastQrDataUrl = freshDataUrl;
+    try {
+      await drawQr(4);
+      const qrCanvas = document.getElementById('qrCanvas');
+      const freshDataUrl = (qrCanvas && qrCanvas.toDataURL('image/png')) || lastQrDataUrl;
+      if (freshDataUrl) lastQrDataUrl = freshDataUrl;
+    } catch (e) {}
 
     const manualInput = document.getElementById('manualQrInput');
     if (manualInput && qrUrl) manualInput.value = qrUrl;
@@ -1618,17 +1618,19 @@
 
   async function validateAndSaveClientOnline() {
     const btn = document.getElementById('btnValidateQrOnline');
-    const chassis = (document.getElementById('qrClientChassis')?.value || '').trim();
-    const assure = (document.getElementById('qrClientAssure')?.value || '').trim();
-    const immat = (document.getElementById('qrClientImmat')?.value || '').trim();
-    const remorque = (document.getElementById('qrClientRemorque')?.value || '').trim();
-    const places = (document.getElementById('qrClientPlaces')?.value || '').trim();
-    const dateEffet = (document.getElementById('qrClientEffet')?.value || '').trim();
-    const dateEcheance = (document.getElementById('qrClientEcheance')?.value || '').trim();
+    const chassis = (document.getElementById('qrClientChassis')?.value || document.getElementById('inChassis')?.value || '').trim();
+    const assure = (document.getElementById('qrClientAssure')?.value || document.getElementById('inAssure')?.value || '').trim();
+    const immat = (document.getElementById('qrClientImmat')?.value || document.getElementById('inImmat')?.value || '').trim();
+    const remorque = (document.getElementById('qrClientRemorque')?.value || 'Non').trim();
+    const places = (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || document.getElementById('resPlaces')?.textContent || '4').trim();
+    const dateEffet = (document.getElementById('qrClientEffet')?.value || document.getElementById('inDateEffet')?.value || '').trim();
+    const dateEcheance = (document.getElementById('qrClientEcheance')?.value || document.getElementById('inDateEcheance')?.value || '').trim();
+
     if (!chassis || !assure || !immat || !remorque || !places || !dateEffet || !dateEcheance) {
       setQrValidateStatus('✗ Renseignez tous les champs obligatoires (Assuré, Immatriculation, Châssis, Remorque, Places, Date effet, Date échéance).', true);
       return;
     }
+
     const isUpdate = Boolean(KNOWN_RECORDS[chassis]);
     if (activeChassisKey && activeChassisKey !== chassis && !DEFAULT_RECORDS[activeChassisKey]) delete KNOWN_RECORDS[activeChassisKey];
     activeChassisKey = chassis;
@@ -1639,7 +1641,7 @@
       assure,
       immat,
       chassis,
-      adresse: (document.getElementById('qrClientAdresse')?.value || '').trim(),
+      adresse: (document.getElementById('qrClientAdresse')?.value || document.getElementById('inAdresse')?.value || '').trim(),
       remorque,
       places,
       dateEffet,
@@ -1667,8 +1669,12 @@
     }
     const repo = (document.getElementById('ghRepo')?.value || '').trim();
     const token = (document.getElementById('ghToken')?.value || '').trim();
-    if (repo && token) { await publishRegistryToGitHub(true); messages.push('GitHub OK'); }
-    else { messages.push('local/base OK (configurez GitHub ou API pour diffusion publique)'); }
+    if (repo && token) {
+      await publishRegistryToGitHub(true);
+      messages.push('GitHub OK');
+    } else {
+      messages.push('local/base OK (configurez GitHub ou API pour diffusion publique)');
+    }
 
     await propagateGeneratedQrEverywhere(qrUrl);
 
@@ -1787,8 +1793,8 @@
         police: (document.getElementById('inPolice')?.value || existing.police || '').trim(),
         certificat: (document.getElementById('inCertificat')?.value || existing.certificat || '').trim(),
         montantTotal: (document.getElementById('inTtc')?.value || existing.montantTotal || '').trim(),
-        remorque: (document.getElementById('resRemorque')?.textContent || 'Non').trim(),
-        places: (document.getElementById('resPlaces')?.textContent || '4').trim(),
+        remorque: (document.getElementById('qrClientRemorque')?.value || document.getElementById('resRemorque')?.textContent || 'Non').trim(),
+        places: (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || document.getElementById('resPlaces')?.textContent || '4').trim(),
         dateEffet: (document.getElementById('inDateEffet')?.value || '').trim(),
         dateEcheance: (document.getElementById('inDateEcheance')?.value || '').trim()
       }, chassis);
@@ -2033,11 +2039,12 @@
   }
 
   function buildIdsFromDocument() {
-    const cert = (document.getElementById('inCertificat').value || '').replace(/[^A-Za-z0-9]/g, '');
-    const immat = (document.getElementById('inImmat').value || '').replace(/[^A-Za-z0-9/]/g, '');
-    const chassis = (document.getElementById('inChassis').value || '').trim();
-    const places = (document.getElementById('resPlaces').textContent || '04').padStart(2, '0');
-    const policeTail = (document.getElementById('inPolice').value || '').split('-').pop() || '0800';
+    const cert = (document.getElementById('inCertificat')?.value || '').replace(/[^A-Za-z0-9]/g, '');
+    const immat = (document.getElementById('inImmat')?.value || '').replace(/[^A-Za-z0-9/]/g, '');
+    const chassis = (document.getElementById('inChassis')?.value || '').trim();
+    const placesRaw = (document.getElementById('qrClientPlaces')?.value || document.getElementById('regPlaces')?.value || document.getElementById('resPlaces')?.textContent || '04').trim();
+    const places = placesRaw.padStart(2, '0');
+    const policeTail = (document.getElementById('inPolice')?.value || '').split('-').pop() || '0800';
     const idsEl = document.getElementById('qrIdsInput');
     if (idsEl) idsEl.value = `${cert}${immat}~${chassis}~${places}~${policeTail}`;
   }
@@ -2419,7 +2426,7 @@
     bindRequiredTypingStates();
     loadStoredRegistry();
     loadState();
-    applyTodayAndPlusOneYearDates(true);
+    applyTodayAndPlusOneYearDates(false);
     renderRegistryTable();
     refreshClientSelector(activeChassisKey);
     updateRegistrySnippetBox();
