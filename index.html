@@ -1117,6 +1117,28 @@
           <tbody id="registryTableBody"></tbody>
         </table>
       </div>
+
+      <div class="section-divider-title" style="margin-top:26px;">
+        Corbeille (<span id="trashCountBadge">0</span>)
+      </div>
+      <div class="toolbar-row" style="margin-bottom:10px;">
+        <button type="button" class="tool-btn" onclick="restoreAllTrash()">Tout restaurer</button>
+        <button type="button" class="tool-btn danger" onclick="emptyTrashPermanently()">Vider la corbeille</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="registry-table">
+          <thead>
+            <tr>
+              <th>Châssis</th>
+              <th>Assuré</th>
+              <th>Immat</th>
+              <th>Supprimé le</th>
+              <th>Actions corbeille</th>
+            </tr>
+          </thead>
+          <tbody id="trashTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </main>
@@ -1132,6 +1154,8 @@
   const ADM_TABS = ['qr', 'scanner', 'scanner-doc', 'nouveau-client'];
   const STORAGE_KEY = 'docusign_sonas_portal_v16';
   const REGISTRY_STORAGE_KEY = 'docusign_sonas_registry_v1';
+  const TRASH_STORAGE_KEY = 'docusign_sonas_trash_v1';
+  const DELETED_CHASSIS_KEY = 'docusign_sonas_deleted_chassis_v1';
   const DB_QUEUE_STORAGE_KEY = 'docusign_sonas_db_queue_v1';
   const captchaPool = ['gpkrhx', 'ypxupz', 'k9m4x2', 'q7w3n8'];
   let captchaIdx = 0;
@@ -1144,6 +1168,8 @@
   let pendingGitHubPublish = false;
   let ocrImageSrc = '';
   let isSyncingForms = false;
+  let TRASH_RECORDS = {};
+  let DELETED_CHASSIS = new Set();
 
   const EMPTY_RECORD = {
     autorite: 'Certificat de responsabilité civile automobile',
@@ -1207,6 +1233,38 @@
   let KNOWN_RECORDS = Object.fromEntries(
     Object.entries(DEFAULT_RECORDS).map(([k, v]) => [k, normalizeRecord(v, k)])
   );
+
+  function loadTrashAndDeleted() {
+    try {
+      const rawTrash = localStorage.getItem(TRASH_STORAGE_KEY);
+      const parsedTrash = rawTrash ? JSON.parse(rawTrash) : {};
+      TRASH_RECORDS = (parsedTrash && typeof parsedTrash === 'object' && !Array.isArray(parsedTrash)) ? parsedTrash : {};
+    } catch (e) { TRASH_RECORDS = {}; }
+    try {
+      const rawDel = localStorage.getItem(DELETED_CHASSIS_KEY);
+      const parsedDel = rawDel ? JSON.parse(rawDel) : [];
+      DELETED_CHASSIS = new Set(Array.isArray(parsedDel) ? parsedDel.map(String) : []);
+    } catch (e) { DELETED_CHASSIS = new Set(); }
+  }
+
+  function saveTrashAndDeleted() {
+    try {
+      localStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(TRASH_RECORDS));
+      localStorage.setItem(DELETED_CHASSIS_KEY, JSON.stringify(Array.from(DELETED_CHASSIS)));
+    } catch (e) {}
+    renderTrashTable();
+  }
+
+  function mergeRecordsRespectingTombstones(sourceObj) {
+    const merged = {};
+    for (const [k, v] of Object.entries(DEFAULT_RECORDS)) {
+      if (!DELETED_CHASSIS.has(k)) merged[k] = normalizeRecord(v, k);
+    }
+    for (const [k, v] of Object.entries(sourceObj || {})) {
+      if (!DELETED_CHASSIS.has(k)) merged[k] = normalizeRecord(v, k);
+    }
+    return merged;
+  }
 
   function bindRequiredTypingStates() {
     document.querySelectorAll('.field-group.required-field').forEach((group) => {
@@ -1648,6 +1706,9 @@
       dateEcheance
     }, chassis);
 
+    DELETED_CHASSIS.delete(chassis);
+    delete TRASH_RECORDS[chassis];
+    saveTrashAndDeleted();
     KNOWN_RECORDS[chassis] = record;
     saveStoredRegistry();
     refreshClientSelector(chassis);
@@ -1683,16 +1744,18 @@
   }
 
   function loadStoredRegistry() {
+    loadTrashAndDeleted();
     try {
       const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          const combined = { ...DEFAULT_RECORDS, ...parsed };
-          KNOWN_RECORDS = Object.fromEntries(Object.entries(combined).map(([k, v]) => [k, normalizeRecord(v, k)]));
+          KNOWN_RECORDS = mergeRecordsRespectingTombstones(parsed);
+          return;
         }
       }
     } catch (e) {}
+    KNOWN_RECORDS = mergeRecordsRespectingTombstones({});
   }
 
   function saveStoredRegistry() {
@@ -1713,9 +1776,37 @@
         <td>${escapeHtml(r.immat || '')}</td>
         <td>${escapeHtml(r.dateEcheance || '')}</td>
         <td>${escapeHtml(r.sourceJpg || '-')}</td>
-        <td>
+        <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap;">
           <button type="button" class="mini-btn" onclick="loadRecordIntoForm(decodeURIComponent('${safeKey}'))">Charger</button>
-          <button type="button" class="mini-btn del" onclick="deleteRecord(decodeURIComponent('${safeKey}'))">×</button>
+          <button type="button" class="mini-btn del" onclick="deleteRecord(decodeURIComponent('${safeKey}'))">Suppr. déf.</button>
+        </td>
+      </tr>`;
+    }).join('');
+    renderTrashTable();
+  }
+
+  function renderTrashTable() {
+    const tbody = document.getElementById('trashTableBody');
+    const badge = document.getElementById('trashCountBadge');
+    const entries = Object.entries(TRASH_RECORDS);
+    if (badge) badge.textContent = String(entries.length);
+    if (!tbody) return;
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b7280;">La corbeille est vide.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = entries.map(([chassis, item]) => {
+      const rec = normalizeRecord(item.record || item, chassis);
+      const deletedAt = item.deletedAt ? new Date(item.deletedAt).toLocaleString('fr-FR') : '-';
+      const safeKey = encodeURIComponent(chassis);
+      return `<tr>
+        <td>${escapeHtml(chassis)}</td>
+        <td>${escapeHtml(rec.assure || '')}</td>
+        <td>${escapeHtml(rec.immat || '')}</td>
+        <td>${escapeHtml(deletedAt)}</td>
+        <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="restoreFromTrash(decodeURIComponent('${safeKey}'))">Restaurer</button>
+          <button type="button" class="mini-btn del" onclick="purgeTrashItem(decodeURIComponent('${safeKey}'))">Éliminer</button>
         </td>
       </tr>`;
     }).join('');
@@ -1753,10 +1844,56 @@
     switchTab('nouveau-client');
   }
 
-  function deleteRecord(chassis) {
+  async function deleteRecord(chassis) {
+    const existing = KNOWN_RECORDS[chassis];
+    if (!existing) return;
+    if (!confirm(`Supprimer définitivement ${chassis} ? Il sera placé dans la corbeille.`)) return;
+    TRASH_RECORDS[chassis] = { deletedAt: new Date().toISOString(), record: normalizeRecord(existing, chassis) };
+    DELETED_CHASSIS.add(chassis);
     delete KNOWN_RECORDS[chassis];
+    if (activeChassisKey === chassis) activeChassisKey = '';
+    saveTrashAndDeleted();
     saveStoredRegistry();
+    updateRegistrySnippetBox();
     scheduleGitHubAutoPublish();
+  }
+
+  function restoreFromTrash(chassis) {
+    const item = TRASH_RECORDS[chassis];
+    if (!item) return;
+    KNOWN_RECORDS[chassis] = normalizeRecord(item.record || item, chassis);
+    delete TRASH_RECORDS[chassis];
+    DELETED_CHASSIS.delete(chassis);
+    saveTrashAndDeleted();
+    saveStoredRegistry();
+    updateRegistrySnippetBox();
+    scheduleGitHubAutoPublish();
+  }
+
+  function restoreAllTrash() {
+    for (const [chassis, item] of Object.entries(TRASH_RECORDS)) {
+      KNOWN_RECORDS[chassis] = normalizeRecord(item.record || item, chassis);
+      DELETED_CHASSIS.delete(chassis);
+    }
+    TRASH_RECORDS = {};
+    saveTrashAndDeleted();
+    saveStoredRegistry();
+    updateRegistrySnippetBox();
+    scheduleGitHubAutoPublish();
+  }
+
+  function purgeTrashItem(chassis) {
+    if (!TRASH_RECORDS[chassis]) return;
+    if (!confirm(`Supprimer définitivement ${chassis} de la corbeille ?`)) return;
+    delete TRASH_RECORDS[chassis];
+    saveTrashAndDeleted();
+  }
+
+  function emptyTrashPermanently() {
+    if (!Object.keys(TRASH_RECORDS).length) return;
+    if (!confirm('Vider définitivement la corbeille ?')) return;
+    TRASH_RECORDS = {};
+    saveTrashAndDeleted();
   }
 
   function onChassisInput() {
@@ -1782,6 +1919,9 @@
       if (!chassis) return;
       activeChassisKey = chassis;
       const existing = KNOWN_RECORDS[chassis] || {};
+      DELETED_CHASSIS.delete(chassis);
+      delete TRASH_RECORDS[chassis];
+      saveTrashAndDeleted();
       KNOWN_RECORDS[chassis] = normalizeRecord({
         ...existing,
         assure: (document.getElementById('inAssure')?.value || '').trim(),
@@ -1813,6 +1953,9 @@
     const chassis = (document.getElementById('regChassis').value || '').trim();
     if (!chassis) return;
     const existing = KNOWN_RECORDS[chassis] || {};
+    DELETED_CHASSIS.delete(chassis);
+    delete TRASH_RECORDS[chassis];
+    saveTrashAndDeleted();
     KNOWN_RECORDS[chassis] = normalizeRecord({
       ...existing,
       assure: (document.getElementById('regAssure').value || '').trim(),
@@ -1845,8 +1988,7 @@
       try {
         const parsed = JSON.parse(ev.target.result);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Format JSON invalide');
-        const combined = { ...DEFAULT_RECORDS, ...parsed };
-        KNOWN_RECORDS = Object.fromEntries(Object.entries(combined).map(([k, v]) => [k, normalizeRecord(v, k)]));
+        KNOWN_RECORDS = mergeRecordsRespectingTombstones(parsed);
         saveStoredRegistry();
         setRegistryStatus('✓ Registre JSON importé et normalisé.');
         scheduleGitHubAutoPublish();
@@ -1880,8 +2022,7 @@
         if (!text || !text.trim()) throw new Error('Fichier JSON vide');
         const remoteData = JSON.parse(text);
         if (!remoteData || typeof remoteData !== 'object' || Array.isArray(remoteData)) throw new Error('Format JSON invalide');
-        const combined = { ...DEFAULT_RECORDS, ...remoteData };
-        KNOWN_RECORDS = Object.fromEntries(Object.entries(combined).map(([k, v]) => [k, normalizeRecord(v, k)]));
+        KNOWN_RECORDS = mergeRecordsRespectingTombstones(remoteData);
         saveStoredRegistry();
         loadedAny = true;
         if (showMsg) setRegistryStatus('✓ Registre rechargé et normalisé depuis ' + url);
