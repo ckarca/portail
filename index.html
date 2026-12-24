@@ -1847,7 +1847,7 @@
   async function deleteRecord(chassis) {
     const existing = KNOWN_RECORDS[chassis];
     if (!existing) return;
-    (`Supprimer définitivement ${chassis} ? Il sera placé dans la corbeille.`)) return;
+    if (!confirm(`Supprimer définitivement ${chassis} ? Il sera placé dans la corbeille.`)) return;
     TRASH_RECORDS[chassis] = { deletedAt: new Date().toISOString(), record: normalizeRecord(existing, chassis) };
     DELETED_CHASSIS.add(chassis);
     delete KNOWN_RECORDS[chassis];
